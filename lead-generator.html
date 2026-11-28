@@ -1,0 +1,1488 @@
+<title>Lead Generator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Open+Sans:wght@400;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: one glowing core at the centre of the page. A seven step progress bar sits above it,
+   nine source nodes orbit it, and finished leads fly out of it onto cream cards.
+   Brand: AI Savvy Founders cohort look, dark ink and maroon ground, rust accent, peach chips, flat cream sheets. */
+:root{
+  --ink:#1C1412; --deep:#120508; --maroon:#7A1F2B; --wine:#4C111A;
+  --rust:#D36B48; --btn:#D97757; --peach:#FFB285; --cream:#FDF6EE; --white:#FFFFFF;
+  --body:#DED3CC; --mute:#9B8D85; --line:rgba(255,255,255,.1); --sheet-line:#E6D4CB; --sheet-soft:#F5E8DC;
+  --f-head:'Inter',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-label:'Manrope','Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  background-color:var(--ink);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 78% 8%, rgba(122,31,43,.62) 0%, rgba(76,17,26,.28) 45%, rgba(28,20,18,0) 75%),
+    linear-gradient(rgba(255,178,133,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,178,133,.045) 1px, transparent 1px);
+  background-size:auto, 96px 96px, 96px 96px;
+  background-attachment:fixed;
+  color:var(--body); font-family:var(--f-body); font-size:16px; line-height:1.55;
+  overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+@media(min-width:900px){.app{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px 18px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:12px;font:800 13px var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--white)}
+.mark i{width:14px;height:14px;background:var(--rust);border-radius:3px;display:block;box-shadow:0 0 18px rgba(211,107,72,.7)}
+.bar .tag-r{font:700 11px var(--f-label);letter-spacing:.18em;text-transform:uppercase;color:var(--peach)}
+
+/* progress bar */
+.steps{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-top:22px;margin:0;list-style:none}
+.track{position:absolute;top:32px;left:calc(100%/14);right:calc(100%/14);height:2px;background:rgba(255,178,133,.2);border-radius:2px}
+.fill{position:absolute;left:0;top:0;height:100%;width:0;background:var(--rust);border-radius:2px;box-shadow:0 0 14px rgba(211,107,72,.9)}
+.fill::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--peach);box-shadow:0 0 16px 3px rgba(255,178,133,.8);opacity:0;transition:opacity .3s}
+body.running .fill::after{opacity:1}
+.step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;padding-inline:4px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,178,133,.38);background:var(--ink);display:grid;place-items:center;color:var(--ink);transition:background .4s,border-color .4s,transform .4s}
+.dot svg{opacity:0;transform:scale(.4);transition:opacity .3s .1s,transform .4s .1s cubic-bezier(.3,1.6,.5,1)}
+.step.done .dot{background:var(--rust);border-color:var(--rust)}
+.step.done .dot svg{opacity:1;transform:scale(1)}
+.step.active .dot{border-color:var(--peach);animation:dotPulse 1.6s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,178,133,.55)}50%{box-shadow:0 0 0 9px rgba(255,178,133,0)}}
+.lbl{font:700 11px var(--f-label);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);line-height:1.3;transition:color .4s}
+.step.active .lbl{color:var(--peach)} .step.done .lbl{color:var(--body)}
+.sub{font:500 11.5px var(--f-body);color:var(--mute);min-height:16px}
+.stepline{display:none;margin:10px 0 0;text-align:center;font:700 11px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--peach)}
+@media(max-width:760px){.lbl,.sub{display:none}.stepline{display:block}.steps{padding-top:18px}.track{top:28px}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding-top:18px;transition:grid-template-columns 1s cubic-bezier(.2,.8,.2,1),gap 1s}
+body.running .hero,body.done .hero{grid-template-columns:0fr 1fr;gap:0}
+.copy{min-width:0;overflow:hidden;transition:opacity .45s,visibility 0s .9s}
+body.running .copy,body.done .copy{opacity:0;visibility:hidden}
+.copy-in{width:clamp(320px,44vw,610px);padding-block:24px}
+.eyebrow{font:600 13px var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--peach);margin:0 0 16px}
+h1{margin:0 0 18px;font:900 clamp(34px,5.4vw,70px)/1 var(--f-head);letter-spacing:-.035em;text-transform:uppercase;color:var(--white);text-wrap:balance}
+h1 .rust{color:var(--rust)}
+.lede{margin:0 0 24px;font-size:17px;line-height:1.6;max-width:50ch}
+.form{background:var(--cream);color:var(--ink);border-radius:18px;padding:22px;display:grid;gap:14px;box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:grid;gap:6px;min-width:0}
+.fld label,.label{font:700 10.5px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.fld input,.fld select,.fld textarea{background:var(--white);border:1px solid var(--sheet-line);border-radius:6px;padding:11px 12px;font:400 15px/1.45 var(--f-body);color:var(--ink);width:100%;min-width:0}
+.fld textarea{resize:vertical;min-height:92px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--rust);border-color:var(--rust)}
+.chk{display:flex;align-items:center;gap:10px;font:500 14px var(--f-body);color:#4a3a34}
+.chk input{width:18px;height:18px;accent-color:var(--rust)}
+.eg{font:500 12px var(--f-body);color:var(--mute);margin:-4px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--btn);color:var(--ink);border:0;border-radius:6px;padding:15px 22px;font:700 16px var(--f-head);display:inline-flex;align-items:center;gap:10px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(217,119,87,.4)}
+.btn:active{transform:translateY(0)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.ghost{background:transparent;color:var(--maroon);border:1px solid rgba(122,31,43,.35);border-radius:6px;padding:14px 18px;font:700 14px var(--f-head);transition:background .2s}
+.ghost:hover{background:rgba(122,31,43,.07)}
+.ghost.d{color:var(--peach);border-color:rgba(255,178,133,.5)}
+.ghost.d:hover{background:rgba(255,178,133,.1)}
+.conn{display:flex;align-items:center;gap:9px;font:500 12.5px var(--f-body);color:var(--mute);margin:2px 0 0}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.conn.ok i{background:var(--peach);box-shadow:0 0 10px var(--peach)}
+.conn.ok{color:#4a3a34}
+.ferr{color:var(--maroon);font:600 13px var(--f-body);margin:0}
+@media(max-width:899px){
+  .hero{grid-template-columns:1fr}
+  body.running .hero,body.done .hero{grid-template-columns:1fr;gap:0}
+  .copy{max-height:1500px;transition:max-height .9s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .9s}
+  body.running .copy,body.done .copy{max-height:0}
+  .copy-in{width:auto}
+  .row2{grid-template-columns:1fr}
+}
+
+/* stage */
+.stage{position:relative;min-width:0;height:clamp(460px,72vh,640px);transition:height 1s cubic-bezier(.2,.8,.2,1)}
+body.done .stage{height:300px}
+.nodes{position:absolute;inset:0;transition:opacity .6s}
+body.done .nodes{opacity:0;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);padding:6px 10px;border:1px solid rgba(255,178,133,.35);border-radius:6px;background:rgba(28,20,18,.88);font:700 10px var(--f-label);letter-spacing:.14em;text-transform:uppercase;color:var(--peach);white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s,transform .25s}
+.node.hot{background:var(--peach);color:var(--ink);box-shadow:0 0 26px rgba(255,178,133,.6);transform:translate(-50%,-50%) scale(1.12)}
+.node .ct{margin-left:6px;opacity:.75}
+.node .ct:empty{display:none}
+.core-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:calc(138px*var(--s,1));pointer-events:none}
+.pct{font:900 calc(46px*var(--s,1))/1 var(--f-head);letter-spacing:-.045em;color:var(--white);font-variant-numeric:tabular-nums}
+.pct small{font-size:.42em;color:var(--peach);margin-left:2px;letter-spacing:0}
+.pname{margin-top:6px;font:700 calc(10px*max(var(--s,1),.9))/1.35 var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--peach)}
+.now{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:600 15px var(--f-body);color:var(--body);padding-inline:8px;transition:opacity .3s}
+.now.swap{animation:swap .5s both}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cancel{position:absolute;right:0;top:0;display:none;padding:9px 14px;font-size:12px}
+body.running .cancel{display:block}
+
+/* notice */
+.notice{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:rgba(122,31,43,.35);border:1px solid rgba(255,178,133,.35);border-radius:12px;padding:14px 18px}
+.notice p{margin:0;font:600 14.5px var(--f-body);color:var(--white);flex:1 1 280px}
+.notice .actions .btn{padding:11px 16px;font-size:14px}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-height:0;opacity:0;overflow:hidden;transition:max-height .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+body.running .bench{max-height:1100px;opacity:1;overflow:visible;margin-top:10px}
+@media(max-width:899px){.bench{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);padding:18px 20px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.feed{list-style:none;margin:0;padding:0;min-height:300px}
+.fr{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;color:var(--body);animation:frIn .5s cubic-bezier(.2,.9,.2,1) both}
+.fr.out{opacity:0;transition:opacity .4s}
+.fr span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kind{font:700 9.5px var(--f-label);letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:4px 0;border-radius:4px;background:var(--peach);color:var(--ink)}
+.kind.read{background:var(--white)} .kind.lead{background:var(--rust)}
+.kind.icp,.kind.info{background:transparent;color:var(--peach);border:1px solid rgba(255,178,133,.5)}
+.kind.warn{background:transparent;color:#ff9b7d;border:1px solid #ff9b7d}
+@keyframes frIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.sheet{background:var(--cream);color:var(--ink);border-radius:16px;padding:18px 22px;min-width:0}
+.sheet .label{display:block}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.mini{background:var(--btn);color:var(--ink);border:0;border-radius:6px;padding:8px 12px;font:700 12px var(--f-head);transition:transform .2s}
+.mini:hover{transform:translateY(-1px)}
+.mini.o{background:transparent;border:1px solid rgba(122,31,43,.35);color:var(--maroon)}
+.md{max-height:340px;overflow:auto;font-size:14px;line-height:1.55;color:#3b2d28}
+.md h4{margin:14px 0 4px;font:800 12px var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:var(--maroon)}
+.md h4:first-child{margin-top:0}
+.md p{margin:0 0 6px} .md ul{margin:0 0 6px;padding-left:18px} .md b{color:var(--ink)}
+.md>*{animation:rise .5s both}
+.sk{height:12px;border-radius:6px;background:var(--sheet-line);margin:10px 0;animation:skp 1.4s ease-in-out infinite}
+@keyframes skp{50%{opacity:.45}}
+.ph{color:var(--mute);margin:0 0 12px}
+.review{margin-top:12px;display:grid;gap:10px}
+.review textarea{width:100%;min-height:200px;border:1px solid var(--sheet-line);border-radius:6px;padding:10px 12px;font:400 14px/1.5 var(--f-body);background:var(--white);color:var(--ink);resize:vertical}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* results */
+.results{margin-top:30px}
+.summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.stat{border:1px solid rgba(255,178,133,.3);border-radius:12px;padding:12px 18px;min-width:130px;animation:rise .6s both}
+.stat b{display:block;font:900 30px/1 var(--f-head);letter-spacing:-.03em;color:var(--white);font-variant-numeric:tabular-nums}
+.stat b.r{color:var(--rust)}
+.stat span{font:700 10px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(255,178,133,.5);border-radius:6px;padding:9px 13px;background:transparent;color:var(--peach);font:700 11px var(--f-label);letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s}
+.chip:hover{background:rgba(255,178,133,.12)}
+.chip[aria-pressed=true]{background:var(--peach);color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sel{background:transparent;border:1px solid rgba(255,178,133,.5);border-radius:6px;padding:9px 12px;color:var(--peach);font:700 12px var(--f-label);letter-spacing:.08em}
+.sel option{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:22px;align-items:start}
+.fly{position:relative;min-width:0}
+.fly[hidden]{display:none}
+.fly.pending{opacity:0}
+.card{position:relative;background:var(--cream);color:var(--ink);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:13px;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.card:hover{--ty:-5px;box-shadow:0 40px 70px rgba(0,0,0,.55)}
+.card.ripple::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid var(--peach);animation:ripple .9s ease-out both;pointer-events:none}
+@keyframes ripple{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(1.09)}}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr) 58px;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--f-head);color:var(--white)}
+.who{min-width:0}
+.who b{display:block;font:800 17px/1.2 var(--f-head);letter-spacing:-.01em;overflow-wrap:anywhere}
+.who span{display:block;font:600 11px/1.4 var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);overflow-wrap:anywhere}
+.fit{width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--rust) calc(var(--p,0)*1%),#EBDCD0 0);display:grid;place-items:center;position:relative}
+.fit::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--cream)}
+.fit b{position:relative;font:900 18px var(--f-head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fit.big{width:76px;height:76px}.fit.big b{font-size:24px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:700 9.5px var(--f-label);letter-spacing:.13em;text-transform:uppercase;border-radius:5px;padding:5px 8px;border:1px solid rgba(122,31,43,.4);color:var(--maroon)}
+.tag.hot{background:var(--rust);border-color:var(--rust);color:var(--ink)}
+.tag.warm{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+.tag.cold{background:#EBDCD0;border-color:#EBDCD0;color:#5b4a43}
+.tag.pot{background:var(--maroon);border-color:var(--maroon);color:var(--peach)}
+.why{margin:0;font-size:14px;line-height:1.5;color:#2c201c}
+.evid{background:var(--sheet-soft);border-radius:10px;padding:11px 13px;display:grid;gap:5px}
+.evid .label{font-size:9.5px}
+.evid q{font:400 13px/1.5 var(--f-body);color:#4a3a34;quotes:"\201C" "\201D";display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.evid a{font:700 11px var(--f-label);letter-spacing:.08em;color:var(--maroon);text-decoration:none;justify-self:start}
+.evid a:hover{text-decoration:underline}
+.socs{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.soc{width:32px;height:32px;border-radius:8px;background:var(--maroon);color:var(--peach);display:grid;place-items:center;font:800 11px var(--f-head);text-decoration:none;transition:transform .2s,background .2s}
+a.soc:hover{transform:translateY(-3px);background:var(--rust);color:var(--ink)}
+.soc.off{opacity:.45;cursor:default}
+.nosoc{font:500 12px var(--f-body);color:var(--mute)}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
+.lk{background:none;border:0;padding:6px 0;font:700 11px var(--f-label);letter-spacing:.12em;text-transform:uppercase;color:var(--maroon)}
+.lk:hover{text-decoration:underline}
+.sticker{position:absolute;top:-11px;right:16px;transform:rotate(6deg);background:var(--peach);color:var(--ink);font:700 10.5px var(--f-label);letter-spacing:.14em;padding:5px 9px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.35);z-index:2}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(18,5,8,.62);opacity:0;pointer-events:none;transition:opacity .4s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--cream);color:var(--ink);transform:translateX(104%);transition:transform .55s cubic-bezier(.2,.9,.2,1);z-index:50;overflow:auto;padding:calc(22px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) 24px;visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+@media(max-width:700px){
+  .drawer{top:auto;height:90%;width:100%;border-radius:20px 20px 0 0;transform:translateY(104%);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.dtop h3{margin:0;font:900 26px/1.05 var(--f-head);letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid rgba(122,31,43,.35);background:transparent;color:var(--maroon);font:700 18px var(--f-head);flex:none}
+.dsec{border-top:1px solid var(--sheet-line);padding:16px 0;display:grid;gap:8px;animation:rise .5s both}
+.dsec p{margin:0;font-size:14.5px;line-height:1.6;color:#33261f}
+.dsec ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;color:#33261f}
+.dhead{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:6px}
+.plist{display:grid;gap:8px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sheet-soft);border-radius:8px;padding:9px 12px;font-size:13px;min-width:0}
+.prow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.prow a{font:700 11px var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--maroon);text-decoration:none;flex:none}
+.draft{background:var(--white);border:1px solid var(--sheet-line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.draft pre{margin:0;white-space:pre-wrap;word-break:break-word;font:400 14px/1.6 var(--f-body);color:#33261f}
+.draft .dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea.fb{width:100%;min-height:220px;border:1px solid var(--sheet-line);border-radius:8px;padding:12px;font:400 14px/1.5 var(--f-body);background:var(--white);color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;background:var(--peach);color:var(--ink);font:700 13px var(--f-label);letter-spacing:.06em;padding:12px 18px;border-radius:6px;z-index:80;pointer-events:none;transition:opacity .3s,transform .3s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:40px;font:500 12px var(--f-label);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:center}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="bar">
+    <div class="mark"><i></i>AI Savvy Founders</div>
+    <div class="tag-r">Lead Generator</div>
+  </header>
+
+  <div class="steps" id="steps" role="list" aria-label="Workflow progress">
+    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  </div>
+  <p class="stepline" id="stepline" aria-hidden="true">Step 1 of 7</p>
+
+  <section class="hero" id="hero">
+    <div class="copy" id="copy">
+      <div class="copy-in">
+        <p class="eyebrow">Lead Generator · AI Savvy Founders</p>
+        <h1>Your best leads are already <span class="rust">talking</span></h1>
+        <p class="lede">Add your site and a few lines about your business. We write your ICP, search Reddit, directories and public profiles, then hand back researched leads with their socials, a fit score and a first message ready to send.</p>
+        <form class="form" id="form" autocomplete="off">
+          <div class="row2">
+            <div class="fld"><label for="f-name">Business name</label><input id="f-name" type="text" value="AI Savvy Founders" maxlength="80"></div>
+            <div class="fld"><label for="f-site">Website</label><input id="f-site" type="url" value="https://aisavvyfounders.com" placeholder="https://" maxlength="200"></div>
+          </div>
+          <div class="fld"><label for="f-about">About us and who you serve</label>
+            <textarea id="f-about" maxlength="1500">We help non-technical founders build an AI workforce across marketing, sales and operations through a small, hands-on cohort. Our best clients run service businesses, agencies or coaching practices and want their time back.</textarea></div>
+          <p class="eg">Example brief. Replace it with your own.</p>
+          <div class="row2">
+            <div class="fld"><label for="f-geo">Region (optional)</label><input id="f-geo" type="text" placeholder="Worldwide" maxlength="80"></div>
+            <div class="fld"><label for="f-count">How many leads</label>
+              <select id="f-count"><option>6</option><option selected>10</option><option>15</option><option>20</option></select></div>
+          </div>
+          <label class="chk"><input id="f-review" type="checkbox"> Pause to review my ICP before searching</label>
+          <p class="ferr" id="ferr" hidden></p>
+          <div class="actions">
+            <button class="btn" id="go" type="submit">Generate leads <span aria-hidden="true">→</span></button>
+            <button class="ghost" id="demo" type="button">Watch a sample run</button>
+            <button class="ghost" id="reopen" type="button" hidden>Reopen last run</button>
+          </div>
+          <p class="conn" id="conn"><i></i><span>Checking connectors</span></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="nodes" id="nodes"></div>
+      <div class="core-text"><div class="pct" id="pct">0<small>%</small></div><div class="pname" id="pname">Waiting for your brief</div></div>
+      <div class="now" id="now" aria-live="polite">Ready when you are</div>
+      <button class="ghost d cancel" id="cancel" type="button">Stop</button>
+    </div>
+  </section>
+
+  <div class="notice" id="notice" hidden>
+    <p id="noticeMsg"></p>
+    <div class="actions"><button class="btn" id="noticeA" type="button">Try again</button><button class="ghost d" id="noticeB" type="button">Watch a sample run</button></div>
+  </div>
+
+  <section class="bench" id="bench">
+    <div class="panel"><div class="panel-h"><span class="label">Live activity</span></div><ul class="feed" id="feed"></ul></div>
+    <div class="sheet" id="icpSheet">
+      <div class="sheet-h"><span class="label">ICP.md</span><button class="mini o" id="icpCopy" type="button" hidden>Copy</button></div>
+      <div class="md" id="icpBody"><p class="ph">Your ideal customer profile appears here after step 2.</p><div class="sk" style="width:90%"></div><div class="sk" style="width:72%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:55%"></div></div>
+      <div class="review" id="icpReview" hidden>
+        <label class="label" for="icpEdit">Edit the ICP, then continue</label>
+        <textarea id="icpEdit"></textarea>
+        <button class="btn" id="icpGo" type="button">Continue with this ICP <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="summary" id="summary"></div>
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filter by source"></div>
+      <div class="tools">
+        <select class="sel" id="sort" aria-label="Sort leads"><option value="fit">Sort: best fit</option><option value="intent">Sort: intent</option><option value="potential">Sort: potential</option><option value="name">Sort: name</option></select>
+        <button class="ghost d" id="icpOpen" type="button">View ICP.md</button>
+        <button class="btn" id="csv" type="button">Export CSV</button>
+        <button class="ghost d" id="again" type="button">New run</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <p class="foot" id="foot">Searches run through Parallel Search · Public sources only</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle"><div class="dtop"><h3 id="dtitle"></h3><button class="x" id="dclose" type="button" aria-label="Close">×</button></div><div id="dbody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const TAU = Math.PI * 2;
+const PS = 'Parallel Search';
+
+const PHASES = [
+  {label:'Reading your business', now:'Reading your website and brief', pname:'Reading'},
+  {label:'Building your ICP', now:'Writing your ICP and search plan', pname:'Building ICP'},
+  {label:'Searching sources', now:'Searching Reddit, directories and public profiles', pname:'Searching'},
+  {label:'Researching leads', now:'Opening the best candidates and finding their profiles', pname:'Researching'},
+  {label:'Scoring fit and potential', now:'Scoring how well each lead fits your ICP', pname:'Scoring fit'},
+  {label:'Drafting outreach', now:'Writing a first message for each lead', pname:'Drafting'},
+  {label:'Leads ready', now:'Your leads are ready', pname:'Leads ready'}
+];
+const SOURCES = [
+  {k:'reddit', label:'Reddit', re:/reddit/i},
+  {k:'quora', label:'Quora', re:/quora/i},
+  {k:'directory', label:'Directories', re:/clutch|crunchbase|directory|yelp|yellow ?pages|chamber|angellist|wellfound|indie ?hackers|product ?hunt|listing|maps/i},
+  {k:'linkedin', label:'LinkedIn', re:/linkedin/i},
+  {k:'x', label:'X', re:/(^|[^a-z])x\.com|twitter/i},
+  {k:'facebook', label:'Facebook', re:/facebook|fb\.com/i},
+  {k:'podcast', label:'Podcasts', re:/podcast|speaker|webinar|summit|guest/i},
+  {k:'reviews', label:'Reviews', re:/g2\.com|capterra|trustpilot|review|alternative to|switched from/i},
+  {k:'news', label:'News and jobs', re:/news|press|funding|raised|hiring|job|launch/i}
+];
+const SRC_BY_KEY = Object.fromEntries(SOURCES.map(s => [s.k, s]));
+const srcLabel = k => (SRC_BY_KEY[k] ? SRC_BY_KEY[k].label : 'Web');
+const classify = t => { for (const s of SOURCES) if (s.re.test(t)) return s.k; return null; };
+
+const SOC = [
+  {k:'linkedin', g:'in', name:'LinkedIn', re:/(^|\.)linkedin\.com$/},
+  {k:'instagram', g:'ig', name:'Instagram', re:/(^|\.)instagram\.com$/},
+  {k:'x', g:'X', name:'X', re:/(^|\.)(x|twitter)\.com$/},
+  {k:'facebook', g:'f', name:'Facebook', re:/(^|\.)(facebook|fb)\.com$/},
+  {k:'youtube', g:'yt', name:'YouTube', re:/(^|\.)(youtube\.com|youtu\.be)$/},
+  {k:'tiktok', g:'tt', name:'TikTok', re:/(^|\.)tiktok\.com$/},
+  {k:'reddit', g:'r/', name:'Reddit', re:/(^|\.)reddit\.com$/},
+  {k:'website', g:'www', name:'Website', re:/./}
+];
+const SOC_BY_KEY = Object.fromEntries(SOC.map(s => [s.k, s]));
+function cleanUrl(u, key){
+  try{
+    const x = new URL(String(u || ''));
+    if (x.protocol !== 'https:') return '';
+    const def = SOC_BY_KEY[key];
+    if (def && !def.re.test(x.hostname)) return '';
+    return x.href.slice(0, 300);
+  }catch(e){ return ''; }
+}
+
+/* ---------- state ---------- */
+const S = {running:false, ready:false, demo:false, phase:0, sub:0, shown:0, act:0, flash:0, bloom:0,
+  leads:[], icp:null, idc:0, stats:{search:0, fetch:0}, counts:{}, ctl:null, review:false, filter:'all', sort:'fit', biz:null};
+
+/* ---------- dom refs ---------- */
+const el = {
+  steps:$('#steps'), fill:$('#fill'), stepline:$('#stepline'), stage:$('#stage'), nodes:$('#nodes'),
+  pct:$('#pct'), pname:$('#pname'), now:$('#now'), feed:$('#feed'), icpBody:$('#icpBody'), icpCopy:$('#icpCopy'),
+  icpReview:$('#icpReview'), icpEdit:$('#icpEdit'), icpGo:$('#icpGo'), results:$('#results'), grid:$('#grid'),
+  summary:$('#summary'), chips:$('#chips'), notice:$('#notice'), noticeMsg:$('#noticeMsg'), copy:$('#copy'),
+  drawer:$('#drawer'), scrim:$('#scrim'), dtitle:$('#dtitle'), dbody:$('#dbody'), toast:$('#toast'), conn:$('#conn')
+};
+
+/* ---------- build steps and nodes ---------- */
+const CHECK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const stepEls = PHASES.map((p, i) => {
+  const li = document.createElement('div');
+  li.className = 'step'; li.setAttribute('role', 'listitem');
+  li.innerHTML = '<span class="dot">' + CHECK + '</span><span class="lbl"></span><span class="sub"></span>';
+  li.querySelector('.lbl').textContent = p.label;
+  el.steps.appendChild(li);
+  return li;
+});
+const nodeEls = {};
+SOURCES.forEach(s => {
+  const n = document.createElement('span');
+  n.className = 'node';
+  n.append(s.label);
+  const ct = document.createElement('i'); ct.className = 'ct'; n.appendChild(ct);
+  el.nodes.appendChild(n);
+  nodeEls[s.k] = n;
+});
+function layoutNodes(){
+  const w = el.stage.clientWidth, h = el.stage.clientHeight;
+  const rx = Math.min(w/2 - 70, 540), ry = Math.max(90, h/2 - 54);
+  SOURCES.forEach((s, i) => {
+    const a = (-90 + i * (360 / SOURCES.length)) * Math.PI / 180;
+    const n = nodeEls[s.k];
+    n.style.left = (w/2 + rx * Math.cos(a)) + 'px';
+    n.style.top = (h/2 + ry * Math.sin(a)) + 'px';
+  });
+}
+new ResizeObserver(layoutNodes).observe(el.stage);
+
+/* ---------- phase and progress ---------- */
+let lastPct = -1;
+function setPhase(i){
+  S.phase = i; S.sub = 0;
+  stepEls.forEach((li, k) => {
+    li.classList.toggle('done', k < i || (i === 6 && k === 6));
+    li.classList.toggle('active', k === i && i < 6);
+    if (k === i && i < 6) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  el.stepline.textContent = 'Step ' + (i + 1) + ' of 7 · ' + PHASES[i].label;
+  el.pname.textContent = PHASES[i].pname;
+  setNow(PHASES[i].now);
+  updateSubs();
+}
+function setSub(v){ S.sub = Math.max(S.sub, clamp(v, 0, .98)); }
+function setNow(t){
+  el.now.textContent = t;
+  el.now.classList.remove('swap'); void el.now.offsetWidth; el.now.classList.add('swap');
+}
+function updateSubs(){
+  const subs = stepEls.map(li => li.querySelector('.sub'));
+  subs.forEach(s => s.textContent = '');
+  if (S.running || S.ready){
+    if (S.phase >= 2) subs[2].textContent = S.stats.search + ' searches';
+    if (S.phase >= 3) subs[3].textContent = S.leads.length + ' found';
+  }
+}
+function target(){ return S.ready ? 1 : (S.running ? clamp((S.phase + S.sub) / 6, 0, .999) : 0); }
+function resetProgress(){
+  S.phase = 0; S.sub = 0; S.shown = 0; S.ready = false;
+  stepEls.forEach(li => { li.classList.remove('done', 'active'); li.removeAttribute('aria-current'); li.querySelector('.sub').textContent = ''; });
+  el.stepline.textContent = 'Step 1 of 7';
+  el.pname.textContent = 'Waiting for your brief';
+  el.now.textContent = 'Ready when you are';
+  el.fill.style.width = '0%';
+  el.pct.innerHTML = '0<small>%</small>';
+  lastPct = -1;
+}
+
+/* ---------- canvas fx ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d');
+let W = 0, H = 0;
+function resizeCv(){
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+resizeCv(); window.addEventListener('resize', resizeCv);
+
+const pulses = [], beams = [], trails = [];
+let lastSc = 1, lastPulse = 0, lastAmbient = 0;
+function emitPulse(){ pulses.push({t0: performance.now()}); if (pulses.length > 12) pulses.shift(); }
+function flashNode(n){ if(!n) return; n.classList.add('hot'); setTimeout(() => n.classList.remove('hot'), 480); }
+function fireBeam(key, dir){
+  const n = nodeEls[key] || nodeEls[SOURCES[Math.floor(Math.random() * SOURCES.length)].k];
+  flashNode(n);
+  if (RM || document.body.classList.contains('done')) return;
+  beams.push({n, t0: performance.now(), dur: 750 + Math.random() * 500, dir: dir || 'in'});
+  if (beams.length > 70) beams.shift();
+}
+const ease = p => p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;
+const peach = a => 'rgba(255,178,133,' + a + ')';
+
+function draw(now, dt){
+  cx.clearRect(0, 0, W, H);
+  const sr = el.stage.getBoundingClientRect();
+  const cxp = sr.left + sr.width / 2, cyp = sr.top + sr.height / 2;
+  const s = clamp(Math.min(sr.width, sr.height) / 520, .55, 1.15);
+  if (Math.abs(s - lastSc) > .01){ lastSc = s; el.stage.style.setProperty('--s', s.toFixed(3)); }
+  const t = RM ? 0 : now / 1000;
+  const visible = sr.bottom > -60 && sr.top < H + 60;
+  const done = document.body.classList.contains('done');
+
+  // pulses
+  const every = S.running ? 1.3 : 2.8;
+  if (!RM && now - lastPulse > every * 1000){ lastPulse = now; emitPulse(); }
+  const r1 = 128 * s, r2 = 106 * s, r3 = 84 * s, r4 = 66 * s;
+
+  if (visible){
+    for (let i = pulses.length - 1; i >= 0; i--){
+      const p = (now - pulses[i].t0) / 2200;
+      if (p >= 1){ pulses.splice(i, 1); continue; }
+      cx.beginPath(); cx.arc(cxp, cyp, r1 + ease(p) * 190 * s, 0, TAU);
+      cx.strokeStyle = peach(.26 * (1 - p)); cx.lineWidth = 1.5; cx.stroke();
+    }
+    // spokes
+    if (!done){
+      const sp = .045 + S.act * .07;
+      cx.lineWidth = 1; cx.strokeStyle = peach(sp);
+      for (const k in nodeEls){
+        const r = nodeEls[k].getBoundingClientRect();
+        cx.beginPath(); cx.moveTo(cxp, cyp); cx.lineTo(r.left + r.width / 2, r.top + r.height / 2); cx.stroke();
+      }
+    }
+    // segmented progress ring
+    const seg = TAU / 7, gap = .09, fillAll = S.shown * 7;
+    for (let i = 0; i < 7; i++){
+      const a0 = -Math.PI / 2 + i * seg + gap / 2, a1 = a0 + seg - gap;
+      cx.lineCap = 'round';
+      cx.beginPath(); cx.arc(cxp, cyp, r1, a0, a1);
+      cx.strokeStyle = peach(.2); cx.lineWidth = 6 * s; cx.stroke();
+      const f = clamp(fillAll - i, 0, 1);
+      if (f > 0){
+        cx.save();
+        cx.beginPath(); cx.arc(cxp, cyp, r1, a0, a0 + (a1 - a0) * f);
+        cx.strokeStyle = '#D36B48'; cx.lineWidth = 6.5 * s; cx.shadowColor = 'rgba(211,107,72,.95)'; cx.shadowBlur = 18; cx.stroke();
+        if (f < 1){
+          const ah = a0 + (a1 - a0) * f;
+          cx.beginPath(); cx.arc(cxp + Math.cos(ah) * r1, cyp + Math.sin(ah) * r1, 5 * s, 0, TAU);
+          cx.fillStyle = '#FFB285'; cx.shadowColor = '#FFB285'; cx.shadowBlur = 20; cx.fill();
+        }
+        cx.restore();
+      }
+    }
+    // dashed mid ring
+    cx.save();
+    cx.setLineDash([2, 10]); cx.lineDashOffset = -t * (14 + S.act * 40);
+    cx.beginPath(); cx.arc(cxp, cyp, r2, 0, TAU); cx.strokeStyle = peach(.38); cx.lineWidth = 1.6; cx.stroke();
+    cx.restore();
+    // inner orbit
+    cx.beginPath(); cx.arc(cxp, cyp, r3, 0, TAU); cx.strokeStyle = peach(.12); cx.lineWidth = 1; cx.stroke();
+    const spd = .35 + S.act * 1.1;
+    const cols = ['#FFB285', '#FFFFFF', '#D36B48'];
+    for (let i = 0; i < 3; i++){
+      const a = t * spd * (i % 2 ? -1 : 1) + i * TAU / 3;
+      cx.save();
+      cx.beginPath(); cx.arc(cxp, cyp, r3, a - .5, a); cx.strokeStyle = cols[i]; cx.globalAlpha = .45; cx.lineWidth = 2 * s; cx.stroke();
+      cx.globalAlpha = 1;
+      cx.beginPath(); cx.arc(cxp + Math.cos(a) * r3, cyp + Math.sin(a) * r3, 4 * s, 0, TAU);
+      cx.fillStyle = cols[i]; cx.shadowColor = cols[i]; cx.shadowBlur = 14; cx.fill();
+      cx.restore();
+    }
+    // disc
+    S.flash *= Math.pow(.02, dt);
+    const g = cx.createRadialGradient(cxp, cyp - r4 * .25, 2, cxp, cyp, r4);
+    g.addColorStop(0, 'rgba(143,58,73,' + (.95) + ')'); g.addColorStop(.55, 'rgba(76,17,26,.96)'); g.addColorStop(1, 'rgba(27,7,11,.98)');
+    cx.beginPath(); cx.arc(cxp, cyp, r4, 0, TAU); cx.fillStyle = g; cx.fill();
+    cx.lineWidth = 1.5 + S.flash * 3; cx.strokeStyle = peach(.3 + S.flash * .6); cx.stroke();
+    // bloom
+    if (S.bloom){
+      const bp = (now - S.bloom) / 1300;
+      if (bp >= 1) S.bloom = 0;
+      else {
+        for (let k = 0; k < 2; k++){
+          const q = clamp(bp * 1.2 - k * .22, 0, 1);
+          if (q <= 0) continue;
+          cx.beginPath(); cx.arc(cxp, cyp, r1 + ease(q) * 300 * s, 0, TAU);
+          cx.strokeStyle = 'rgba(255,178,133,' + (.8 * (1 - q)) + ')'; cx.lineWidth = 12 * (1 - q) + 1; cx.stroke();
+        }
+        cx.beginPath(); cx.arc(cxp, cyp, r4 * (1 + bp * .6), 0, TAU); cx.fillStyle = 'rgba(255,178,133,' + (.35 * (1 - bp)) + ')'; cx.fill();
+      }
+    }
+  }
+
+  // beams
+  for (let i = beams.length - 1; i >= 0; i--){
+    const b = beams[i];
+    const p = (now - b.t0) / b.dur;
+    if (p >= 1){
+      if (b.dir === 'in') S.flash = Math.min(1, S.flash + .7);
+      beams.splice(i, 1); continue;
+    }
+    const r = b.n.getBoundingClientRect();
+    const nx = r.left + r.width / 2, ny = r.top + r.height / 2;
+    const e = ease(p);
+    const A = b.dir === 'in' ? {x: nx, y: ny} : {x: cxp, y: cyp};
+    const B = b.dir === 'in' ? {x: cxp, y: cyp} : {x: nx, y: ny};
+    const hx = A.x + (B.x - A.x) * e, hy = A.y + (B.y - A.y) * e;
+    const tp = Math.max(0, e - .3);
+    const tx = A.x + (B.x - A.x) * tp, ty = A.y + (B.y - A.y) * tp;
+    const lg = cx.createLinearGradient(tx, ty, hx, hy);
+    lg.addColorStop(0, 'rgba(255,178,133,0)'); lg.addColorStop(1, 'rgba(255,214,190,.95)');
+    cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(hx, hy); cx.strokeStyle = lg; cx.lineWidth = 2.2; cx.stroke();
+    cx.save(); cx.beginPath(); cx.arc(hx, hy, 3.4, 0, TAU); cx.fillStyle = '#fff'; cx.shadowColor = '#FFB285'; cx.shadowBlur = 14; cx.fill(); cx.restore();
+  }
+
+  // card flight trails
+  for (let i = trails.length - 1; i >= 0; i--){
+    const tr = trails[i];
+    if (now >= tr.start - 30 && now < tr.end){
+      const r = tr.el.getBoundingClientRect();
+      tr.pts.push({x: r.left + r.width / 2, y: r.top + r.height / 2, t: now});
+    }
+    while (tr.pts.length && now - tr.pts[0].t > 520) tr.pts.shift();
+    if (now > tr.end + 560){ trails.splice(i, 1); continue; }
+    const n = tr.pts.length;
+    for (let k = 1; k < n; k++){
+      const a = tr.pts[k - 1], b = tr.pts[k];
+      const age = clamp(1 - (now - b.t) / 520, 0, 1);
+      cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y);
+      cx.strokeStyle = 'rgba(255,178,133,' + (.85 * age) + ')'; cx.lineWidth = 1 + 4 * (k / n) * age; cx.lineCap = 'round'; cx.stroke();
+    }
+  }
+
+  // ambient scanning while idle
+  if (!S.running && !done && !RM && now - lastAmbient > 1500 && visible){
+    lastAmbient = now;
+    fireBeam(SOURCES[Math.floor(Math.random() * SOURCES.length)].k, Math.random() > .5 ? 'in' : 'out');
+  }
+}
+
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  S.act += ((S.running ? 1 : 0) - S.act) * (1 - Math.exp(-dt * 3));
+  const tg = target();
+  S.shown += (tg - S.shown) * (1 - Math.exp(-dt * 2.6));
+  if (Math.abs(tg - S.shown) < .0005) S.shown = tg;
+  el.fill.style.width = (S.shown * 100).toFixed(2) + '%';
+  if (!document.body.classList.contains('done')){
+    const p = Math.round(S.shown * 100);
+    if (p !== lastPct){ lastPct = p; el.pct.innerHTML = p + '<small>%</small>'; }
+  }
+  draw(now, dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- feed ---------- */
+function log(kind, text){
+  const li = document.createElement('li');
+  li.className = 'fr';
+  const k = document.createElement('span'); k.className = 'kind ' + kind; k.textContent = ({search:'Search', read:'Read', lead:'Lead', icp:'ICP', info:'Info', warn:'Notice'})[kind] || kind;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = text; t.title = text;
+  li.append(k, t);
+  el.feed.prepend(li);
+  const rows = el.feed.children;
+  if (rows.length > 8){ const old = rows[rows.length - 1]; old.classList.add('out'); setTimeout(() => old.remove(), 400); }
+}
+
+/* ---------- toast and copy ---------- */
+let toastT;
+function toast(msg){
+  el.toast.textContent = msg; el.toast.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.toast.classList.remove('on'), 2000);
+}
+async function copyText(text, msg){
+  try{ await navigator.clipboard.writeText(text); toast(msg || 'Copied'); }
+  catch(e){
+    openDrawer('Copy this text', body => {
+      const p = document.createElement('p'); p.className = 'ph'; p.textContent = 'Your browser blocked automatic copy. Press Ctrl+C or Cmd+C.';
+      const ta = document.createElement('textarea'); ta.className = 'fb'; ta.readOnly = true; ta.value = text;
+      body.append(p, ta); setTimeout(() => { ta.focus(); ta.select(); }, 50);
+    });
+  }
+}
+
+/* ---------- drawer ---------- */
+let lastFocus = null;
+function openDrawer(title, build){
+  lastFocus = document.activeElement;
+  el.dtitle.textContent = title;
+  el.dbody.textContent = '';
+  build(el.dbody);
+  el.drawer.classList.add('on'); el.scrim.classList.add('on');
+  el.drawer.scrollTop = 0;
+  setTimeout(() => $('#dclose').focus(), 60);
+}
+function closeDrawer(){
+  el.drawer.classList.remove('on'); el.scrim.classList.remove('on');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+el.scrim.addEventListener('click', closeDrawer);
+$('#dclose').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.drawer.classList.contains('on')) closeDrawer(); });
+
+/* ---------- tiny markdown ---------- */
+function inline(parent, text){
+  text.split('**').forEach((seg, i) => {
+    if (!seg) return;
+    if (i % 2){ const b = document.createElement('b'); b.textContent = seg; parent.appendChild(b); }
+    else parent.append(seg);
+  });
+}
+function renderMd(root, md){
+  root.textContent = '';
+  let ul = null;
+  String(md || '').split('\n').forEach(raw => {
+    const line = raw.trim();
+    if (!line){ ul = null; return; }
+    let m;
+    if ((m = line.match(/^#{1,4}\s+(.*)$/))){ ul = null; const h = document.createElement('h4'); h.textContent = m[1]; root.appendChild(h); }
+    else if ((m = line.match(/^[-*]\s+(.*)$/))){
+      if (!ul){ ul = document.createElement('ul'); root.appendChild(ul); }
+      const li = document.createElement('li'); inline(li, m[1]); ul.appendChild(li);
+    } else { ul = null; const p = document.createElement('p'); inline(p, line); root.appendChild(p); }
+  });
+  [...root.children].forEach((c, i) => c.style.animationDelay = (i * 60) + 'ms');
+}
+function showIcp(md){
+  S.icp = md;
+  renderMd(el.icpBody, md);
+  el.icpCopy.hidden = false;
+}
+el.icpCopy.addEventListener('click', () => copyText(S.icp || '', 'ICP.md copied'));
+
+/* ---------- connectors ---------- */
+let mcp = null, sampleFn = null, dl = null;
+const tools = {search:null, fetch:null};
+const schemas = {};
+const initP = (async () => {
+  const C = window.claude;
+  if (!C || !C.use){ return; }
+  try{ mcp = await C.use('mcp'); }catch(e){ mcp = null; }
+  try{ sampleFn = await C.use('sample'); }catch(e){ sampleFn = null; }
+  try{ dl = await C.use('downloads'); }catch(e){ dl = null; }
+  if (mcp){
+    try{
+      const r = await mcp.listTools(PS);
+      const srv = (r.servers || []).find(x => x.server === PS);
+      const names = srv ? srv.tools.map(t => t.name) : [];
+      tools.search = names.find(n => n === 'web_search') || names.find(n => /search/i.test(n)) || null;
+      tools.fetch = names.find(n => n === 'web_fetch') || names.find(n => /fetch/i.test(n)) || null;
+    }catch(e){}
+  }
+})().then(updateConn);
+function liveReady(){ return !!(mcp && sampleFn && tools.search); }
+function updateConn(){
+  const c = el.conn, span = c.querySelector('span');
+  if (liveReady()){ c.classList.add('ok'); span.textContent = 'Parallel Search is ready. Your first run asks permission to use Claude.'; }
+  else {
+    c.classList.remove('ok');
+    if (!window.claude || !mcp) span.textContent = 'Live search needs this page open inside Claude. The sample run works anywhere.';
+    else if (!tools.search) span.textContent = 'Parallel Search is not connected. Add it in Settings, Connectors, then reopen this page.';
+    else span.textContent = 'Claude is not available in this view. The sample run still works.';
+  }
+}
+const toText = (res, cap) => {
+  let p = res && res.payload !== undefined ? res.payload : (res && res.content);
+  const t = typeof p === 'string' ? p : JSON.stringify(p);
+  return String(t || '').slice(0, cap);
+};
+function adaptInput(schema, a){
+  const p = schema && schema.properties;
+  if (!p) return null;
+  const o = {};
+  if ('objective' in p) o.objective = a.objective;
+  if ('search_queries' in p) o.search_queries = a.queries;
+  else if ('queries' in p) o.queries = a.queries;
+  if ('query' in p) o.query = (a.queries && a.queries[0]) || a.objective;
+  if ('urls' in p) o.urls = a.urls;
+  if ('url' in p) o.url = a.urls && a.urls[0];
+  return Object.keys(o).length ? o : null;
+}
+async function describe(tool){
+  if (!(tool in schemas) || !schemas[tool]){
+    try{ const d = await mcp.describeTool(PS, tool); schemas[tool] = d.inputSchema || null; }catch(e){ schemas[tool] = null; }
+  }
+  return schemas[tool];
+}
+async function callPS(kind, a, signal){
+  const tool = tools[kind];
+  if (!tool) throw {code:'no_tool'};
+  const schema = await describe(tool);
+  const dflt = kind === 'fetch' ? {urls: a.urls, objective: a.objective} : {objective: a.objective, search_queries: a.queries};
+  let input = adaptInput(schema, a) || dflt;
+  try{
+    return toText(await mcp.callTool(PS, tool, input, {signal}), kind === 'fetch' ? 6000 : 5500);
+  }catch(e){
+    if (e && e.code === 'tool_error' && !schema){
+      const sc = await describe(tool);
+      const alt = adaptInput(sc, a);
+      if (alt && JSON.stringify(alt) !== JSON.stringify(input)) return toText(await mcp.callTool(PS, tool, alt, {signal}), kind === 'fetch' ? 6000 : 5500);
+    }
+    throw e;
+  }
+}
+
+/* ---------- leads ---------- */
+const INTENT = ['hot', 'warm', 'cold'], POT = ['high', 'medium', 'low'];
+function normLead(o){
+  if (!o || typeof o !== 'object') return null;
+  const s = (v, n) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n || 200) : '';
+  const name = s(o.name, 80);
+  if (!name) return null;
+  const so = o.socials && typeof o.socials === 'object' ? o.socials : {};
+  const socials = {};
+  SOC.forEach(d => { const u = cleanUrl(so[d.k], d.k); if (u) socials[d.k] = u; });
+  const source_url = cleanUrl(o.source_url, 'website');
+  const evidence = s(o.evidence, 260);
+  if (!source_url && !evidence) return null;
+  let src = String(o.source || '').toLowerCase();
+  if (!SRC_BY_KEY[src]) src = classify(src + ' ' + source_url) || 'web';
+  const email = typeof o.email === 'string' && /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(o.email.trim()) ? o.email.trim() : '';
+  return {id:'L' + (++S.idc), name, role:s(o.role, 90), company:s(o.company, 90), location:s(o.location, 60), source:src, source_url, evidence, socials, email,
+    fit:null, intent:'warm', potential:'medium', reasons:[], potential_note:'', risk:'', channel:'', dm:'', email_subject:'', email_body:'', unscored:true};
+}
+function addLead(l){
+  const key = (l.name + '|' + l.company).toLowerCase();
+  const urls = Object.values(l.socials).filter(u => u !== '#');
+  for (const x of S.leads){
+    if ((x.name + '|' + x.company).toLowerCase() === key) return false;
+    if (urls.some(u => Object.values(x.socials).includes(u))) return false;
+  }
+  S.leads.push(l);
+  S.counts[l.source] = (S.counts[l.source] || 0) + 1;
+  if (nodeEls[l.source]) nodeEls[l.source].querySelector('.ct').textContent = S.counts[l.source];
+  updateSubs();
+  return true;
+}
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const AVS = [['#7A1F2B', '#D36B48'], ['#4C111A', '#FFB285'], ['#8F3A49', '#D97757'], ['#1C1412', '#D36B48'], ['#7A1F2B', '#FFB285']];
+const hashStr = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+
+/* ---------- prompts ---------- */
+const jsonGuard = 'Never use the phrase "most people". No em dashes.';
+function icpPrompt(b, siteText){
+  return 'You are a B2B research strategist. Build an Ideal Customer Profile and a lead search plan for this business.\n\n' +
+    'BUSINESS NAME: ' + b.name + '\nWEBSITE: ' + b.site + '\nABOUT US: ' + b.about + '\nREGION: ' + (b.geo || 'Worldwide') + '\n\n' +
+    'WEBSITE TEXT (may be empty):\n' + (siteText || '(not available)') + '\n\n' +
+    'Reply with only one JSON object:\n' +
+    '{"summary":"one sentence describing the ideal customer",' +
+    '"icp_markdown":"markdown under 350 words with these ## sections in order: Who they are, What they struggle with, Trigger events, Words they use, Disqualifiers, Where they show up online",' +
+    '"queries":[{"source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","query":"a ready to run web search query, using site: operators where useful"}]}\n' +
+    'Give 12 queries. Start with Reddit, cover at least 6 source types, and aim at people showing intent (asking for help, complaining about a tool, launching, hiring). ' + jsonGuard;
+}
+function huntPrompt(b, icp, n){
+  return 'You are a lead researcher. Find ' + n + ' real, publicly visible leads that match the ICP below, using ONLY the web tools provided. Never invent a person, company, quote or URL.\n\n' +
+    'BUSINESS\n' + b.name + ': ' + b.about + '\nRegion: ' + (b.geo || 'Worldwide') + '\n\n' +
+    'ICP\n' + icp.icp_markdown + '\n\n' +
+    'SEARCH PLAN (starting points, adapt as needed)\n' + icp.queries.slice(0, 14).map(q => '- [' + q.source + '] ' + q.query).join('\n') + '\n\n' +
+    'PROCESS\n1. Call parallel_search several times per round. Put many searches in the same round, they run at once. Cover at least 4 different source types and start with Reddit.\n' +
+    '2. Use parallel_fetch only for your best candidates, to read a thread or confirm their profile links.\n' +
+    '3. You have at most 4 tool rounds. Do not write commentary between rounds.\n' +
+    '4. Finish with ONLY ' + n + ' lines of JSON, one object per line (JSON Lines). No markdown, no code fences, no commentary. Best leads first.\n\n' +
+    'EACH LINE\n{"name":"","role":"","company":"","location":"","source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","source_url":"https://","evidence":"the exact words or fact from that page showing intent or fit, max 220 characters","socials":{"linkedin":"","instagram":"","x":"","facebook":"","youtube":"","tiktok":"","reddit":"","website":""},"email":""}\n\n' +
+    'RULES\n- Include a social URL or email only if you saw it in a search result or fetched page. Otherwise use "".\n- Every lead needs a source_url and evidence taken from that page. Skip anyone you cannot support.\n' +
+    '- Prefer people and businesses showing recent intent (a post asking for help, a launch, a hire) over static listings.\n- No duplicates. ' + jsonGuard;
+}
+const compact = l => ({id:l.id, name:l.name, role:l.role, company:l.company, location:l.location, source:l.source, evidence:l.evidence, profiles:Object.keys(l.socials), has_email:!!l.email});
+function fitPrompt(b, icp){
+  return 'You score leads for fit against an ICP. Use only the evidence given. Be honest: most leads should land between 55 and 90. Give 90 or more only for clear intent plus clear fit, and score weak evidence low.\n\n' +
+    'BUSINESS: ' + b.name + ': ' + b.about + '\nICP SUMMARY: ' + (icp.summary || '') + '\nICP:\n' + icp.icp_markdown + '\n\nLEADS:\n' + JSON.stringify(S.leads.map(compact)) + '\n\n' +
+    'Reply with only a JSON array, one object per lead:\n{"id":"","fit_score":0,"intent":"hot|warm|cold","potential":"high|medium|low","fit_reasons":["short reason","short reason"],"potential_note":"one sentence on what they could be worth or how far they could grow, based on the evidence","risk":"one sentence on what could make this a poor fit","best_channel":"reddit dm|linkedin|instagram|x|email|website form"}\n' + jsonGuard;
+}
+function draftPrompt(b){
+  return 'Write first touch outreach for each lead. Sender: ' + b.name + ' (' + b.about + ').\n' +
+    'Voice: direct, human, warm, short sentences, no hype, no emojis. Open with something specific from the lead\'s own words or situation (the evidence field). Offer one clear next step. Never claim to know them personally and never pretend to be their customer. ' + jsonGuard + '\n\n' +
+    'LEADS:\n' + JSON.stringify(S.leads.map(l => ({id:l.id, name:l.name, company:l.company, role:l.role, evidence:l.evidence, best_channel:l.channel, source:l.source}))) + '\n\n' +
+    'Reply with only a JSON array:\n{"id":"","dm":"max 55 words, written for the best_channel","email_subject":"max 7 words","email_body":"max 90 words, plain text, signed [Your name]"}';
+}
+
+/* ---------- error copy ---------- */
+function errCopy(e){
+  const c = e && e.code;
+  if (c === 'cancelled') return null;
+  if (c === 'not_granted') return 'Claude access was declined for this page. Allow it when asked, then run again.';
+  if (c === 'rate_limited') return 'You reached a usage or rate limit. Wait a minute, then run again.';
+  if (c === 'sampling_disabled' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed') return 'Claude is not available in this view. Open the page inside Claude to run live.';
+  if (c === 'tools_unavailable') return 'This view cannot run live web research. Open the page in the Claude app or on claude.ai.';
+  if (c === 'invalid_json') return 'Claude\'s answer could not be read. Run it again.';
+  if (c === 'session_expired') return 'Your session expired. Sign in again, then run again.';
+  if (c === 'needs_reauth' || c === 'server_not_connected' || c === 'not_in_manifest') return 'Parallel Search is not connected or not allowed for this page. Check Settings, Connectors.';
+  if (c === 'prompt_too_large') return 'The brief was too long. Shorten it and run again.';
+  return 'Something interrupted the run. Try again.';
+}
+const isCancel = e => e && e.code === 'cancelled';
+
+/* ---------- live pipeline ---------- */
+function creep(tau, cap){
+  const t0 = performance.now();
+  const id = setInterval(() => setSub((1 - Math.exp(-(performance.now() - t0) / tau)) * (cap || .9)), 200);
+  return () => clearInterval(id);
+}
+async function livePipeline(b, n, sig){
+  /* 1. read */
+  setPhase(0);
+  let siteText = '';
+  if (tools.fetch && b.site){
+    log('read', b.site.replace(/^https?:\/\//, ''));
+    const stop = creep(5000);
+    try{ siteText = await callPS('fetch', {urls:[b.site], objective:'Summarize what this business sells, who it serves, proof points and tone.'}, sig); }
+    catch(e){ if (isCancel(e)) throw e; log('warn', 'Could not read the website. Using your brief only.'); }
+    stop();
+  } else log('warn', 'No website read. Using your brief only.');
+
+  /* 2. ICP */
+  setPhase(1);
+  log('icp', 'Writing your ICP and search plan');
+  const icp = await sampleFn.json(icpPrompt(b, siteText), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / 3800)});
+  if (!icp || typeof icp.icp_markdown !== 'string' || !Array.isArray(icp.queries) || !icp.queries.length) throw {code:'invalid_json'};
+  icp.queries = icp.queries.filter(q => q && typeof q.query === 'string').slice(0, 14);
+  showIcp(icp.icp_markdown);
+  log('icp', 'ICP ready with ' + icp.queries.length + ' search queries');
+  if (S.review){
+    setNow('Review your ICP, then continue');
+    el.icpEdit.value = icp.icp_markdown;
+    el.icpReview.hidden = false; el.icpBody.hidden = true;
+    await new Promise((res, rej) => {
+      el.icpGo.onclick = res;
+      sig.addEventListener('abort', () => rej({code:'cancelled'}), {once:true});
+    });
+    icp.icp_markdown = el.icpEdit.value.trim() || icp.icp_markdown;
+    el.icpReview.hidden = true; el.icpBody.hidden = false;
+    showIcp(icp.icp_markdown);
+  }
+
+  /* 3. search and research */
+  setPhase(2);
+  const toolDefs = [
+    {name:'parallel_search', description:'Search the web with Parallel. Give a clear objective (what you want to find) and 1 to 3 search_queries (Google style, site: operators allowed). Returns result titles, URLs and page excerpts as text.',
+     inputSchema:{type:'object', properties:{objective:{type:'string'}, search_queries:{type:'array', items:{type:'string'}}}, required:['objective','search_queries']},
+     async execute(inp, ctx){
+       const queries = (Array.isArray(inp.search_queries) ? inp.search_queries : []).map(String).slice(0, 3);
+       const objective = String(inp.objective || queries[0] || '');
+       const key = classify(objective + ' ' + queries.join(' '));
+       S.stats.search++; updateSubs(); setSub(S.stats.search / 14);
+       log('search', queries[0] || objective);
+       fireBeam(key, 'out');
+       try{ const txt = await callPS('search', {objective, queries}, ctx.signal); fireBeam(key, 'in'); return txt; }
+       catch(e){ log('warn', 'A search failed. Continuing.'); throw new Error('search failed'); }
+     }},
+    {name:'parallel_fetch', description:'Fetch one public web page and return its main text. Use it to read a thread or find a person\'s profile links. Give the url and what to look for as objective.',
+     inputSchema:{type:'object', properties:{url:{type:'string'}, objective:{type:'string'}}, required:['url']},
+     async execute(inp, ctx){
+       const url = cleanUrl(inp.url, 'website');
+       if (!url) throw new Error('only https urls are allowed');
+       S.stats.fetch++;
+       if (tools.fetch === null) throw new Error('fetch unavailable');
+       if (S.phase < 3) setPhase(3);
+       log('read', url.replace(/^https:\/\//, ''));
+       try{ return await callPS('fetch', {urls:[url], objective:String(inp.objective || 'Find the person, their role and their public profile links.')}, ctx.signal); }
+       catch(e){ throw new Error('fetch failed'); }
+     }}
+  ];
+  if (!tools.fetch) toolDefs.pop();
+  let pending = '';
+  const feedLine = line => {
+    line = line.trim().replace(/,$/, '');
+    if (line.charAt(0) !== '{') return;
+    let o; try{ o = JSON.parse(line); }catch(e){ return; }
+    const lead = normLead(o);
+    if (!lead || S.leads.length >= n) return;
+    if (addLead(lead)){
+      if (S.phase < 3) setPhase(3);
+      log('lead', lead.name + (lead.company ? ' · ' + lead.company : ''));
+      fireBeam(lead.source, 'in');
+      setSub(S.leads.length / n);
+    }
+  };
+  try{
+    await sampleFn(huntPrompt(b, icp, n), {tools:toolDefs, modelTier:'default', signal:sig,
+      onText:({delta}) => { pending += delta; const parts = pending.split('\n'); pending = parts.pop(); parts.forEach(feedLine); }});
+    feedLine(pending);
+  }catch(e){
+    if (isCancel(e)) throw e;
+    feedLine(pending);
+    if (S.leads.length < 2) throw e;
+    log('warn', 'Research ended early. Continuing with ' + S.leads.length + ' leads.');
+  }
+  if (!S.leads.length) throw {code:'empty'};
+
+  /* 4. fit */
+  setPhase(4);
+  log('info', 'Scoring ' + S.leads.length + ' leads against your ICP');
+  try{
+    const arr = await sampleFn.json(fitPrompt(b, icp), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / (S.leads.length * 330))});
+    applyFit(Array.isArray(arr) ? arr : []);
+  }catch(e){ if (isCancel(e)) throw e; log('warn', 'Scoring did not finish. Showing leads without scores.'); }
+
+  /* 5. draft */
+  setPhase(5);
+  log('info', 'Writing first messages');
+  try{
+    const arr = await sampleFn.json(draftPrompt(b), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / (S.leads.length * 780))});
+    applyDraft(Array.isArray(arr) ? arr : []);
+  }catch(e){ if (isCancel(e)) throw e; log('warn', 'Drafting did not finish. Leads shown without messages.'); }
+}
+function applyFit(arr){
+  const by = Object.fromEntries(S.leads.map(l => [l.id, l]));
+  arr.forEach(x => {
+    const l = x && by[x.id]; if (!l) return;
+    const f = Math.round(Number(x.fit_score));
+    if (isFinite(f)){ l.fit = clamp(f, 0, 100); l.unscored = false; }
+    l.intent = INTENT.includes(String(x.intent).toLowerCase()) ? String(x.intent).toLowerCase() : 'warm';
+    l.potential = POT.includes(String(x.potential).toLowerCase()) ? String(x.potential).toLowerCase() : 'medium';
+    l.reasons = (Array.isArray(x.fit_reasons) ? x.fit_reasons : []).map(r => String(r).slice(0, 200)).slice(0, 4);
+    l.potential_note = String(x.potential_note || '').slice(0, 300);
+    l.risk = String(x.risk || '').slice(0, 300);
+    l.channel = String(x.best_channel || '').slice(0, 40);
+  });
+}
+function applyDraft(arr){
+  const by = Object.fromEntries(S.leads.map(l => [l.id, l]));
+  arr.forEach(x => {
+    const l = x && by[x.id]; if (!l) return;
+    l.dm = String(x.dm || '').slice(0, 700);
+    l.email_subject = String(x.email_subject || '').slice(0, 120);
+    l.email_body = String(x.email_body || '').slice(0, 1400);
+  });
+}
+
+/* ---------- sample run ---------- */
+const DEMO_ICP = '## Who they are\nNon-technical founders and small agency owners who know AI matters but have no system for using it.\n\n## What they struggle with\n- Too many tools and no clear starting point\n- Marketing, sales and operations done by hand\n- Paying for AI tools nobody on the team uses\n\n## Trigger events\n- Posting that they do not know where to start with AI\n- Hiring a first assistant or operations hire\n- Launching a new offer or product line\n\n## Words they use\n"automate", "follow-ups", "I\'m not technical", "AI workflow"\n\n## Disqualifiers\n- Enterprise teams with an in-house AI group\n- Hobbyists with no revenue\n\n## Where they show up online\nr/Entrepreneur, r/smallbusiness, Indie Hackers, LinkedIn, Instagram';
+const mk = (name, role, company, location, source, evidence, fit, intent, potential, soc, reasons, pn, risk, ch, dm, es, eb) => ({
+  id:'D' + (++S.idc), name, role, company, location, source, source_url:'', evidence, fit, intent, potential, unscored:false, demo:true, email:'',
+  socials:Object.fromEntries(soc.map(k => [k, '#'])), reasons, potential_note:pn, risk, channel:ch, dm, email_subject:es, email_body:eb});
+function demoLeads(){
+  return [
+    mk('Priya Nandakumar', 'Founder', 'Brightloop Studio', 'Austin, US', 'reddit', 'I run a 4 person design agency and spend every Friday chasing invoices and leads by hand. Where do I even start with AI?', 94, 'hot', 'high', ['linkedin','instagram','x','website'],
+      ['Asked for a starting point with AI in her own words','Agency of 4 with manual sales and admin','Posted this week, so intent is fresh'], 'Small team, steady client work, and a clear budget signal because she is already paying for tools.', 'May want a done for you service over a cohort.', 'reddit dm',
+      'Hi Priya, saw your post about spending Fridays on invoices and leads by hand. We run a small cohort that sets up that exact workflow for agencies. Want a short checklist to try first?', 'Your Friday admin problem', 'Hi Priya,\n\nYour post about chasing invoices and leads by hand every Friday stood out. We help agency owners set up simple AI workflows for exactly that, without hiring a developer.\n\nHappy to send a short checklist you can try this week.\n\n[Your name]'),
+    mk('Daniel Reyes', 'Owner', 'Reyes Home Services', 'Tampa, US', 'reddit', 'Anyone using AI to answer missed calls and book jobs? I\'m not technical and don\'t want to hire a dev.', 88, 'hot', 'high', ['linkedin','facebook','website'],
+      ['Explicit buying question about booking automation','Says he is not technical, a core ICP trait'], 'Local service business with recurring demand, strong ROI from missed call recovery.', 'Local trades often want a turnkey setup rather than training.', 'reddit dm',
+      'Hi Daniel, your missed call question is one we hear a lot from service owners. We show non-technical owners how to set up call answering and booking in an afternoon. Want the walkthrough?', 'Missed calls and booking', 'Hi Daniel,\n\nYou asked about using AI to answer missed calls and book jobs without hiring a developer. That is a setup we teach non-technical owners in a single session.\n\nWant the walkthrough?\n\n[Your name]'),
+    mk('Elijah Park', 'Consultant', 'Park Revenue Advisory', 'Denver, US', 'linkedin', 'Posted that his pipeline lives in three spreadsheets and his head.', 85, 'hot', 'medium', ['linkedin','x'],
+      ['Public pain about pipeline chaos','Solo consultant, decision maker'], 'Solo operator with high ticket work. A tidy pipeline directly adds revenue.', 'Small audience online, so referral upside is limited.', 'linkedin',
+      'Hi Elijah, your line about the pipeline living in three spreadsheets and your head was painfully relatable. We help consultants turn that into one simple AI assisted pipeline. Worth a quick look?', 'Three spreadsheets and your head', 'Hi Elijah,\n\nYour post about a pipeline that lives in three spreadsheets and your head caught my eye. We help solo consultants build a simple AI assisted pipeline that follows up for them.\n\nWorth a quick look?\n\n[Your name]'),
+    mk('Hannah Brandt', 'Coach', 'Clear Path Coaching', 'Leeds, UK', 'podcast', 'Guest on a business podcast where she talked about drowning in client admin.', 82, 'warm', 'medium', ['linkedin','instagram','youtube'],
+      ['Publicly discussed admin overload','Active content creator with an audience'], 'Visible audience means she could become a case study and a referral source.', 'Podcast mention was several weeks ago.', 'instagram',
+      'Hi Hannah, loved your point on the podcast about client admin eating your week. We help coaches hand that to an AI workflow. Can I send you what we use?', 'Client admin, handled', 'Hi Hannah,\n\nI heard you describe drowning in client admin on a recent podcast. We help coaches hand the repetitive parts to a simple AI workflow.\n\nCan I send you what we use?\n\n[Your name]'),
+    mk('Amara Collins', 'Agency owner', 'Collins and Reed Social', 'Atlanta, US', 'quora', 'Asked how small agencies can use AI without losing the personal touch.', 81, 'warm', 'high', ['linkedin','instagram','facebook'],
+      ['Researching the exact problem we solve','Agency owner with a team'], 'Agency with multiple clients. One win could spread across their client base.', 'Concerned about quality, so expect proof requests.', 'linkedin',
+      'Hi Amara, your question about keeping the personal touch while using AI is the right one to ask. We have a short framework for it. Want me to share it?', 'Keeping the personal touch', 'Hi Amara,\n\nYour question about using AI without losing the personal touch is exactly what we help agency owners with. We have a short framework for it.\n\nWant me to share it?\n\n[Your name]'),
+    mk('Marcus Oyelaran', 'Founder', 'Tallyfold Bookkeeping', 'Toronto, CA', 'directory', 'Listed on a business directory with a team of 7 and an open operations assistant role.', 79, 'warm', 'high', ['linkedin','website','x'],
+      ['Hiring an operations role signals workload pain','Team of 7, enough size to benefit'], 'Hiring suggests budget, and automation could reduce the need for the hire.', 'Directory data may be a few months old.', 'linkedin',
+      'Hi Marcus, noticed Tallyfold is hiring an operations assistant. Before you do, we show firms like yours how much of that role AI can cover. Open to a quick chat?', 'Before the ops hire', 'Hi Marcus,\n\nI noticed Tallyfold is hiring an operations assistant. We show small firms how much of that workload an AI workflow can cover, which can change the role you need.\n\nOpen to a quick chat?\n\n[Your name]'),
+    mk('Sofia Lindqvist', 'Founder', 'Nordkind Skincare', 'Stockholm, SE', 'news', 'Announced a new product line and a three month marketing hiring push.', 76, 'warm', 'medium', ['instagram','tiktok','linkedin','website'],
+      ['Launch plus hiring push shows growth stage','Brand with an active social presence'], 'Product launches create a window where marketing automation pays back quickly.', 'Consumer brand, so may prefer an agency over training.', 'instagram',
+      'Hi Sofia, congrats on the new line. While you build the marketing team, we can show you how to cover launch tasks with AI so the hires start ahead. Interested?', 'Congrats on the launch', 'Hi Sofia,\n\nCongratulations on the new product line. While you grow the marketing team, we can show you how to cover launch tasks with AI so new hires start ahead.\n\nInterested?\n\n[Your name]'),
+    mk('Tomasz Wrona', 'Founder', 'Wrona Digital', 'Warsaw, PL', 'reviews', 'Left a two star review on an AI writing tool: great demo, my team never used it.', 72, 'warm', 'medium', ['linkedin','website','reddit'],
+      ['Bought an AI tool and saw no adoption','Owner of a small digital agency'], 'Already invests in AI, so the problem is adoption rather than budget.', 'Burned by one tool, may be skeptical.', 'linkedin',
+      'Hi Tomasz, your review about the team never using the tool is the pattern we see most. We focus on getting a team to actually use AI. Want to compare notes?', 'Why the team never used it', 'Hi Tomasz,\n\nYour review said the demo was great but your team never used the tool. That adoption gap is what we focus on.\n\nWant to compare notes?\n\n[Your name]'),
+    mk('Rina Kapoor', 'Founder', 'Kapoor Wellness Co', 'Pune, IN', 'facebook', 'Runs a paid community of 900 and posts weekly about wanting a simpler way to run onboarding.', 69, 'cold', 'medium', ['instagram','youtube','website'],
+      ['Community owner with onboarding pain','Consistent public posting'], 'Large community gives reach if she becomes an advocate.', 'Intent is indirect and the region may need a different offer.', 'instagram',
+      'Hi Rina, you often mention wanting simpler onboarding for your community. We help community owners automate that step. Can I share an example?', 'Simpler community onboarding', 'Hi Rina,\n\nYou have mentioned wanting a simpler way to onboard members into your community. We help community owners automate that step.\n\nCan I share an example?\n\n[Your name]')
+  ];
+}
+const DEMO_QUERIES = [
+  ['reddit','site:reddit.com/r/Entrepreneur "where do I start with AI"'],
+  ['reddit','site:reddit.com/r/smallbusiness automate follow-ups not technical'],
+  ['quora','site:quora.com small agency use AI personal touch'],
+  ['directory','small agency directory 5-15 employees hiring operations'],
+  ['linkedin','site:linkedin.com/posts pipeline spreadsheets founder'],
+  ['podcast','podcast guest founder client admin overload'],
+  ['reviews','AI writing tool review team never used it'],
+  ['news','founder announces new product line hiring marketing'],
+  ['facebook','site:facebook.com/groups founder AI automation help'],
+  ['x','site:x.com "does anyone know a tool" follow ups']
+];
+async function ramp(ms, sig, to){
+  const t0 = performance.now();
+  for(;;){
+    if (sig.aborted) throw {code:'cancelled'};
+    const p = Math.min(1, (performance.now() - t0) / ms);
+    setSub(p * (to || .97));
+    if (p >= 1) return;
+    await wait(60);
+  }
+}
+async function demoPipeline(b, sig){
+  const chk = () => { if (sig.aborted) throw {code:'cancelled'}; };
+  setPhase(0); log('read', 'aisavvyfounders.com (sample)'); await ramp(1300, sig);
+  setPhase(1); log('icp', 'Writing ICP.md'); await ramp(1900, sig); showIcp(DEMO_ICP); log('icp', 'ICP ready with 10 search queries'); await wait(500); chk();
+  setPhase(2);
+  for (const [k, q] of DEMO_QUERIES){
+    chk(); S.stats.search++; updateSubs(); setSub(S.stats.search / DEMO_QUERIES.length);
+    log('search', q); fireBeam(k, 'out'); await wait(160); fireBeam(k, 'in'); await wait(280);
+  }
+  setPhase(3);
+  const leads = demoLeads();
+  for (const l of leads){
+    chk(); addLead(l); log('lead', l.name + ' · ' + l.company); fireBeam(l.source, 'in'); setSub(S.leads.length / leads.length); await wait(430);
+  }
+  setPhase(4); log('info', 'Scoring leads against the ICP'); await ramp(1700, sig);
+  setPhase(5); log('info', 'Writing first messages'); await ramp(1700, sig);
+}
+
+/* ---------- run control ---------- */
+function showNotice(msg, retry){
+  el.noticeMsg.textContent = msg;
+  $('#noticeA').hidden = !retry;
+  el.notice.hidden = false;
+}
+function readForm(){
+  return {name:$('#f-name').value.trim(), site:$('#f-site').value.trim(), about:$('#f-about').value.trim(), geo:$('#f-geo').value.trim(), n:Number($('#f-count').value) || 10};
+}
+async function startRun(demo){
+  if (S.running) return;
+  const b = readForm();
+  const ferr = $('#ferr'); ferr.hidden = true;
+  if (!demo){
+    if (!b.name || b.about.length < 20){ ferr.textContent = 'Add your business name and a couple of sentences about who you serve.'; ferr.hidden = false; return; }
+    if (b.site && !cleanUrl(b.site, 'website')){ ferr.textContent = 'Enter the website as a full https:// address, or leave it empty.'; ferr.hidden = false; return; }
+    await initP;
+    if (!liveReady()){ showNotice('Live search is not available in this view. ' + el.conn.textContent, false); return; }
+  }
+  S.review = $('#f-review').checked && !demo;
+  S.running = true; S.demo = demo; S.biz = b; S.leads = []; S.icp = null; S.stats = {search:0, fetch:0}; S.counts = {}; S.idc = 0;
+  Object.values(nodeEls).forEach(n => n.querySelector('.ct').textContent = '');
+  resetProgress(); el.notice.hidden = true; el.feed.textContent = '';
+  el.results.hidden = true; el.grid.textContent = '';
+  el.icpCopy.hidden = true; el.icpReview.hidden = true; el.icpBody.hidden = false;
+  el.icpBody.innerHTML = '<p class="ph">Writing your ICP...</p><div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div>';
+  S.ctl = new AbortController();
+  document.body.classList.remove('done'); document.body.classList.add('running');
+  el.copy.inert = true;
+  window.scrollTo({top:0, behavior:RM ? 'auto' : 'smooth'});
+  try{
+    if (demo) await demoPipeline(b, S.ctl.signal); else await livePipeline(b, b.n, S.ctl.signal);
+    await reveal();
+  }catch(e){
+    if (isCancel(e)) backToIdle();
+    else {
+      S.running = false;
+      const msg = e && e.code === 'empty' ? 'No leads matched with public evidence this time. Try a broader brief or another region.' : errCopy(e);
+      log('warn', msg);
+      showNotice(msg, true);
+      setNow('The run stopped');
+      S.ctl = null;
+    }
+  }
+}
+function backToIdle(){
+  S.running = false; S.ready = false;
+  document.body.classList.remove('running', 'done');
+  el.copy.inert = false;
+  el.notice.hidden = true; el.results.hidden = true; el.grid.textContent = '';
+  resetProgress();
+  updateSubs();
+}
+$('#form').addEventListener('submit', e => { e.preventDefault(); startRun(false); });
+$('#demo').addEventListener('click', () => startRun(true));
+$('#cancel').addEventListener('click', () => { if (S.ctl) S.ctl.abort(); else backToIdle(); });
+$('#noticeA').addEventListener('click', backToIdle);
+$('#noticeB').addEventListener('click', () => { backToIdle(); startRun(true); });
+$('#again').addEventListener('click', () => { backToIdle(); window.scrollTo({top:0, behavior:RM ? 'auto' : 'smooth'}); });
+
+/* ---------- results ---------- */
+const rank = {hot:3, warm:2, cold:1, high:3, medium:2, low:1};
+function sortedLeads(){
+  const a = S.leads.slice();
+  const by = S.sort;
+  a.sort((x, y) => by === 'name' ? x.name.localeCompare(y.name)
+    : by === 'intent' ? (rank[y.intent] - rank[x.intent]) || ((y.fit || 0) - (x.fit || 0))
+    : by === 'potential' ? (rank[y.potential] - rank[x.potential]) || ((y.fit || 0) - (x.fit || 0))
+    : (y.fit || 0) - (x.fit || 0));
+  return a;
+}
+function socialChips(l, parent){
+  const row = document.createElement('div'); row.className = 'socs';
+  let n = 0;
+  SOC.forEach(d => {
+    if (!l.socials[d.k]) return;
+    n++;
+    if (l.demo){ const s = document.createElement('span'); s.className = 'soc off'; s.textContent = d.g; s.title = d.name + ' (sample)'; row.appendChild(s); }
+    else { const a = document.createElement('a'); a.className = 'soc'; a.href = l.socials[d.k]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = d.g; a.title = d.name; a.setAttribute('aria-label', d.name + ' profile of ' + l.name); row.appendChild(a); }
+  });
+  if (!n){ const s = document.createElement('span'); s.className = 'nosoc'; s.textContent = 'No public profiles found'; row.appendChild(s); }
+  parent.appendChild(row);
+}
+function buildCard(l){
+  const fly = document.createElement('article'); fly.className = 'fly pending'; fly.dataset.id = l.id; fly.dataset.src = l.source;
+  const card = document.createElement('div'); card.className = 'card';
+  if (l.demo){ const st = document.createElement('span'); st.className = 'sticker'; st.textContent = 'SAMPLE'; card.appendChild(st); }
+  const ch = document.createElement('div'); ch.className = 'ch';
+  const av = document.createElement('div'); av.className = 'av'; av.textContent = initials(l.name);
+  const pair = AVS[hashStr(l.name) % AVS.length]; av.style.background = 'linear-gradient(135deg,' + pair[0] + ',' + pair[1] + ')';
+  const who = document.createElement('div'); who.className = 'who';
+  const nm = document.createElement('b'); nm.textContent = l.name;
+  const rl = document.createElement('span'); rl.textContent = [l.role, l.company].filter(Boolean).join(' · ') || srcLabel(l.source);
+  who.append(nm, rl);
+  const fit = document.createElement('div'); fit.className = 'fit'; fit.style.setProperty('--p', 0);
+  const fb = document.createElement('b'); fb.textContent = l.fit === null ? '' : '0'; fit.appendChild(fb);
+  fit.setAttribute('role', 'img'); fit.setAttribute('aria-label', l.fit === null ? 'Not scored' : 'Fit score ' + l.fit + ' out of 100');
+  ch.append(av, who, fit);
+  const tags = document.createElement('div'); tags.className = 'tags';
+  const t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = srcLabel(l.source);
+  const t2 = document.createElement('span'); t2.className = 'tag ' + l.intent; t2.textContent = l.intent + ' intent';
+  const t3 = document.createElement('span'); t3.className = 'tag pot'; t3.textContent = l.potential + ' potential';
+  tags.append(t1); if (!l.unscored) tags.append(t2, t3);
+  card.append(ch, tags);
+  const whyText = l.reasons[0] || '';
+  if (whyText){ const w = document.createElement('p'); w.className = 'why'; w.textContent = whyText; card.appendChild(w); }
+  if (l.evidence){
+    const ev = document.createElement('div'); ev.className = 'evid';
+    const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = 'From ' + srcLabel(l.source);
+    const q = document.createElement('q'); q.textContent = l.evidence;
+    ev.append(lab, q);
+    if (l.source_url){ const a = document.createElement('a'); a.href = l.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source ↗'; ev.appendChild(a); }
+    card.appendChild(ev);
+  }
+  socialChips(l, card);
+  const cf = document.createElement('div'); cf.className = 'cf';
+  const cp = document.createElement('button'); cp.className = 'mini'; cp.type = 'button'; cp.textContent = l.dm ? 'Copy opener' : 'Copy summary';
+  cp.addEventListener('click', ev => { ev.stopPropagation(); copyText(l.dm || (l.name + (l.company ? ', ' + l.company : '') + '. ' + l.evidence), l.dm ? 'Opener copied' : 'Summary copied'); });
+  const op = document.createElement('button'); op.className = 'lk'; op.type = 'button'; op.textContent = 'Open research →';
+  op.addEventListener('click', ev => { ev.stopPropagation(); openLead(l); });
+  cf.append(cp, op); card.appendChild(cf);
+  card.addEventListener('click', ev => { if (!ev.target.closest('a,button')) openLead(l); });
+  card.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || RM) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - .5) * 7).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', (-((ev.clientY - r.top) / r.height - .5) * 7).toFixed(2) + 'deg');
+  });
+  card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  fly.appendChild(card);
+  l._el = fly; l._fit = fit; l._fb = fb;
+  return fly;
+}
+function countUp(l){
+  if (l.fit === null) return;
+  if (RM){ l._fit.style.setProperty('--p', l.fit); l._fb.textContent = l.fit; return; }
+  const t0 = performance.now(), dur = 900;
+  const step = now => {
+    const p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);
+    l._fit.style.setProperty('--p', (l.fit * e).toFixed(1));
+    l._fb.textContent = Math.round(l.fit * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function coreCenter(){
+  const r = el.stage.getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+}
+function launch(l, i, base){
+  const fly = l._el, card = fly.firstChild;
+  fly.classList.remove('pending');
+  if (RM){ countUp(l); return; }
+  const c = coreCenter(), r = fly.getBoundingClientRect();
+  const dx = c.x - (r.left + r.width / 2), dy = c.y - (r.top + r.height / 2);
+  const dur = 1250, delay = base + i * 150;
+  const rot = (Math.random() * 28 - 14).toFixed(1);
+  const ax = fly.animate([
+    {translate:dx + 'px 0px', scale:.1, rotate:rot + 'deg', opacity:0, offset:0},
+    {opacity:1, offset:.16},
+    {translate:'0px 0px', scale:1, rotate:'0deg', opacity:1, offset:1}
+  ], {duration:dur, delay, easing:'cubic-bezier(.5,.02,.2,1)', fill:'both'});
+  card.animate([{translate:'0px ' + dy + 'px'}, {translate:'0px 0px'}], {duration:dur, delay, easing:'cubic-bezier(.08,.75,.22,1)', fill:'both'});
+  const t0 = performance.now();
+  trails.push({el:card, pts:[], start:t0 + delay, end:t0 + delay + dur});
+  setTimeout(emitPulse, delay);
+  setTimeout(() => { S.flash = Math.min(1, S.flash + .5); }, delay);
+  ax.finished.then(() => {
+    card.classList.add('ripple'); setTimeout(() => card.classList.remove('ripple'), 950);
+    countUp(l);
+  }).catch(() => {});
+}
+function buildSummary(){
+  const n = S.leads.length;
+  const scored = S.leads.filter(l => l.fit !== null);
+  const avg = scored.length ? Math.round(scored.reduce((a, l) => a + l.fit, 0) / scored.length) : null;
+  const hot = S.leads.filter(l => l.intent === 'hot' && !l.unscored).length;
+  const profiles = S.leads.reduce((a, l) => a + Object.keys(l.socials).length, 0);
+  const items = [[n, 'Leads', ''], [avg === null ? '–' : avg, 'Average fit', 'r'], [hot, 'Hot intent', ''], [profiles, 'Profiles found', '']];
+  el.summary.textContent = '';
+  items.forEach(([v, lab, cls], i) => {
+    const d = document.createElement('div'); d.className = 'stat'; d.style.animationDelay = (i * 90) + 'ms';
+    const b = document.createElement('b'); if (cls) b.className = cls; b.textContent = v;
+    const s = document.createElement('span'); s.textContent = lab;
+    d.append(b, s); el.summary.appendChild(d);
+  });
+}
+function buildChips(){
+  const keys = [...new Set(S.leads.map(l => l.source))];
+  el.chips.textContent = '';
+  const mkc = (k, label) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label;
+    b.setAttribute('aria-pressed', String(S.filter === k));
+    b.addEventListener('click', () => { S.filter = k; buildChips(); applyFilter(); });
+    el.chips.appendChild(b);
+  };
+  mkc('all', 'All ' + S.leads.length);
+  keys.forEach(k => mkc(k, srcLabel(k) + ' ' + S.leads.filter(l => l.source === k).length));
+}
+function applyFilter(){
+  S.leads.forEach(l => { if (l._el) l._el.hidden = !(S.filter === 'all' || l.source === S.filter); });
+}
+function resort(){
+  const old = new Map(S.leads.map(l => [l, l._el.getBoundingClientRect()]));
+  sortedLeads().forEach(l => el.grid.appendChild(l._el));
+  if (RM) return;
+  S.leads.forEach(l => {
+    if (l._el.hidden) return;
+    const a = old.get(l), b = l._el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) + Math.abs(dy) < 2) return;
+    l._el.animate([{transform:'translate(' + dx + 'px,' + dy + 'px)'}, {transform:'none'}], {duration:600, easing:'cubic-bezier(.2,.9,.2,1)'});
+  });
+}
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; resort(); });
+async function reveal(){
+  S.ready = true; S.sort = 'fit'; S.leads = sortedLeads();
+  setPhase(6);
+  const t0 = performance.now();
+  while (S.shown < .985 && performance.now() - t0 < 2000) await wait(50);
+  S.bloom = performance.now();
+  await wait(RM ? 0 : 700);
+  document.body.classList.remove('running'); document.body.classList.add('done');
+  el.pct.innerHTML = S.leads.length + '<small></small>';
+  el.pname.textContent = S.leads.length === 1 ? 'Lead ready' : 'Leads ready';
+  setNow(S.demo ? 'Sample leads, not real people' : 'Leads researched from public sources');
+  buildSummary(); buildChips();
+  S.filter = 'all'; S.sort = 'fit'; $('#sort').value = 'fit';
+  el.grid.textContent = '';
+  S.leads.forEach(l => el.grid.appendChild(buildCard(l)));
+  el.results.hidden = false;
+  $('#csv').textContent = dl ? 'Export CSV' : 'Copy CSV';
+  await wait(RM ? 0 : 1050);
+  const top = el.stage.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({top:Math.max(0, top), behavior:RM ? 'auto' : 'smooth'});
+  await wait(RM ? 0 : 450);
+  S.leads.forEach((l, i) => launch(l, i, 100));
+  S.running = false; S.ctl = null;
+  if (!S.demo) saveLast();
+}
+
+/* ---------- drawer content ---------- */
+function sec(parent, title, node){
+  const s = document.createElement('div'); s.className = 'dsec';
+  const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = title;
+  s.append(lab, node); parent.appendChild(s); return s;
+}
+const para = t => { const p = document.createElement('p'); p.textContent = t; return p; };
+function openLead(l){
+  openDrawer(l.name, body => {
+    const head = document.createElement('div'); head.className = 'dhead';
+    const fit = document.createElement('div'); fit.className = 'fit big'; fit.style.setProperty('--p', l.fit === null ? 0 : l.fit);
+    const fb = document.createElement('b'); fb.textContent = l.fit === null ? '–' : l.fit; fit.appendChild(fb);
+    const info = document.createElement('div');
+    info.append(para([l.role, l.company].filter(Boolean).join(' · ') || srcLabel(l.source)));
+    if (l.location) info.append(para(l.location));
+    const tags = document.createElement('div'); tags.className = 'tags'; tags.style.marginTop = '8px';
+    const t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = srcLabel(l.source); tags.appendChild(t1);
+    if (!l.unscored){
+      const t2 = document.createElement('span'); t2.className = 'tag ' + l.intent; t2.textContent = l.intent + ' intent';
+      const t3 = document.createElement('span'); t3.className = 'tag pot'; t3.textContent = l.potential + ' potential'; tags.append(t2, t3);
+    }
+    info.appendChild(tags);
+    head.append(fit, info); body.appendChild(head);
+    if (l.demo) sec(body, 'Sample data', para('This lead is made up for the sample run. Nothing here is a real person.'));
+    if (l.reasons.length){ const ul = document.createElement('ul'); l.reasons.forEach(r => { const li = document.createElement('li'); li.textContent = r; ul.appendChild(li); }); sec(body, 'Why they fit', ul); }
+    if (l.potential_note) sec(body, 'What they could be worth', para(l.potential_note));
+    if (l.risk) sec(body, 'Watch out for', para(l.risk));
+    if (l.evidence){
+      const w = document.createElement('div'); w.style.display = 'grid'; w.style.gap = '8px';
+      w.appendChild(para('"' + l.evidence + '"'));
+      if (l.source_url){ const a = document.createElement('a'); a.href = l.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open the source page ↗'; a.style.cssText = 'font:700 12px var(--f-label);letter-spacing:.08em;color:var(--maroon)'; w.appendChild(a); }
+      sec(body, 'Evidence from ' + srcLabel(l.source), w);
+    }
+    const pl = document.createElement('div'); pl.className = 'plist';
+    SOC.forEach(d => {
+      if (!l.socials[d.k]) return;
+      const row = document.createElement('div'); row.className = 'prow';
+      const t = document.createElement('span'); t.textContent = d.name + (l.demo ? '' : ' · ' + l.socials[d.k].replace(/^https:\/\/(www\.)?/, ''));
+      row.appendChild(t);
+      if (!l.demo){ const a = document.createElement('a'); a.href = l.socials[d.k]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open ↗'; row.appendChild(a); }
+      pl.appendChild(row);
+    });
+    if (l.email){
+      const row = document.createElement('div'); row.className = 'prow';
+      const t = document.createElement('span'); t.textContent = 'Email · ' + l.email;
+      const b = document.createElement('button'); b.className = 'mini o'; b.type = 'button'; b.textContent = 'Copy'; b.addEventListener('click', () => copyText(l.email, 'Email copied'));
+      row.append(t, b); pl.appendChild(row);
+    }
+    if (!pl.children.length) pl.appendChild(para('No public profiles found for this lead.'));
+    sec(body, 'Profiles', pl);
+    if (l.channel) sec(body, 'Best channel', para(l.channel));
+    if (l.dm){
+      const d = document.createElement('div'); d.className = 'draft';
+      const h = document.createElement('div'); h.className = 'dh';
+      const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = 'Message';
+      const b = document.createElement('button'); b.className = 'mini'; b.type = 'button'; b.textContent = 'Copy'; b.addEventListener('click', () => copyText(l.dm, 'Message copied'));
+      h.append(lab, b); const pre = document.createElement('pre'); pre.textContent = l.dm; d.append(h, pre);
+      sec(body, 'Drafted outreach', d);
+    }
+    if (l.email_body){
+      const d = document.createElement('div'); d.className = 'draft';
+      const h = document.createElement('div'); h.className = 'dh';
+      const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = 'Email';
+      const b = document.createElement('button'); b.className = 'mini'; b.type = 'button'; b.textContent = 'Copy'; b.addEventListener('click', () => copyText((l.email_subject ? 'Subject: ' + l.email_subject + '\n\n' : '') + l.email_body, 'Email copied'));
+      h.append(lab, b); const pre = document.createElement('pre'); pre.textContent = (l.email_subject ? 'Subject: ' + l.email_subject + '\n\n' : '') + l.email_body; d.append(h, pre);
+      sec(body, l.dm ? 'Email version' : 'Drafted outreach', d);
+    }
+  });
+}
+$('#icpOpen').addEventListener('click', () => openDrawer('ICP.md', body => {
+  const md = document.createElement('div'); md.className = 'md'; md.style.maxHeight = 'none'; renderMd(md, S.icp || ''); body.appendChild(md);
+  const row = document.createElement('div'); row.className = 'actions'; row.style.marginTop = '16px';
+  const c = document.createElement('button'); c.className = 'mini'; c.type = 'button'; c.textContent = 'Copy ICP.md'; c.addEventListener('click', () => copyText(S.icp || '', 'ICP.md copied'));
+  row.appendChild(c);
+  if (dl){ const d = document.createElement('button'); d.className = 'mini o'; d.type = 'button'; d.textContent = 'Save as .md'; d.addEventListener('click', () => saveFile('ICP.md', S.icp || '')); row.appendChild(d); }
+  body.appendChild(row);
+}));
+
+/* ---------- export ---------- */
+function csvCell(v){
+  let s = String(v === null || v === undefined ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function buildCsv(){
+  const head = ['name','role','company','location','fit_score','intent','potential','source','source_url','evidence','linkedin','instagram','x','facebook','youtube','tiktok','reddit','website','email','why_fit','potential_note','risk','best_channel','message','email_subject','email_body'];
+  const rows = sortedLeads().map(l => [l.name, l.role, l.company, l.location, l.fit === null ? '' : l.fit, l.intent, l.potential, srcLabel(l.source), l.source_url, l.evidence,
+    l.socials.linkedin, l.socials.instagram, l.socials.x, l.socials.facebook, l.socials.youtube, l.socials.tiktok, l.socials.reddit, l.socials.website, l.email,
+    l.reasons.join(' | '), l.potential_note, l.risk, l.channel, l.dm, l.email_subject, l.email_body]);
+  return [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+async function saveFile(name, data){
+  if (!dl){ copyText(data, 'Copied'); return; }
+  try{ await dl.save({filename:name, data}); toast('Saved'); }
+  catch(e){
+    const c = e && e.code;
+    if (c === 'declined') return;
+    if (c === 'rate_limited'){ toast('Wait a moment, then try again'); return; }
+    copyText(data, 'Copied instead');
+  }
+}
+$('#csv').addEventListener('click', () => {
+  const slug = ((S.biz && S.biz.name) || 'leads').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'leads';
+  const csv = buildCsv();
+  if (!dl) copyText(csv, 'CSV copied'); else saveFile('leads-' + slug + '-' + new Date().toISOString().slice(0, 10) + '.csv', csv);
+});
+
+/* ---------- last run ---------- */
+const KEY = 'lead-generator-last-run';
+function saveLast(){
+  try{
+    const data = {ts:Date.now(), biz:S.biz, icp:S.icp, leads:S.leads.map(l => { const c = Object.assign({}, l); delete c._el; delete c._fit; delete c._fb; return c; })};
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function loadLast(){
+  try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+(() => {
+  const last = loadLast();
+  if (last && Array.isArray(last.leads) && last.leads.length){
+    const b = $('#reopen'); b.hidden = false; b.textContent = 'Reopen last run (' + last.leads.length + ')';
+    b.addEventListener('click', async () => {
+      if (S.running) return;
+      S.demo = false; S.biz = last.biz; S.icp = last.icp; S.leads = last.leads.map(l => Object.assign({}, l, {socials:Object.fromEntries(Object.entries(l.socials || {}).map(([k, u]) => [k, cleanUrl(u, k)]).filter(([, u]) => u)), source_url:cleanUrl(l.source_url, 'website')}));
+      S.stats = {search:0, fetch:0};
+      S.running = true; S.counts = {};
+      document.body.classList.add('running'); el.copy.inert = true; el.notice.hidden = true;
+      if (S.icp){ el.icpBody.hidden = false; showIcp(S.icp); }
+      resetProgress(); setPhase(5);
+      await wait(500);
+      await reveal();
+    });
+  }
+})();
+
+setPhase(0); resetProgress();
+updateConn();
+})();
+</script>
