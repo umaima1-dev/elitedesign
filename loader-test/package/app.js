@@ -20,6 +20,7 @@
       ["Version", VERSION],
       ["Built", BUILT],
       ["Opened", new Date().toISOString()],
+      ["Release note", "Update test: this line did not exist in 0.0.1"],
     ];
     var dl = el("dl", { class: "kv" });
     rows.forEach(function (r) {
