@@ -1,0 +1,44 @@
+name: Publish loader test
+
+on:
+  push:
+    branches: [main]
+    paths: ["loader-test/package/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loader-test/package
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Stamp version and build time
+        run: |
+          V="0.0.${{ github.run_number }}"
+          npm version "$V" --no-git-tag-version
+          sed -i "s/__VERSION__/$V/; s/__BUILT__/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" app.js
+          grep -n "VERSION =\|BUILT =" app.js
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Purge jsDelivr cache for the floating tags
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          for TAG in latest 0; do
+            curl -fsS "https://purge.jsdelivr.net/npm/$NAME@$TAG/app.js" || echo "purge $TAG failed"
+            echo
+          done

@@ -1,0 +1,146 @@
+<title>Shell Loader Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one narrow column, a probe checklist on top, the loaded app below it. */
+  :root {
+    --bg: #f6f6f4;
+    --fg: #1d1f21;
+    --muted: #666a6e;
+    --line: #d9dad7;
+    --card: #ffffff;
+    --ok: #17703a;
+    --ok-bg: #dff3e5;
+    --bad: #a3261c;
+    --bad-bg: #f9dedb;
+    --wait: #7a5b00;
+    --wait-bg: #f6ecc8;
+    --accent: #2a4fd6;
+    --font-text: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151618; --fg: #e8e9ea; --muted: #9a9ea3; --line: #2f3236; --card: #1e2023;
+      --ok: #6fd391; --ok-bg: #173324; --bad: #ff8f84; --bad-bg: #3a1c19;
+      --wait: #e8c75a; --wait-bg: #3a3112; --accent: #8da4ff; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151618; --fg: #e8e9ea; --muted: #9a9ea3; --line: #2f3236; --card: #1e2023;
+    --ok: #6fd391; --ok-bg: #173324; --bad: #ff8f84; --bad-bg: #3a1c19;
+    --wait: #e8c75a; --wait-bg: #3a3112; --accent: #8da4ff; color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font-text);
+    font-size: 15px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px;
+  }
+  main { max-width: 640px; margin: 0 auto; display: grid; gap: 24px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; }
+  ul.probes { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .probe { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; align-items: center; }
+  .probe + .probe { border-top: 1px solid var(--line); }
+  .probe .name { font-weight: 600; }
+  .probe .url { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--wait-bg); color: var(--wait); white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .app-card { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 16px; }
+  .app-card h2 { font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--fg); margin-bottom: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 16px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+  .ask { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+  .ask button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+  .ask button:disabled { opacity: 0.6; cursor: default; }
+  .ask :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .out { margin: 12px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note { color: var(--muted); font-size: 13px; margin: 0; }
+</style>
+
+<main>
+  <header>
+    <h1>Shell Loader Test</h1>
+    <p class="sub">AI Savvy Founders. This page loads its app from jsDelivr each time it opens.</p>
+  </header>
+
+  <section>
+    <h2>Can this page load scripts from jsDelivr?</h2>
+    <ul class="probes" id="probes"></ul>
+  </section>
+
+  <section>
+    <h2>Your app</h2>
+    <div id="app"><p class="note">Waiting for the package check to finish.</p></div>
+  </section>
+</main>
+
+<script>
+  // Edit these three lines per client or per tool. Nothing else in this shell changes.
+  var PKG = "asf-tool-loader-test";
+  var TAG = "latest";            // "latest", or a range such as "0" to follow 0.x only
+  var FILE = "app.js";
+
+  var BASE = "https://cdn.jsdelivr.net/npm/";
+
+  function addProbe(name, url) {
+    var li = document.createElement("li");
+    li.className = "probe";
+    var n = document.createElement("span"); n.className = "name"; n.textContent = name;
+    var p = document.createElement("span"); p.className = "pill"; p.textContent = "Checking";
+    var u = document.createElement("span"); u.className = "url"; u.textContent = url;
+    li.appendChild(n); li.appendChild(p); li.appendChild(u);
+    document.getElementById("probes").appendChild(li);
+    return p;
+  }
+
+  function loadScript(url, pill, timeoutMs) {
+    return new Promise(function (resolve) {
+      var t0 = performance.now();
+      var done = false;
+      function finish(ok, msg) {
+        if (done) return; done = true;
+        pill.className = "pill " + (ok ? "ok" : "bad");
+        pill.textContent = msg + " (" + Math.round(performance.now() - t0) + " ms)";
+        resolve(ok);
+      }
+      var s = document.createElement("script");
+      s.src = url;
+      s.onload = function () { finish(true, "Loaded"); };
+      s.onerror = function () { finish(false, "Blocked or not found"); };
+      setTimeout(function () { finish(false, "No answer"); }, timeoutMs || 10000);
+      document.head.appendChild(s);
+    });
+  }
+
+  async function run() {
+    // Probe 1 and 2 use a real, long-published library so they work before your package exists.
+    var p1 = addProbe("Pinned version", BASE + "dayjs@1.11.13/dayjs.min.js");
+    var p2 = addProbe("Floating tag (@latest)", BASE + "dayjs@latest/dayjs.min.js");
+    var url3 = BASE + PKG + "@" + TAG + "/" + FILE;
+    var p3 = addProbe("Your package", url3);
+
+    await loadScript(BASE + "dayjs@1.11.13/dayjs.min.js", p1);
+    await loadScript(BASE + "dayjs@latest/dayjs.min.js", p2);
+    var ok = await loadScript(url3, p3);
+
+    var app = document.getElementById("app");
+    if (ok && window.ASFApp) {
+      window.ASFApp.mount(app);
+    } else if (ok) {
+      app.textContent = "The file loaded but did not define ASFApp.";
+    } else {
+      app.innerHTML = "";
+      var m = document.createElement("p");
+      m.className = "note";
+      m.textContent = "Your package did not load. If the two probes above passed, the package is probably not published yet, or jsDelivr has not picked up the first version.";
+      app.appendChild(m);
+    }
+  }
+  run();
+</script>

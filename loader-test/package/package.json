@@ -1,0 +1,8 @@
+{
+  "name": "asf-tool-loader-test",
+  "version": "0.0.0",
+  "description": "AI Savvy Founders loader test: app.js served to client shells via jsDelivr",
+  "main": "app.js",
+  "files": ["app.js"],
+  "license": "UNLICENSED"
+}
