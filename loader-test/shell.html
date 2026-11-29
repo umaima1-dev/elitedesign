@@ -85,6 +85,9 @@
   var PKG = "asf-tool-loader-test";
   var TAG = "latest";            // "latest", or a range such as "0" to follow 0.x only
   var FILE = "app.js";
+  // Browsers keep jsDelivr files for days. A value that changes every BUST_SECONDS makes the
+  // browser ask the CDN again, so a new release shows up without a hard reload.
+  var BUST_SECONDS = 60;
 
   var BASE = "https://cdn.jsdelivr.net/npm/";
 
@@ -122,7 +125,8 @@
     // Probe 1 and 2 use a real, long-published library so they work before your package exists.
     var p1 = addProbe("Pinned version", BASE + "dayjs@1.11.13/dayjs.min.js");
     var p2 = addProbe("Floating tag (@latest)", BASE + "dayjs@latest/dayjs.min.js");
-    var url3 = BASE + PKG + "@" + TAG + "/" + FILE;
+    var bust = Math.floor(Date.now() / (BUST_SECONDS * 1000));
+    var url3 = BASE + PKG + "@" + TAG + "/" + FILE + "?v=" + bust;
     var p3 = addProbe("Your package", url3);
 
     await loadScript(BASE + "dayjs@1.11.13/dayjs.min.js", p1);
