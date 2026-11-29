@@ -63,8 +63,8 @@ body.running .fill::after{opacity:1}
 /* hero */
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding-top:18px;transition:grid-template-columns 1s cubic-bezier(.2,.8,.2,1),gap 1s}
 body.running .hero,body.done .hero{grid-template-columns:0fr 1fr;gap:0}
-.copy{min-width:0;overflow:hidden;transition:opacity .45s,visibility 0s .9s}
-body.running .copy,body.done .copy{opacity:0;visibility:hidden}
+.copy{min-width:0;overflow:hidden;max-height:2400px;transition:max-height 1s cubic-bezier(.2,.8,.2,1),opacity .45s,visibility 0s .9s}
+body.running .copy,body.done .copy{max-height:0;opacity:0;visibility:hidden}
 .copy-in{width:clamp(320px,44vw,610px);padding-block:24px}
 .eyebrow{font:600 13px var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--peach);margin:0 0 16px}
 h1{margin:0 0 18px;font:900 clamp(34px,5.4vw,70px)/1 var(--f-head);letter-spacing:-.035em;text-transform:uppercase;color:var(--white);text-wrap:balance}
@@ -97,15 +97,13 @@ h1 .rust{color:var(--rust)}
 @media(max-width:899px){
   .hero{grid-template-columns:1fr}
   body.running .hero,body.done .hero{grid-template-columns:1fr;gap:0}
-  .copy{max-height:1500px;transition:max-height .9s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .9s}
-  body.running .copy,body.done .copy{max-height:0}
   .copy-in{width:auto}
   .row2{grid-template-columns:1fr}
 }
 
 /* stage */
 .stage{position:relative;min-width:0;height:clamp(460px,72vh,640px);transition:height 1s cubic-bezier(.2,.8,.2,1)}
-body.done .stage{height:300px}
+body.streaming .stage,body.done .stage{height:340px}
 .nodes{position:absolute;inset:0;transition:opacity .6s}
 body.done .nodes{opacity:0;pointer-events:none}
 .node{position:absolute;transform:translate(-50%,-50%);padding:6px 10px;border:1px solid rgba(255,178,133,.35);border-radius:6px;background:rgba(28,20,18,.88);font:700 10px var(--f-label);letter-spacing:.14em;text-transform:uppercase;color:var(--peach);white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s,transform .25s}
@@ -129,7 +127,7 @@ body.running .cancel{display:block}
 
 /* bench */
 .bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-height:0;opacity:0;overflow:hidden;transition:max-height .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
-body.running .bench{max-height:1100px;opacity:1;overflow:visible;margin-top:10px}
+body.running .bench{max-height:1100px;opacity:1;overflow:visible;margin-top:28px}
 @media(max-width:899px){.bench{grid-template-columns:1fr}}
 .panel{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);padding:18px 20px;min-width:0}
 .panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -161,7 +159,17 @@ body.running .bench{max-height:1100px;opacity:1;overflow:visible;margin-top:10px
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* results */
-.results{margin-top:30px}
+.app{display:flex;flex-direction:column}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(28,20,18,.95);padding-bottom:12px}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+.results{margin-top:30px;order:4}
+.bench{order:5}
+.foot{order:9}
+.head{overflow:hidden;max-height:700px;transition:max-height .9s cubic-bezier(.2,.8,.2,1)}
+.results.live .head{max-height:0}
+.in{animation:rise .5s both}
+.fit.wait{background:conic-gradient(var(--rust) 28%,#EBDCD0 0);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .stat{border:1px solid rgba(255,178,133,.3);border-radius:12px;padding:12px 18px;min-width:130px;animation:rise .6s both}
 .stat b{display:block;font:900 30px/1 var(--f-head);letter-spacing:-.03em;color:var(--white);font-variant-numeric:tabular-nums}
@@ -255,10 +263,12 @@ textarea.fb{width:100%;min-height:220px;border:1px solid var(--sheet-line);borde
     <div class="tag-r">Lead Generator</div>
   </header>
 
-  <div class="steps" id="steps" role="list" aria-label="Workflow progress">
-    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  <div class="progress">
+    <div class="steps" id="steps" role="list" aria-label="Workflow progress">
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    </div>
+    <p class="stepline" id="stepline" aria-hidden="true">Step 1 of 7</p>
   </div>
-  <p class="stepline" id="stepline" aria-hidden="true">Step 1 of 7</p>
 
   <section class="hero" id="hero">
     <div class="copy" id="copy">
@@ -318,7 +328,7 @@ textarea.fb{width:100%;min-height:220px;border:1px solid var(--sheet-line);borde
   </section>
 
   <section class="results" id="results" hidden>
-    <div class="summary" id="summary"></div>
+    <div class="head"><div class="summary" id="summary"></div>
     <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Filter by source"></div>
       <div class="tools">
@@ -327,7 +337,7 @@ textarea.fb{width:100%;min-height:220px;border:1px solid var(--sheet-line);borde
         <button class="btn" id="csv" type="button">Export CSV</button>
         <button class="ghost d" id="again" type="button">New run</button>
       </div>
-    </div>
+    </div></div>
     <div class="grid" id="grid"></div>
   </section>
   <p class="foot" id="foot">Searches run through Parallel Search · Public sources only</p>
@@ -764,8 +774,18 @@ function updateConn(){
     else span.textContent = 'Claude is not available in this view. The sample run still works.';
   }
 }
+const RUN_ID = Array.from({length:32}, () => Math.floor(Math.random() * 16).toString(16)).join('');
 const toText = (res, cap) => {
   let p = res && res.payload !== undefined ? res.payload : (res && res.content);
+  if (typeof p === 'string'){ try{ const j = JSON.parse(p); if (j && typeof j === 'object') p = j; }catch(e){} }
+  if (p && Array.isArray(p.results)){
+    const per = cap > 5000 ? 600 : 1400;
+    return p.results.slice(0, 8).map(r => {
+      let ex = (Array.isArray(r.excerpts) ? r.excerpts.join(' ') : (r.full_content || r.content || '')).replace(/\s+/g, ' ');
+      ex = ex.replace(/^Skip to main content.*?Open settings menu\s*(Go to \S+\s*)?/i, '');
+      return '- ' + (r.url || '') + (r.publish_date ? ' (' + r.publish_date + ')' : '') + '\n  ' + String(r.title || '').slice(0, 120) + '\n  ' + ex.slice(0, per);
+    }).join('\n').slice(0, cap);
+  }
   const t = typeof p === 'string' ? p : JSON.stringify(p);
   return String(t || '').slice(0, cap);
 };
@@ -779,6 +799,7 @@ function adaptInput(schema, a){
   if ('query' in p) o.query = (a.queries && a.queries[0]) || a.objective;
   if ('urls' in p) o.urls = a.urls;
   if ('url' in p) o.url = a.urls && a.urls[0];
+  if ('session_id' in p) o.session_id = RUN_ID;
   return Object.keys(o).length ? o : null;
 }
 async function describe(tool){
@@ -791,7 +812,7 @@ async function callPS(kind, a, signal){
   const tool = tools[kind];
   if (!tool) throw {code:'no_tool'};
   const schema = await describe(tool);
-  const dflt = kind === 'fetch' ? {urls: a.urls, objective: a.objective} : {objective: a.objective, search_queries: a.queries};
+  const dflt = kind === 'fetch' ? {urls: a.urls, objective: a.objective, session_id: RUN_ID} : {objective: a.objective, search_queries: a.queries, session_id: RUN_ID};
   let input = adaptInput(schema, a) || dflt;
   try{
     return toText(await mcp.callTool(PS, tool, input, {signal}), kind === 'fetch' ? 6000 : 5500);
@@ -826,7 +847,7 @@ function normLead(o){
 }
 function addLead(l){
   const key = (l.name + '|' + l.company).toLowerCase();
-  const urls = Object.values(l.socials).filter(u => u !== '#');
+  const urls = Object.entries(l.socials).filter(([k, u]) => k !== 'website' && u !== '#').map(([, u]) => u);
   for (const x of S.leads){
     if ((x.name + '|' + x.company).toLowerCase() === key) return false;
     if (urls.some(u => Object.values(x.socials).includes(u))) return false;
@@ -835,6 +856,7 @@ function addLead(l){
   S.counts[l.source] = (S.counts[l.source] || 0) + 1;
   if (nodeEls[l.source]) nodeEls[l.source].querySelector('.ct').textContent = S.counts[l.source];
   updateSubs();
+  onLeadAdded(l);
   return true;
 }
 const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -850,7 +872,7 @@ function icpPrompt(b, siteText){
     'Reply with only one JSON object:\n' +
     '{"summary":"one sentence describing the ideal customer",' +
     '"icp_markdown":"markdown under 350 words with these ## sections in order: Who they are, What they struggle with, Trigger events, Words they use, Disqualifiers, Where they show up online",' +
-    '"queries":[{"source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","query":"a ready to run web search query, using site: operators where useful"}]}\n' +
+    '"queries":[{"source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","query":"3 to 6 keywords, optionally starting with site:reddit.com (a bare domain only, no path, no quotes)"}]}\n' +
     'Give 12 queries. Start with Reddit, cover at least 6 source types, and aim at people showing intent (asking for help, complaining about a tool, launching, hiring). ' + jsonGuard;
 }
 function huntPrompt(b, icp, n){
@@ -860,10 +882,10 @@ function huntPrompt(b, icp, n){
     'SEARCH PLAN (starting points, adapt as needed)\n' + icp.queries.slice(0, 14).map(q => '- [' + q.source + '] ' + q.query).join('\n') + '\n\n' +
     'PROCESS\n1. Call parallel_search several times per round. Put many searches in the same round, they run at once. Cover at least 4 different source types and start with Reddit.\n' +
     '2. Use parallel_fetch only for your best candidates, to read a thread or confirm their profile links.\n' +
-    '3. You have at most 4 tool rounds. Do not write commentary between rounds.\n' +
+    '3. You have at most 3 tool rounds. Do not write commentary between rounds.\n' +
     '4. Finish with ONLY ' + n + ' lines of JSON, one object per line (JSON Lines). No markdown, no code fences, no commentary. Best leads first.\n\n' +
     'EACH LINE\n{"name":"","role":"","company":"","location":"","source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","source_url":"https://","evidence":"the exact words or fact from that page showing intent or fit, max 220 characters","socials":{"linkedin":"","instagram":"","x":"","facebook":"","youtube":"","tiktok":"","reddit":"","website":""},"email":""}\n\n' +
-    'RULES\n- Include a social URL or email only if you saw it in a search result or fetched page. Otherwise use "".\n- Every lead needs a source_url and evidence taken from that page. Skip anyone you cannot support.\n' +
+    'RULES\n- Include a social URL or email only if you saw it in a search result or fetched page. Otherwise use "". For Reddit leads, use https://www.reddit.com/user/NAME as the reddit profile when the username appears in the excerpt.\n- Every lead needs a source_url and evidence taken from that page. Skip anyone you cannot support.\n' +
     '- Prefer people and businesses showing recent intent (a post asking for help, a launch, a hire) over static listings.\n- No duplicates. ' + jsonGuard;
 }
 const compact = l => ({id:l.id, name:l.name, role:l.role, company:l.company, location:l.location, source:l.source, evidence:l.evidence, profiles:Object.keys(l.socials), has_email:!!l.email});
@@ -875,8 +897,8 @@ function fitPrompt(b, icp){
 function draftPrompt(b){
   return 'Write first touch outreach for each lead. Sender: ' + b.name + ' (' + b.about + ').\n' +
     'Voice: direct, human, warm, short sentences, no hype, no emojis. Open with something specific from the lead\'s own words or situation (the evidence field). Offer one clear next step. Never claim to know them personally and never pretend to be their customer. ' + jsonGuard + '\n\n' +
-    'LEADS:\n' + JSON.stringify(S.leads.map(l => ({id:l.id, name:l.name, company:l.company, role:l.role, evidence:l.evidence, best_channel:l.channel, source:l.source}))) + '\n\n' +
-    'Reply with only a JSON array:\n{"id":"","dm":"max 55 words, written for the best_channel","email_subject":"max 7 words","email_body":"max 90 words, plain text, signed [Your name]"}';
+    'LEADS:\n' + JSON.stringify(S.leads.map(l => ({id:l.id, name:l.name, company:l.company, role:l.role, evidence:l.evidence, profiles:Object.keys(l.socials), has_email:!!l.email, source:l.source}))) + '\n\n' +
+    'Reply with only a JSON array:\n{"id":"","dm":"max 55 words, written for the channel that fits the source (a Reddit DM for Reddit leads, otherwise LinkedIn or Instagram)","email_subject":"max 7 words","email_body":"max 90 words, plain text, signed [Your name]"}';
 }
 
 /* ---------- error copy ---------- */
@@ -908,7 +930,7 @@ async function livePipeline(b, n, sig){
   if (tools.fetch && b.site){
     log('read', b.site.replace(/^https?:\/\//, ''));
     const stop = creep(5000);
-    try{ siteText = await callPS('fetch', {urls:[b.site], objective:'Summarize what this business sells, who it serves, proof points and tone.'}, sig); }
+    try{ siteText = await Promise.race([callPS('fetch', {urls:[b.site], objective:'Summarize what this business sells, who it serves, proof points and tone.'}, sig), new Promise((_, rej) => setTimeout(() => rej({code:'timeout'}), 12000))]); }
     catch(e){ if (isCancel(e)) throw e; log('warn', 'Could not read the website. Using your brief only.'); }
     stop();
   } else log('warn', 'No website read. Using your brief only.');
@@ -916,7 +938,7 @@ async function livePipeline(b, n, sig){
   /* 2. ICP */
   setPhase(1);
   log('icp', 'Writing your ICP and search plan');
-  const icp = await sampleFn.json(icpPrompt(b, siteText), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / 3800)});
+  const icp = await sampleFn.json(icpPrompt(b, siteText), {modelTier:'quick', signal:sig, cache:false, onText:({text}) => setSub(text.length / 3800)});
   if (!icp || typeof icp.icp_markdown !== 'string' || !Array.isArray(icp.queries) || !icp.queries.length) throw {code:'invalid_json'};
   icp.queries = icp.queries.filter(q => q && typeof q.query === 'string').slice(0, 14);
   showIcp(icp.icp_markdown);
@@ -937,7 +959,7 @@ async function livePipeline(b, n, sig){
   /* 3. search and research */
   setPhase(2);
   const toolDefs = [
-    {name:'parallel_search', description:'Search the web with Parallel. Give a clear objective (what you want to find) and 1 to 3 search_queries (Google style, site: operators allowed). Returns result titles, URLs and page excerpts as text.',
+    {name:'parallel_search', description:'Search the web with Parallel. Give a clear objective (what you want to find) and 1 to 3 search_queries (3 to 6 keywords each, site:domain.com allowed with no path and no quotes). Returns result titles, URLs and page excerpts as text.',
      inputSchema:{type:'object', properties:{objective:{type:'string'}, search_queries:{type:'array', items:{type:'string'}}}, required:['objective','search_queries']},
      async execute(inp, ctx){
        const queries = (Array.isArray(inp.search_queries) ? inp.search_queries : []).map(String).slice(0, 3);
@@ -975,10 +997,11 @@ async function livePipeline(b, n, sig){
       log('lead', lead.name + (lead.company ? ' · ' + lead.company : ''));
       fireBeam(lead.source, 'in');
       setSub(S.leads.length / n);
+      setNow('Found ' + S.leads.length + ' of ' + n + ' leads');
     }
   };
   try{
-    await sampleFn(huntPrompt(b, icp, n), {tools:toolDefs, modelTier:'default', signal:sig,
+    await sampleFn(huntPrompt(b, icp, n), {tools:toolDefs, modelTier:'quick', signal:sig,
       onText:({delta}) => { pending += delta; const parts = pending.split('\n'); pending = parts.pop(); parts.forEach(feedLine); }});
     feedLine(pending);
   }catch(e){
@@ -989,21 +1012,19 @@ async function livePipeline(b, n, sig){
   }
   if (!S.leads.length) throw {code:'empty'};
 
-  /* 4. fit */
+  /* 4 and 5. score and draft at the same time */
   setPhase(4);
-  log('info', 'Scoring ' + S.leads.length + ' leads against your ICP');
-  try{
-    const arr = await sampleFn.json(fitPrompt(b, icp), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / (S.leads.length * 330))});
-    applyFit(Array.isArray(arr) ? arr : []);
-  }catch(e){ if (isCancel(e)) throw e; log('warn', 'Scoring did not finish. Showing leads without scores.'); }
-
-  /* 5. draft */
-  setPhase(5);
-  log('info', 'Writing first messages');
-  try{
-    const arr = await sampleFn.json(draftPrompt(b), {modelTier:'default', signal:sig, cache:false, onText:({text}) => setSub(text.length / (S.leads.length * 780))});
-    applyDraft(Array.isArray(arr) ? arr : []);
-  }catch(e){ if (isCancel(e)) throw e; log('warn', 'Drafting did not finish. Leads shown without messages.'); }
+  log('info', 'Scoring and drafting for ' + S.leads.length + ' leads');
+  const fitP = sampleFn.json(fitPrompt(b, icp), {modelTier:'quick', signal:sig, cache:false, onText:({text}) => { if (S.phase === 4) setSub(text.length / (S.leads.length * 330)); }})
+    .then(arr => { applyFit(Array.isArray(arr) ? arr : []); refreshCards(true); },
+      e => { if (isCancel(e)) throw e; log('warn', 'Scoring did not finish. Showing leads without scores.'); });
+  const draftP = sampleFn.json(draftPrompt(b), {modelTier:'quick', signal:sig, cache:false, onText:({text}) => { if (S.phase === 5) setSub(text.length / (S.leads.length * 780)); }})
+    .then(arr => { applyDraft(Array.isArray(arr) ? arr : []); refreshCards(false); },
+      e => { if (isCancel(e)) throw e; log('warn', 'Drafting did not finish. Leads shown without messages.'); });
+  draftP.catch(() => {});
+  await fitP;
+  if (S.phase < 5) setPhase(5);
+  await draftP;
 }
 function applyFit(arr){
   const by = Object.fromEntries(S.leads.map(l => [l.id, l]));
@@ -1016,6 +1037,7 @@ function applyFit(arr){
     l.reasons = (Array.isArray(x.fit_reasons) ? x.fit_reasons : []).map(r => String(r).slice(0, 200)).slice(0, 4);
     l.potential_note = String(x.potential_note || '').slice(0, 300);
     l.risk = String(x.risk || '').slice(0, 300);
+    l._anim = true;
     l.channel = String(x.best_channel || '').slice(0, 40);
   });
 }
@@ -1098,11 +1120,20 @@ async function demoPipeline(b, sig){
   }
   setPhase(3);
   const leads = demoLeads();
-  for (const l of leads){
-    chk(); addLead(l); log('lead', l.name + ' · ' + l.company); fireBeam(l.source, 'in'); setSub(S.leads.length / leads.length); await wait(430);
+  for (const full of leads){
+    chk();
+    const l = Object.assign({}, full, {fit:null, unscored:true, intent:'warm', potential:'medium', reasons:[], potential_note:'', risk:'', channel:'', dm:'', email_subject:'', email_body:''});
+    l._full = full;
+    addLead(l); log('lead', l.name + ' · ' + l.company); fireBeam(l.source, 'in'); setSub(S.leads.length / leads.length);
+    setNow('Found ' + S.leads.length + ' of ' + leads.length + ' leads');
+    await wait(650);
   }
-  setPhase(4); log('info', 'Scoring leads against the ICP'); await ramp(1700, sig);
-  setPhase(5); log('info', 'Writing first messages'); await ramp(1700, sig);
+  setPhase(4); log('info', 'Scoring leads against the ICP'); await ramp(1600, sig);
+  S.leads.forEach(l => { const f = l._full; Object.assign(l, {fit:f.fit, unscored:false, intent:f.intent, potential:f.potential, reasons:f.reasons, potential_note:f.potential_note, risk:f.risk, channel:f.channel, _anim:true}); });
+  refreshCards(true);
+  setPhase(5); log('info', 'Writing first messages'); await ramp(1500, sig);
+  S.leads.forEach(l => Object.assign(l, {dm:l._full.dm, email_subject:l._full.email_subject, email_body:l._full.email_body}));
+  refreshCards(false);
 }
 
 /* ---------- run control ---------- */
@@ -1123,6 +1154,13 @@ async function startRun(demo){
     if (b.site && !cleanUrl(b.site, 'website')){ ferr.textContent = 'Enter the website as a full https:// address, or leave it empty.'; ferr.hidden = false; return; }
     await initP;
     if (!liveReady()){ showNotice('Live search is not available in this view. ' + el.conn.textContent, false); return; }
+    try{
+      const perms = await window.claude.use('permissions');
+      if (perms){
+        const st = await perms.request(['sample', 'mcp']);
+        if (st && (st.sample === 'denied' || st.mcp === 'denied')){ showNotice('Permission was declined. Allow Claude and Parallel Search from this page\'s Permissions menu, then run again.', false); return; }
+      }
+    }catch(e){}
   }
   S.review = $('#f-review').checked && !demo;
   S.running = true; S.demo = demo; S.biz = b; S.leads = []; S.icp = null; S.stats = {search:0, fetch:0}; S.counts = {}; S.idc = 0;
@@ -1132,7 +1170,8 @@ async function startRun(demo){
   el.icpCopy.hidden = true; el.icpReview.hidden = true; el.icpBody.hidden = false;
   el.icpBody.innerHTML = '<p class="ph">Writing your ICP...</p><div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div>';
   S.ctl = new AbortController();
-  document.body.classList.remove('done'); document.body.classList.add('running');
+  document.body.classList.remove('done', 'streaming'); document.body.classList.add('running');
+  S.streaming = false; S.nextLaunch = 0; el.results.classList.remove('live'); el.results.hidden = true;
   el.copy.inert = true;
   window.scrollTo({top:0, behavior:RM ? 'auto' : 'smooth'});
   try{
@@ -1152,7 +1191,7 @@ async function startRun(demo){
 }
 function backToIdle(){
   S.running = false; S.ready = false;
-  document.body.classList.remove('running', 'done');
+  document.body.classList.remove('running', 'done', 'streaming'); S.streaming = false;
   el.copy.inert = false;
   el.notice.hidden = true; el.results.hidden = true; el.grid.textContent = '';
   resetProgress();
@@ -1191,6 +1230,21 @@ function socialChips(l, parent){
 function buildCard(l){
   const fly = document.createElement('article'); fly.className = 'fly pending'; fly.dataset.id = l.id; fly.dataset.src = l.source;
   const card = document.createElement('div'); card.className = 'card';
+  fly.appendChild(card); l._el = fly; l._card = card;
+  card.addEventListener('click', ev => { if (!ev.target.closest('a,button')) openLead(l); });
+  card.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || RM) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - .5) * 7).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', (-((ev.clientY - r.top) / r.height - .5) * 7).toFixed(2) + 'deg');
+  });
+  card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  fillCard(l);
+  return fly;
+}
+function fillCard(l){
+  const card = l._card; card.textContent = '';
+  const anim = l._anim; l._anim = false;
   if (l.demo){ const st = document.createElement('span'); st.className = 'sticker'; st.textContent = 'SAMPLE'; card.appendChild(st); }
   const ch = document.createElement('div'); ch.className = 'ch';
   const av = document.createElement('div'); av.className = 'av'; av.textContent = initials(l.name);
@@ -1199,18 +1253,19 @@ function buildCard(l){
   const nm = document.createElement('b'); nm.textContent = l.name;
   const rl = document.createElement('span'); rl.textContent = [l.role, l.company].filter(Boolean).join(' · ') || srcLabel(l.source);
   who.append(nm, rl);
-  const fit = document.createElement('div'); fit.className = 'fit'; fit.style.setProperty('--p', 0);
-  const fb = document.createElement('b'); fb.textContent = l.fit === null ? '' : '0'; fit.appendChild(fb);
+  const fit = document.createElement('div'); fit.className = 'fit' + (l.fit === null && !l._settled ? ' wait' : ''); fit.style.setProperty('--p', l._counted && l.fit !== null ? l.fit : 0);
+  const fb = document.createElement('b'); fb.textContent = l.fit === null ? '' : (l._counted ? l.fit : '0'); fit.appendChild(fb);
   fit.setAttribute('role', 'img'); fit.setAttribute('aria-label', l.fit === null ? 'Not scored' : 'Fit score ' + l.fit + ' out of 100');
   ch.append(av, who, fit);
   const tags = document.createElement('div'); tags.className = 'tags';
   const t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = srcLabel(l.source);
   const t2 = document.createElement('span'); t2.className = 'tag ' + l.intent; t2.textContent = l.intent + ' intent';
   const t3 = document.createElement('span'); t3.className = 'tag pot'; t3.textContent = l.potential + ' potential';
+  if (anim){ t2.classList.add('in'); t3.classList.add('in'); }
   tags.append(t1); if (!l.unscored) tags.append(t2, t3);
   card.append(ch, tags);
   const whyText = l.reasons[0] || '';
-  if (whyText){ const w = document.createElement('p'); w.className = 'why'; w.textContent = whyText; card.appendChild(w); }
+  if (whyText){ const w = document.createElement('p'); w.className = 'why' + (anim ? ' in' : ''); w.textContent = whyText; card.appendChild(w); }
   if (l.evidence){
     const ev = document.createElement('div'); ev.className = 'evid';
     const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = 'From ' + srcLabel(l.source);
@@ -1226,29 +1281,36 @@ function buildCard(l){
   const op = document.createElement('button'); op.className = 'lk'; op.type = 'button'; op.textContent = 'Open research →';
   op.addEventListener('click', ev => { ev.stopPropagation(); openLead(l); });
   cf.append(cp, op); card.appendChild(cf);
-  card.addEventListener('click', ev => { if (!ev.target.closest('a,button')) openLead(l); });
-  card.addEventListener('pointermove', ev => {
-    if (ev.pointerType !== 'mouse' || RM) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - .5) * 7).toFixed(2) + 'deg');
-    card.style.setProperty('--rx', (-((ev.clientY - r.top) / r.height - .5) * 7).toFixed(2) + 'deg');
-  });
-  card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-  fly.appendChild(card);
-  l._el = fly; l._fit = fit; l._fb = fb;
-  return fly;
+  l._fit = fit; l._fb = fb;
 }
 function countUp(l){
   if (l.fit === null) return;
-  if (RM){ l._fit.style.setProperty('--p', l.fit); l._fb.textContent = l.fit; return; }
+  if (RM){ l._fit.style.setProperty('--p', l.fit); l._fb.textContent = l.fit; l._counted = true; return; }
   const t0 = performance.now(), dur = 900;
   const step = now => {
     const p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);
     l._fit.style.setProperty('--p', (l.fit * e).toFixed(1));
     l._fb.textContent = Math.round(l.fit * e);
-    if (p < 1) requestAnimationFrame(step);
+    if (p < 1) requestAnimationFrame(step); else l._counted = true;
   };
   requestAnimationFrame(step);
+}
+function refreshCards(count){
+  S.leads.forEach(l => { if (!l._card) return; fillCard(l); if (count) countUp(l); });
+}
+function onLeadAdded(l){
+  if (!S.running) return;
+  if (!S.streaming){
+    S.streaming = true; S.launchAt = performance.now() + (RM ? 0 : 850); S.nextLaunch = 0;
+    document.body.classList.add('streaming');
+    el.results.classList.add('live'); el.results.hidden = false;
+    const top = el.stage.getBoundingClientRect().top + window.scrollY - (document.querySelector('.progress').offsetHeight + 12);
+    window.scrollTo({top:Math.max(0, top), behavior:RM ? 'auto' : 'smooth'});
+  }
+  el.grid.appendChild(buildCard(l));
+  const t = Math.max(performance.now(), S.launchAt, S.nextLaunch);
+  S.nextLaunch = t + 190;
+  setTimeout(() => { if (l._el && l._el.isConnected) launch(l, 0, 0); }, t - performance.now());
 }
 function coreCenter(){
   const r = el.stage.getBoundingClientRect();
@@ -1321,7 +1383,8 @@ function resort(){
 }
 $('#sort').addEventListener('change', e => { S.sort = e.target.value; resort(); });
 async function reveal(){
-  S.ready = true; S.sort = 'fit'; S.leads = sortedLeads();
+  S.ready = true; S.sort = 'fit';
+  S.leads.forEach(l => { l._settled = true; });
   setPhase(6);
   const t0 = performance.now();
   while (S.shown < .985 && performance.now() - t0 < 2000) await wait(50);
@@ -1333,15 +1396,30 @@ async function reveal(){
   setNow(S.demo ? 'Sample leads, not real people' : 'Leads researched from public sources');
   buildSummary(); buildChips();
   S.filter = 'all'; S.sort = 'fit'; $('#sort').value = 'fit';
-  el.grid.textContent = '';
-  S.leads.forEach(l => el.grid.appendChild(buildCard(l)));
-  el.results.hidden = false;
   $('#csv').textContent = dl ? 'Export CSV' : 'Copy CSV';
-  await wait(RM ? 0 : 1050);
-  const top = el.stage.getBoundingClientRect().top + window.scrollY - 84;
-  window.scrollTo({top:Math.max(0, top), behavior:RM ? 'auto' : 'smooth'});
-  await wait(RM ? 0 : 450);
-  S.leads.forEach((l, i) => launch(l, i, 100));
+  if (S.streaming){
+    el.results.classList.remove('live');
+    S.leads.forEach(l => { if (l._card) fillCard(l); });
+    await wait(RM ? 0 : 1000);
+    resort();
+    await wait(RM ? 0 : 750);
+    S.leads.forEach((l, i) => {
+      setTimeout(() => {
+        if (!l._counted) countUp(l);
+        if (l._card){ l._card.classList.add('ripple'); setTimeout(() => l._card.classList.remove('ripple'), 950); }
+      }, RM ? 0 : i * 70);
+    });
+  } else {
+    S.leads = sortedLeads();
+    el.grid.textContent = '';
+    S.leads.forEach(l => el.grid.appendChild(buildCard(l)));
+    el.results.classList.remove('live'); el.results.hidden = false;
+    await wait(RM ? 0 : 1050);
+    const top = el.stage.getBoundingClientRect().top + window.scrollY - (document.querySelector('.progress').offsetHeight + 12);
+    window.scrollTo({top:Math.max(0, top), behavior:RM ? 'auto' : 'smooth'});
+    await wait(RM ? 0 : 450);
+    S.leads.forEach((l, i) => launch(l, i, 100));
+  }
   S.running = false; S.ctl = null;
   if (!S.demo) saveLast();
 }
@@ -1457,7 +1535,7 @@ $('#csv').addEventListener('click', () => {
 const KEY = 'lead-generator-last-run';
 function saveLast(){
   try{
-    const data = {ts:Date.now(), biz:S.biz, icp:S.icp, leads:S.leads.map(l => { const c = Object.assign({}, l); delete c._el; delete c._fit; delete c._fb; return c; })};
+    const data = {ts:Date.now(), biz:S.biz, icp:S.icp, leads:S.leads.map(l => { const c = Object.assign({}, l); delete c._el; delete c._card; delete c._fit; delete c._fb; delete c._full; return c; })};
     localStorage.setItem(KEY, JSON.stringify(data));
   }catch(e){}
 }
