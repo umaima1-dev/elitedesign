@@ -41,29 +41,49 @@ body.running .eyebrow,body.done .eyebrow,body.running .lede,body.done .lede{disp
 .title{margin:6px 0 20px;font:900 clamp(34px,6.2vw,78px)/.98 var(--f-head);letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance}
 body.running .title,body.done .title{font-size:clamp(26px,3.6vw,46px)}
 .title em{font-style:normal;color:var(--rust)}
-.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:20px}
-.st span{display:block;font:600 10px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
-.st b{display:block;font:800 30px/1.1 var(--f-head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.st b.hot{color:var(--rust)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.st{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);min-width:0;transition:background .3s,border-color .3s}
+.st .si{flex:none;width:38px;height:38px;border-radius:12px;background:var(--slot);color:var(--rust);display:grid;place-items:center}
+.st .si svg{width:19px;height:19px}
+.st span{display:block;font:700 10px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.st b{display:block;font:900 32px/1 var(--f-head);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:3px}
+.st.hotc{background:var(--btn);border-color:var(--btn)}
+.st.hotc .si{background:rgba(255,255,255,.4);color:var(--ink)}
+.st.hotc span,.st.hotc b{color:var(--ink)}
+.st.pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{40%{transform:scale(1.045);box-shadow:0 0 0 5px rgba(211,107,72,.18),var(--shadow)}}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st b{font-size:28px}}
 
 /* progress */
-.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(253,246,238,.95);padding-block:10px 12px;border-bottom:1px solid var(--line)}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(253,246,238,.96);padding-block:10px 12px;border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
-.steps{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.track{position:absolute;top:10px;left:calc(100%/14);right:calc(100%/14);height:2px;background:#EBDCD0;border-radius:2px}
-.fill{height:100%;width:0;background:var(--violet);border-radius:2px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding-inline:3px}
-.dot{width:22px;height:22px;border-radius:50%;border:2px solid #DCC9BC;background:var(--bg);display:grid;place-items:center;color:#fff;transition:background .35s,border-color .35s}
-.dot svg{opacity:0;transform:scale(.4);transition:opacity .3s .1s,transform .4s .1s cubic-bezier(.3,1.6,.5,1)}
-.step.done .dot{background:var(--violet);border-color:var(--violet-ink)}
-.step.done .dot svg{opacity:1;transform:none}
-.step.active .dot{border-color:var(--violet-ink);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(211,107,72,.45)}50%{box-shadow:0 0 0 8px rgba(211,107,72,0)}}
-.lbl{font:600 10.5px var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);line-height:1.3;transition:color .3s}
-.step.active .lbl{color:var(--violet-ink)} .step.done .lbl{color:var(--ink)}
-.sub{font:400 11px var(--f-ui);color:var(--mute);min-height:15px}
-.stepline{display:none;margin:8px 0 0;text-align:center;font:600 11px var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--violet-ink)}
-@media(max-width:760px){.lbl,.sub{display:none}.stepline{display:block}}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.step{position:relative;display:flex;align-items:center;gap:9px;padding:10px 10px 13px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden;transition:border-color .3s,background .3s,box-shadow .3s}
+.ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--slot);color:var(--mute);transition:background .35s,color .35s}
+.ico svg{width:17px;height:17px}
+.ico .i-main{display:contents}
+.ico .i-chk{display:none}
+.st-t{min-width:0;display:grid;gap:1px}
+.lbl{font:800 12px/1.2 var(--f-head);letter-spacing:-.01em;color:var(--mute);transition:color .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font:500 11px/1.3 var(--f-ui);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#F3E6DB}
+.bar i{position:relative;display:block;height:100%;width:0;background:var(--rust);overflow:hidden;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.step.done{border-color:rgba(217,119,87,.5)}
+.step.done .ico{background:var(--rust);color:#fff}
+.step.done .ico .i-main{display:none} .step.done .ico .i-chk{display:contents}
+.step.done .lbl{color:var(--ink)} .step.done .sub{color:var(--mute)}
+.step.active{border-color:var(--rust);background:#FFF3EA;box-shadow:0 0 0 4px rgba(211,107,72,.14)}
+.step.active .ico{background:var(--peach);color:var(--maroon);animation:pulse 1.6s ease-in-out infinite}
+.step.active .lbl{color:var(--ink)} .step.active .sub{color:#6b5a52}
+.step.active .bar i::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:rgba(255,255,255,.6);animation:sheen 1.1s linear infinite}
+@keyframes sheen{to{left:100%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(211,107,72,.45)}50%{box-shadow:0 0 0 7px rgba(211,107,72,0)}}
+body:not(.running):not(.done) .ico{animation:wave 4.2s ease-in-out infinite;animation-delay:calc(var(--i) * .28s)}
+@keyframes wave{0%,16%,100%{background:var(--slot);color:var(--mute)}8%{background:var(--peach);color:var(--maroon)}}
+.stepline{display:none;margin:8px 0 0;text-align:center;font:700 11px var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--violet-ink)}
+@media(max-width:1180px){.sub{display:none}.step{padding-bottom:12px}}
+@media(max-width:900px){.steps{gap:5px}.st-t{display:none}.step{justify-content:center;padding:9px 4px 12px}.stepline{display:block}}
 
 /* now line */
 .now{display:flex;align-items:center;gap:10px;margin:14px 0 6px;min-height:34px;font:500 14px var(--f-ui);color:var(--ink)}
@@ -259,15 +279,15 @@ textarea.fb{width:100%;min-height:240px;border:1px solid var(--line);border-radi
   </form>
 
   <div class="stats" id="stats">
-    <div class="st"><span>Screened</span><b id="s-screened">0</b></div>
-    <div class="st"><span>Leads</span><b id="s-leads">0</b></div>
-    <div class="st"><span>Hot</span><b class="hot" id="s-hot">0</b></div>
-    <div class="st"><span>Profiles</span><b id="s-profiles">0</b></div>
-    <div class="st"><span>Drafted</span><b id="s-drafted">0</b></div>
+    <div class="st"><i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></i><div><span>Screened</span><b id="s-screened">0</b></div></div>
+    <div class="st"><i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></i><div><span>Leads</span><b id="s-leads">0</b></div></div>
+    <div class="st hotc"><i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2-1-3-.5-5 1-8z"/></svg></i><div><span>Hot</span><b id="s-hot">0</b></div></div>
+    <div class="st"><i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 005 0V12a8.5 8.5 0 10-3.4 6.8"/></svg></i><div><span>Profiles</span><b id="s-profiles">0</b></div></div>
+    <div class="st"><i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i><div><span>Drafted</span><b id="s-drafted">0</b></div></div>
   </div>
 
   <div class="progress">
-    <div class="steps" id="steps" role="list" aria-label="Workflow progress"><div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div></div>
+    <div class="steps" id="steps" role="list" aria-label="Workflow progress"></div>
     <p class="stepline" id="stepline" aria-hidden="true">Step 1 of 7</p>
   </div>
 
@@ -361,25 +381,41 @@ const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h
 const S = {running:false, ready:false, demo:false, phase:0, sub:0, leads:[], icp:null, idc:0, stats:{search:0, fetch:0},
   ctl:null, review:false, biz:null, logs:[], flying:0, nextLaunch:0, shown:{}};
 const el = {
-  steps:$('#steps'), fill:$('#fill'), stepline:$('#stepline'), now:$('#now'), nowText:$('#nowText'), pct:$('#pct'),
+  steps:$('#steps'), stepline:$('#stepline'), now:$('#now'), nowText:$('#nowText'), pct:$('#pct'),
   title:$('#title'), pile:$('#pile'), pileCap:$('#pileCap'), board:$('#board'), colL:$('#colL'), colR:$('#colR'),
   notice:$('#notice'), noticeMsg:$('#noticeMsg'), intake:$('#intake'), drawer:$('#drawer'), scrim:$('#scrim'),
   dtitle:$('#dtitle'), dbody:$('#dbody'), toast:$('#toast'), conn:$('#conn'), fly:$('#fly'), tip:$('#tip'), stop:$('#stop')
 };
 
 /* ---------- steps ---------- */
-const CHECK = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const stepEls = PHASES.map(p => {
+const SVG = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const STEP_ICONS = [
+  '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
+  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  '<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.5-3.5 3-5 5.5-5s5 1.5 5.5 5"/><circle cx="17" cy="8" r="2.3"/><path d="M16 13.5c2.6.2 4.2 1.6 4.6 4.5"/>',
+  '<path d="M5 20V12M12 20V5M19 20v-9"/>',
+  '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14 7l3 3"/>',
+  '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>'
+];
+const STEP_NAMES = ['Reading', 'Building ICP', 'Searching', 'Researching', 'Scoring', 'Drafting', 'Ready'];
+const STEP_DESCS = ['Your site and brief', 'Ideal customer profile', 'Reddit and directories', 'Profiles and evidence', 'Fit and potential', 'First messages', 'Board is ready'];
+const stepEls = PHASES.map((p, i) => {
   const d = document.createElement('div');
-  d.className = 'step'; d.setAttribute('role', 'listitem');
-  d.innerHTML = '<span class="dot">' + CHECK + '</span><span class="lbl"></span><span class="sub"></span>';
-  d.querySelector('.lbl').textContent = p.label;
+  d.className = 'step'; d.setAttribute('role', 'listitem'); d.title = p.label; d.style.setProperty('--i', i);
+  d.innerHTML = '<span class="ico"><span class="i-main">' + SVG(STEP_ICONS[i]) + '</span><span class="i-chk">' + SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>') + '</span></span>' +
+    '<span class="st-t"><span class="lbl"></span><span class="sub"></span></span><span class="bar"><i></i></span>';
+  d.querySelector('.lbl').textContent = STEP_NAMES[i];
+  d._sub = d.querySelector('.sub'); d._sub.textContent = STEP_DESCS[i]; d._bar = d.querySelector('.bar i');
   el.steps.appendChild(d);
   return d;
 });
 function syncProgress(){
   const f = S.ready ? 1 : (S.running ? clamp((S.phase + S.sub) / 6, 0, .999) : 0);
-  el.fill.style.width = (f * 100).toFixed(1) + '%';
+  stepEls.forEach((d, i) => {
+    const w = S.ready || i < S.phase ? 100 : (i === S.phase && S.running ? S.sub * 100 : 0);
+    d._bar.style.width = w.toFixed(1) + '%';
+  });
   el.pct.textContent = (S.running || S.ready) ? Math.round(f * 100) + '%' : '';
 }
 function setPhase(i){
@@ -396,17 +432,20 @@ function setPhase(i){
 function setSub(v){ const n = Math.max(S.sub, clamp(v, 0, .98)); if (n - S.sub > .004){ S.sub = n; syncProgress(); } }
 function setNow(t){ el.nowText.textContent = t; }
 function updateSubs(){
-  stepEls.forEach(d => { d.querySelector('.sub').textContent = ''; });
-  if (S.running || S.ready){
-    if (S.phase >= 2) stepEls[2].querySelector('.sub').textContent = S.stats.search + ' searches';
-    if (S.phase >= 3) stepEls[3].querySelector('.sub').textContent = S.leads.length + ' found';
-  }
+  stepEls.forEach((d, i) => {
+    let t = STEP_DESCS[i];
+    if (S.running || S.ready){
+      if (i === 2 && S.phase >= 2) t = S.stats.search + ' searches';
+      if (i === 3 && S.phase >= 3) t = S.leads.length + ' found';
+    }
+    d._sub.textContent = t;
+  });
 }
 function resetProgress(){
   S.phase = 0; S.sub = 0; S.ready = false;
-  stepEls.forEach(d => { d.classList.remove('done', 'active'); d.removeAttribute('aria-current'); d.querySelector('.sub').textContent = ''; });
+  stepEls.forEach(d => { d.classList.remove('done', 'active'); d.removeAttribute('aria-current'); });
+  updateSubs(); syncProgress();
   el.stepline.textContent = 'Step 1 of 7';
-  el.fill.style.width = '0%'; el.pct.textContent = '';
   setNow('Ready when you are');
 }
 
@@ -415,6 +454,7 @@ const statEl = {screened:$('#s-screened'), leads:$('#s-leads'), hot:$('#s-hot'),
 function setStat(k, v){
   const from = S.shown[k] || 0, to = v;
   S.shown[k] = to;
+  if (to !== from && to > 0){ const tile = statEl[k].closest('.st'); tile.classList.remove('pop'); void tile.offsetWidth; tile.classList.add('pop'); }
   if (RM || from === to){ statEl[k].textContent = to; return; }
   const t0 = performance.now(), dur = 600;
   const step = now => {
