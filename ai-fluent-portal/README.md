@@ -42,4 +42,4 @@ Push to GitHub and import into Vercel. Add the same environment variables in Ver
 - Students sign in with a username. Internally each account has an email `username@STUDENT_EMAIL_DOMAIN`; it never receives mail. Password resets are done by an admin.
 - Uploaded files are stored in a private Supabase Storage bucket and downloaded through short-lived signed URLs after an access check.
 - Slack is one-way by design. Questions are always saved in the `questions` table even if Slack is down.
-- Switching the chat model: change `GROQ_MODEL`. Switching the embedding model requires the same 768 dimensions, or change `vector(768)` in the migration and `EMBED_DIM` in `src/lib/ai.ts`, then re-index.
+- Switching the chat model: change `GROQ_MODEL` (default `openai/gpt-oss-120b`). Switching the embedding model requires the same 768 dimensions, or change `vector(768)` in the migration and `EMBED_DIM` in `src/lib/ai.ts`, then re-index.

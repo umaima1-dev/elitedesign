@@ -92,3 +92,6 @@ Stack in mind: Next.js + Supabase. Chatbot: Next.js with pgvector (or another ve
 
 ## 8. Database script
 - All SQL is now one file: `ai-fluent-portal/supabase/setup.sql` (schema, RLS, storage bucket, pgvector, seed lessons and tiles, calendar tables, drip unlock). Run it once in the Supabase SQL editor; it is re-runnable. The old numbered migrations were removed.
+
+## 9. Chat model
+- Groq key available models include `openai/gpt-oss-120b` and `openai/gpt-oss-20b`; llama-3.3 / llama-3.1 are not available on the key. Default `GROQ_MODEL=openai/gpt-oss-120b` with reasoning_effort low, max_tokens 1500.

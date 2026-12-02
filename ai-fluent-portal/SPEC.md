@@ -85,7 +85,7 @@ All resources of published lessons grouped by day, with search, day filter and t
 - **Database:** Supabase Postgres with RLS. Service-role client only in server code.
 - **Storage:** private bucket `resources`; no storage policies. Downloads go through the API route which checks RLS access, then issues a 60-second signed URL.
 - **Vector:** `pgvector`, `kb_chunks.embedding vector(768)` with HNSW cosine index; `match_kb_chunks()` SQL function.
-- **LLMs:** Gemini `gemini-embedding-001` (batch embed, `outputDimensionality: 768`). Groq `llama-3.3-70b-versatile` through the OpenAI-compatible endpoint. Both configurable via env.
+- **LLMs:** Gemini `gemini-embedding-001` (batch embed, `outputDimensionality: 768`). Groq `openai/gpt-oss-120b` (low reasoning effort) through the OpenAI-compatible endpoint. Both configurable via env.
 - **Webhooks:** outbound Slack Incoming Webhook. (Inbound webhooks, e.g. GHL purchase -> create student, are a planned extension: add `/api/webhooks/ghl` calling the same create-student logic in `src/app/admin/actions.ts`.)
 - **Hosting:** Vercel + Supabase.
 

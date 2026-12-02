@@ -47,14 +47,19 @@ export type ChatMessage = { role: "system" | "user" | "assistant"; content: stri
 export async function groqChat(messages: ChatMessage[]): Promise<string> {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error("GROQ_API_KEY is not set");
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  // gpt-oss models "think" before answering and that counts toward the token cap,
+  // so keep the effort low and leave room for the visible reply.
+  const reasoning = model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {};
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+      model,
       messages,
       temperature: 0.3,
-      max_tokens: 700,
+      max_tokens: 1500,
+      ...reasoning,
     }),
   });
   if (!res.ok) throw new Error(`Groq chat failed (${res.status}): ${await res.text()}`);
