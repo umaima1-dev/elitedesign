@@ -72,3 +72,10 @@ Stack in mind: Next.js + Supabase. Chatbot: Next.js with pgvector (or another ve
 - Create students and generate usernames/passwords.
 - Add/edit video links per day; add resources per day; add the task per day.
 - See progress per student, last login, which lessons marked done.
+
+## 5. Build decisions (2026-12-02) and where the code lives
+- Code: `ai-fluent-portal/` (Next.js 14 + Supabase). Spec: `ai-fluent-portal/SPEC.md`. Setup: `ai-fluent-portal/README.md`. Zip: `ai-fluent-portal.zip`.
+- Slack is **one-way** (student question -> private channel via Incoming Webhook). No reply sync.
+- Chatbot: **Gemini** embeddings (768 dims, pgvector) + **Groq** for answers.
+- Accounts: admin creates manually, plus bulk paste import. Username mapped to synthetic email.
+- Still to do / ideas: GHL purchase webhook auto-create, certificate PDF, Umaima said she will share reference repos.

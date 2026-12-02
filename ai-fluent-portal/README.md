@@ -1,0 +1,42 @@
+# AI Fluent Student Portal
+
+Next.js 14 (App Router) + Supabase. Branded for AI Savvy Founders. See [SPEC.md](./SPEC.md) for the full specification.
+
+## What is in the box
+- Username + password login (admin creates every account).
+- Student dashboard: 14 lessons in 4 sections, progress ring, track picker, 3 quick-access tiles.
+- Lesson page: embedded video (YouTube, Google Drive, GHL, Vimeo, mp4), mark watched, daily task, downloadable resources, "Ask the team" (one-way to a private Slack channel via Incoming Webhook), confetti on completion.
+- Support chatbot: Gemini embeddings in pgvector, Groq writes the answers.
+- Admin: create students (single or CSV-style bulk), reset passwords, disable accounts, progress and last login, edit videos / tasks / resources per day, edit home tiles, re-index chatbot knowledge.
+
+## Setup (about 20 minutes)
+
+1. **Supabase project.** Create one at supabase.com. In the SQL editor run, in order:
+   - `supabase/migrations/0001_init.sql`
+   - `supabase/migrations/0002_seed.sql`
+2. **Environment.** `cp .env.example .env.local` and fill it in:
+   - Supabase URL, anon key, service role key (Project Settings > API).
+   - `SLACK_WEBHOOK_URL`: in the Funnel Saviour Slack create an app > Incoming Webhooks > add it to the **private** support channel.
+   - `GEMINI_API_KEY` (Google AI Studio) and `GROQ_API_KEY` (console.groq.com).
+3. **Install and run.**
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. **Create the first admin.**
+   ```bash
+   npm run create-admin -- umaima 'a-strong-password' "Umaima"
+   ```
+   Sign in at `/login`, then open **Admin**.
+5. **Add content.** Admin > Lessons and files: paste each day's video link, edit the task, attach resources. Admin > Home tiles: set the three URLs.
+6. **Train the chatbot.** Admin > Chatbot knowledge > Re-index. Repeat after content changes.
+7. **Add students.** Admin > Students. Passwords show once; download the CSV.
+
+## Deploy
+Push to GitHub and import into Vercel. Add the same environment variables in Vercel. Nothing else is required.
+
+## Notes
+- Students sign in with a username. Internally each account has an email `username@STUDENT_EMAIL_DOMAIN`; it never receives mail. Password resets are done by an admin.
+- Uploaded files are stored in a private Supabase Storage bucket and downloaded through short-lived signed URLs after an access check.
+- Slack is one-way by design. Questions are always saved in the `questions` table even if Slack is down.
+- Switching the chat model: change `GROQ_MODEL`. Switching the embedding model requires the same 768 dimensions, or change `vector(768)` in the migration and `EMBED_DIM` in `src/lib/ai.ts`, then re-index.
