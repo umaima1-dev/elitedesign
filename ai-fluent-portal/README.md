@@ -13,11 +13,7 @@ Next.js 14 (App Router) + Supabase. Branded for AI Savvy Founders. See [SPEC.md]
 
 ## Setup (about 20 minutes)
 
-1. **Supabase project.** Create one at supabase.com. In the SQL editor run, in order:
-   - `supabase/migrations/0001_init.sql`
-   - `supabase/migrations/0002_seed.sql`
-   - `supabase/migrations/0003_calendar.sql`
-   - `supabase/migrations/0004_drip_unlock.sql` (sets the start date to 4 December 2026)
+1. **Supabase project.** Create one at supabase.com, open the SQL editor, paste the whole of `supabase/setup.sql` and run it once. It creates everything: tables, security rules, the private storage bucket, vector search, the 14 starter lessons, the dashboard tiles, the calendar tables and the drip unlock (Day 1 opens 4 December 2026). It is safe to run again.
 2. **Environment.** `cp .env.example .env.local` and fill it in:
    - Supabase URL, anon key, service role key (Project Settings > API).
    - `SLACK_WEBHOOK_URL`: in the Funnel Saviour Slack create an app > Incoming Webhooks > add it to the **private** support channel.
