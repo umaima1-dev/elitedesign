@@ -26,13 +26,13 @@ export default function CreateStudents() {
       <h2>Add students</h2>
       <form action={action}>
         <div className="grid-2">
-          <label className="field"><span>Full name</span><input name="full_name" placeholder="Ginna Tassanelli" /></label>
-          <label className="field"><span>Username (optional)</span><input name="username" placeholder="ginna.t" autoCapitalize="none" /></label>
+          <label className="field"><span>Full name</span><input name="full_name" placeholder="Alex Morgan" /></label>
+          <label className="field"><span>Username (optional)</span><input name="username" placeholder="alex.m" autoCapitalize="none" /></label>
         </div>
         <label className="field"><span>Email for replies (optional)</span><input name="contact_email" type="email" /></label>
         <label className="field">
           <span>Or bulk import: one student per line as <code>name, username, email</code> (username and email optional)</span>
-          <textarea name="bulk" placeholder={"Ginna Tassanelli, ginna.t, ginna@example.com\nChelsea Fournier"} />
+          <textarea name="bulk" placeholder={"Alex Morgan, alex.m, alex@example.com\nSam Carter"} />
         </label>
         {state.error && <p className="error">{state.error}</p>}
         <Submit />

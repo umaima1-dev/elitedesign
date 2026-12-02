@@ -58,7 +58,7 @@ All resources of published lessons grouped by day, with search, day filter and t
 - Guards: auth required, 3 questions/minute/student, 3000 chars max. If Slack is down the question is still saved with `slack_status` set to the failure.
 
 ### 3.6 Support chatbot
-- Pop-up AI assistant on every student page: a pill launcher with a bot avatar ("Ask AI assistant, online"), a greeting bubble that appears a few seconds after load ("Hi Ginna! I'm your AI assistant. How can I help you?"), and a chat panel with suggestion chips and typing indicator. Answers where things live and how the portal works. It must not do lesson exercises.
+- Pop-up AI assistant on every student page: a pill launcher with a bot avatar ("Ask AI assistant, online"), a greeting bubble that appears a few seconds after load ("Hi Alex! I'm your AI assistant. How can I help you?"), and a chat panel with suggestion chips and typing indicator. Answers where things live and how the portal works. It must not do lesson exercises.
 - Pipeline: question -> Gemini embedding (768 dims, `RETRIEVAL_QUERY`) -> `match_kb_chunks` (pgvector cosine, top 5) -> Groq chat completion with the platform guide + retrieved chunks in the system prompt.
 - Knowledge sources: `src/lib/platform-guide.ts`, published lessons and tasks, text-type resources, link titles. Admin re-indexes on demand.
 - Graceful degradation: if vector search fails the bot still answers from the platform guide; if Groq fails it points to Ask the team.
