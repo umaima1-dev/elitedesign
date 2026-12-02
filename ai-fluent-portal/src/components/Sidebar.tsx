@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/login/actions";
-import { CalendarIcon, CheckIcon, CloseIcon, ExternalIcon, HomeIcon, LibraryIcon, MenuIcon } from "@/components/icons";
+import { CalendarIcon, CheckIcon, CloseIcon, ExternalIcon, HomeIcon, LibraryIcon, LockIcon, MenuIcon } from "@/components/icons";
+import { fmtShort } from "@/lib/calendar";
 import type { NavData } from "@/lib/nav-data";
 
 type Props = {
@@ -22,7 +23,7 @@ export default function Sidebar({ nav, name, isAdmin, appName }: Props) {
   useEffect(() => setOpen(false), [pathname]);
 
   const is = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
-  const next = nav.lessons.find((l) => l.status !== "complete");
+  const next = nav.lessons.find((l) => !l.locked && l.status !== "complete");
 
   return (
     <>
@@ -75,17 +76,27 @@ export default function Sidebar({ nav, name, isAdmin, appName }: Props) {
 
         <p className="side-label">Your 14 days</p>
         <nav className="side-days">
-          {nav.lessons.map((l) => (
-            <Link
-              key={l.id}
-              href={`/lesson/${l.day}`}
-              className={`${is(`/lesson/${l.day}`) ? "on" : ""} ${next?.day === l.day ? "next" : ""}`}
-              title={l.title}
-            >
-              <span className={`dot ${l.status}`}>{l.status === "complete" ? <CheckIcon width={11} height={11} /> : l.day}</span>
-              <span className="side-day-title">{l.title}</span>
-            </Link>
-          ))}
+          {nav.lessons.map((l) =>
+            l.locked ? (
+              <span key={l.id} className="locked-day" title={`Opens ${l.unlockIso ?? ""}`}>
+                <span className="dot locked">
+                  <LockIcon width={11} height={11} />
+                </span>
+                <span className="side-day-title">{l.title}</span>
+                {l.unlockIso && <small>{fmtShort(l.unlockIso)}</small>}
+              </span>
+            ) : (
+              <Link
+                key={l.id}
+                href={`/lesson/${l.day}`}
+                className={`${is(`/lesson/${l.day}`) ? "on" : ""} ${next?.day === l.day ? "next" : ""}`}
+                title={l.title}
+              >
+                <span className={`dot ${l.status}`}>{l.status === "complete" ? <CheckIcon width={11} height={11} /> : l.day}</span>
+                <span className="side-day-title">{l.title}</span>
+              </Link>
+            ),
+          )}
         </nav>
 
         <p className="side-label">Your dashboards</p>

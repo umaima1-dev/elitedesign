@@ -196,11 +196,20 @@ export async function saveStartDate(formData: FormData) {
   await requireAdmin();
   const v = String(formData.get("start_date") ?? "").trim();
   const sb = supabaseAdmin();
+  const tz = String(formData.get("timezone") ?? "").trim();
+  if (tz) {
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: tz });
+      await sb.from("settings").upsert({ key: "timezone", value: tz });
+    } catch {
+      /* ignore an invalid timezone name and keep the previous one */
+    }
+  }
   if (/^\d{4}-\d{2}-\d{2}$/.test(v)) await sb.from("settings").upsert({ key: "start_date", value: v });
   else await sb.from("settings").delete().eq("key", "start_date");
   revalidatePath("/admin/calendar");
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
 }
 
 export async function addEvent(formData: FormData) {

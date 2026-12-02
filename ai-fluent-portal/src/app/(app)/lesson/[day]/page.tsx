@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSchedule, isUnlocked, unlockIso, fmtLong } from "@/lib/schedule";
+import { LockIcon } from "@/components/icons";
 import { supabaseServer } from "@/lib/supabase/server";
 import { toEmbed } from "@/lib/embed";
 import { sectionFor } from "@/lib/curriculum";
@@ -12,14 +15,42 @@ import type { Lesson, Progress, Resource } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function LessonPage({ params }: { params: { day: string } }) {
-  const { user } = await requireUser();
+  const { user, profile } = await requireUser();
   const day = Number(params.day);
   if (!Number.isInteger(day)) notFound();
 
   const sb = supabaseServer();
-  const { data: lessonRaw } = await sb.from("lessons").select("*").eq("day", day).eq("published", true).maybeSingle();
+  // Students can only read the public columns; video link and task text are fetched below once unlocked.
+  const { data: lessonRaw } = await sb.from("lessons").select("id,day,title,summary,published").eq("day", day).eq("published", true).maybeSingle();
   if (!lessonRaw) notFound();
-  const lesson = lessonRaw as Lesson;
+  const schedule = await getSchedule(sb);
+
+  if (!isUnlocked(schedule, day, profile.role === "admin")) {
+    const opens = unlockIso(schedule, day);
+    return (
+      <>
+        <div className="crumbs">
+          <Link href="/">← Dashboard</Link>
+        </div>
+        <div className="lockscreen">
+          <div className="lock-ico">
+            <LockIcon width={28} height={28} />
+          </div>
+          <p className="eyebrow">Day {String(day).padStart(2, "0")} · {sectionFor(day).name}</p>
+          <h1>{lessonRaw.title}</h1>
+          <p>
+            {opens ? <>This day opens on <b>{fmtLong(opens)}</b>.</> : "This day is not open yet."} The video, task and files unlock together. One new day opens every day, and everything you unlock stays open.
+          </p>
+          <Link href="/" className="btn">
+            Back to dashboard
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const { data: extra } = await supabaseAdmin().from("lessons").select("video_url,task_title,task_body").eq("id", lessonRaw.id).single();
+  const lesson = { ...lessonRaw, ...extra } as Lesson;
 
   const [{ data: res }, { data: pr }, { data: qs }, { data: all }] = await Promise.all([
     sb.from("resources").select("*").eq("lesson_id", lesson.id).order("sort").order("created_at"),

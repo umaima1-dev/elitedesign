@@ -85,3 +85,7 @@ Stack in mind: Next.js + Supabase. Chatbot: Next.js with pgvector (or another ve
 - Home now has a very large progress number + 14-segment bar. Left sidebar lists days, resource library, calendar and the 4 dashboards (video editing, email strategist, cohort tracker, SOPs).
 - Chatbot is a pop-up AI assistant (bot avatar, greeting bubble, chips). New pages: /calendar, /resources, admin Calendar. New migration 0003.
 - Cohort tracker and SOPs URLs are still empty (set in Admin > Dashboards).
+
+## 7. Drip unlock (2026-12-02)
+- Course starts **4 Dec 2026**. Day N opens on start + N - 1 (Day 1 = Dec 4, Day 2 = Dec 5 ...). Opened days stay open. Timezone setting defaults to Asia/Dubai. Admin can change the start date/timezone in Admin > Calendar; clearing the date turns drip off. Admins see everything.
+- Enforced in UI, server routes and DB (migration 0004: `lesson_unlocked()`, resources RLS, column grants on lessons). Chatbot retrieval skips locked days.

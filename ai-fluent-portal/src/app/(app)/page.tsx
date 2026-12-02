@@ -4,23 +4,27 @@ import { getNavData } from "@/lib/nav-data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SECTIONS, TRACKS } from "@/lib/curriculum";
 import { courseStart, dayDate, fmtShort, iso } from "@/lib/calendar";
-import { ArrowIcon, CheckIcon, ChevronIcon, ExternalIcon } from "@/components/icons";
+import { ArrowIcon, CheckIcon, ChevronIcon, ExternalIcon, LockIcon } from "@/components/icons";
+import { fmtLong } from "@/lib/schedule";
 import { setTrack } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { user, profile } = await requireUser();
-  const nav = await getNavData(user.id);
+  const nav = await getNavData(user.id, profile.role === "admin");
   const sb = supabaseServer();
   const start = await courseStart(sb, profile.created_at);
   const today = iso(new Date());
   const { data: events } = await sb.from("events").select("*").gte("event_date", today).order("event_date").limit(3);
   const { count: fileCount } = await sb.from("resources").select("id", { count: "exact", head: true });
 
-  const next = nav.lessons.find((l) => l.status !== "complete");
+  const next = nav.lessons.find((l) => !l.locked && l.status !== "complete");
+  const nextLocked = nav.lessons.find((l) => l.locked);
+  const notStarted = nav.lessons.length > 0 && nav.lessons.every((l) => l.locked);
   const first = (profile.full_name || profile.username).split(" ")[0];
   const finished = nav.total > 0 && nav.done === nav.total;
+  const firstOpen = nav.lessons[0]?.unlockIso;
 
   // Upcoming schedule: next 3 lesson dates that are not done + admin events.
   const upcoming = [
@@ -41,6 +45,10 @@ export default async function Home() {
           {finished ? (
             <>
               You are <i>AI Fluent</i>, {first}.
+            </>
+          ) : notStarted ? (
+            <>
+              Welcome, {first}. Day 1 is <i>almost</i> here.
             </>
           ) : (
             <>
@@ -73,24 +81,31 @@ export default async function Home() {
         </div>
 
         <div className="segbar" role="progressbar" aria-valuenow={nav.pct} aria-valuemin={0} aria-valuemax={100}>
-          {nav.lessons.map((l) => (
-            <Link key={l.id} href={`/lesson/${l.day}`} className={`seg ${l.status}`} title={`Day ${l.day}: ${l.title}`}>
-              <i />
-              <span>{l.day}</span>
-            </Link>
-          ))}
+          {nav.lessons.map((l) =>
+            l.locked ? (
+              <span key={l.id} className="seg locked" title={`Day ${l.day} opens ${l.unlockIso ?? ""}`}>
+                <span>{l.day}</span>
+              </span>
+            ) : (
+              <Link key={l.id} href={`/lesson/${l.day}`} className={`seg ${l.status}`} title={`Day ${l.day}: ${l.title}`}>
+                <i />
+                <span>{l.day}</span>
+              </Link>
+            ),
+          )}
         </div>
         <div className="segkey">
           <span><i className="k complete" /> Complete</span>
           <span><i className="k partial" /> In progress</span>
           <span><i className="k todo" /> Not started</span>
+          {nav.schedule.dripOn && <span><i className="k lock" /> Opens later</span>}
         </div>
       </section>
 
       <div className="two-col">
         {/* Up next */}
         <section className="upnext">
-          <p className="eyebrow light">{finished ? "All done" : "Up next"}</p>
+          <p className="eyebrow light">{finished ? "All done" : next ? "Up next" : "Coming soon"}</p>
           {next ? (
             <>
               <h2>
@@ -104,6 +119,18 @@ export default async function Home() {
               <Link href={`/lesson/${next.day}`} className="btn btn-peach">
                 Open Day {next.day} <ArrowIcon width={18} height={18} />
               </Link>
+            </>
+          ) : nextLocked ? (
+            <>
+              <h2>{notStarted && firstOpen ? `Your course opens ${fmtLong(firstOpen)}` : "You are all caught up"}</h2>
+              <p>
+                {notStarted
+                  ? "Day 1 unlocks on that date, and one new day opens every day after. Every day you unlock stays open, so you can always go back."
+                  : `Day ${nextLocked.day}, ${nextLocked.title}, opens ${nextLocked.unlockIso ? fmtLong(nextLocked.unlockIso) : "soon"}.`}
+              </p>
+              <span className="pill lock">
+                <LockIcon width={13} height={13} /> A new day opens daily
+              </span>
             </>
           ) : (
             <>
@@ -197,20 +224,36 @@ export default async function Home() {
               </span>
             </div>
             <div className="daylist">
-              {items.map((l) => (
-                <Link key={l.id} href={`/lesson/${l.day}`} className={`dayrow ${l.status}`}>
-                  <span className="dayno serif">{l.status === "complete" ? <CheckIcon width={22} height={22} /> : String(l.day).padStart(2, "0")}</span>
-                  <span className="daytxt">
-                    <b>{l.title}</b>
-                    <small>{l.summary}</small>
-                  </span>
-                  <span className="pills">
-                    <span className={`pill ${l.video ? "on" : ""}`}>{l.video ? "Watched" : "Video"}</span>
-                    <span className={`pill ${l.task ? "on" : ""}`}>{l.task ? "Done" : "Task"}</span>
-                  </span>
-                  <ChevronIcon />
-                </Link>
-              ))}
+              {items.map((l) =>
+                l.locked ? (
+                  <div key={l.id} className="dayrow locked" aria-disabled>
+                    <span className="dayno serif">
+                      <LockIcon width={22} height={22} />
+                    </span>
+                    <span className="daytxt">
+                      <b>{l.title}</b>
+                      <small>{l.summary}</small>
+                    </span>
+                    <span className="pills">
+                      <span className="pill lock">Opens {l.unlockIso ? fmtShort(l.unlockIso) : "soon"}</span>
+                    </span>
+                    <span />
+                  </div>
+                ) : (
+                  <Link key={l.id} href={`/lesson/${l.day}`} className={`dayrow ${l.status}`}>
+                    <span className="dayno serif">{l.status === "complete" ? <CheckIcon width={22} height={22} /> : String(l.day).padStart(2, "0")}</span>
+                    <span className="daytxt">
+                      <b>{l.title}</b>
+                      <small>{l.summary}</small>
+                    </span>
+                    <span className="pills">
+                      <span className={`pill ${l.video ? "on" : ""}`}>{l.video ? "Watched" : "Video"}</span>
+                      <span className={`pill ${l.task ? "on" : ""}`}>{l.task ? "Done" : "Task"}</span>
+                    </span>
+                    <ChevronIcon />
+                  </Link>
+                ),
+              )}
             </div>
           </section>
         );

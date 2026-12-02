@@ -23,6 +23,13 @@ Non-goals for v1: payments, public sign-up, in-portal replies from staff, certif
 ### 3.1b App shell
 Left sidebar on every student page: brand, overall progress meter, Home / Calendar / Resource library, the 14 days (done / in progress / not started dots, next day emphasised), your dashboards (links from `home_links`: video editing `edit.aisavvyfounders.com`, email strategist `email-strategist.aisavvyfounders.com`, cohort tracker, 70+ SOPs), account and sign out. Collapses into a drawer on mobile.
 
+### 3.1c Drip unlock
+- Course starts **4 December 2026**: Day 1 opens that day, Day 2 on the 5th, and so on. Opened days stay open.
+- Unlock time is midnight in the portal timezone (setting `timezone`, default `Asia/Dubai`). Both come from the `settings` table and are editable in Admin > Calendar.
+- Locked day: sidebar shows a lock and opening date, home card and progress segment are dimmed, the lesson URL shows a lock screen with the opening date. Video link, task text and files are never sent.
+- Enforced in three layers: the page, server actions / API routes (progress, ask the team, resource download, chatbot retrieval skips locked days), and the database (`lesson_unlocked()` in the resources RLS policy; video and task columns of `lessons` are not readable by students directly).
+- Admins bypass the lock. Clearing the start date turns the drip off.
+
 ### 3.2 Dashboard (`/`)
 Layout: large progress card (very large percentage, 14-segment bar where each day is a clickable segment), Up next card, Coming up (next lessons + events) with resource library shortcut, numbered dashboard tiles, track picker, lessons by section as rows.
 
@@ -91,7 +98,7 @@ All resources of published lessons grouped by day, with search, day filter and t
 | `progress` | (user_id, lesson_id) PK, video_done, task_done, updated_at |
 | `questions` | id, user_id, lesson_id, message, slack_status, created_at |
 | `home_links` | id, title, description, url, sort |
-| `settings` | key, value (`start_date`) |
+| `settings` | key, value (`start_date`, `timezone`) |
 | `events` | id, title, event_date, event_time, description, url |
 | `kb_chunks` | id, source, content, embedding vector(768) |
 

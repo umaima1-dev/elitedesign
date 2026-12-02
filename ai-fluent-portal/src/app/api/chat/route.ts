@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { embedQuery, groqChat, toPgVector, type ChatMessage } from "@/lib/ai";
 import { PLATFORM_GUIDE } from "@/lib/platform-guide";
+import { getSchedule, isUnlocked } from "@/lib/schedule";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -31,8 +32,17 @@ export async function POST(req: Request) {
   let context = "";
   try {
     const q = await embedQuery(last.content);
-    const { data } = await supabaseServer().rpc("match_kb_chunks", { query_embedding: toPgVector(q), match_count: 5 });
-    context = (data ?? []).map((c: any) => `[${c.source}]\n${c.content}`).join("\n\n---\n\n");
+    const sb = supabaseServer();
+    const [{ data }, schedule] = await Promise.all([
+      sb.rpc("match_kb_chunks", { query_embedding: toPgVector(q), match_count: 14 }),
+      getSchedule(sb),
+    ]);
+    // Never quote content from days the student has not unlocked yet.
+    const open = (data ?? []).filter((c: any) => {
+      const m = /^Day (\d+)/.exec(c.source);
+      return !m || isUnlocked(schedule, Number(m[1]), session.profile.role === "admin");
+    });
+    context = open.slice(0, 5).map((c: any) => `[${c.source}]\n${c.content}`).join("\n\n---\n\n");
   } catch (e) {
     console.warn("Vector retrieval skipped:", (e as Error).message);
   }

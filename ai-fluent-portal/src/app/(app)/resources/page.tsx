@@ -24,7 +24,7 @@ export default async function ResourcesPage() {
         <h1>
           Every file, <i>in one place</i>
         </h1>
-        <p className="lead">{rows.length} resources across your 14 days. Search, filter by type, or jump to a day.</p>
+        <p className="lead">{rows.length} resources from the days you have unlocked so far. New files appear as each day opens.</p>
       </header>
       <ResourceLibrary rows={rows} />
       <div style={{ height: 90 }} />

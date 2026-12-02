@@ -5,10 +5,14 @@ import { requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { TRACKS } from "@/lib/curriculum";
+import { getSchedule, isUnlocked } from "@/lib/schedule";
 
 export async function toggleProgress(lessonId: number, field: "video_done" | "task_done", value: boolean) {
-  const { user } = await requireUser();
+  const { user, profile } = await requireUser();
   const sb = supabaseServer();
+
+  const { data: lesson } = await sb.from("lessons").select("day").eq("id", lessonId).single();
+  if (!lesson || !isUnlocked(await getSchedule(sb), lesson.day, profile.role === "admin")) throw new Error("This day is not unlocked yet.");
 
   const { data: existing } = await sb.from("progress").select("*").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle();
   const next = {

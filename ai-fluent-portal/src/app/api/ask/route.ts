@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSchedule, isUnlocked } from "@/lib/schedule";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,9 @@ export async function POST(req: Request) {
   const sb = supabaseServer();
   const { data: lesson } = await sb.from("lessons").select("id,day,title").eq("id", lessonId).single();
   if (!lesson) return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
+  if (!isUnlocked(await getSchedule(sb), lesson.day, session.profile.role === "admin")) {
+    return NextResponse.json({ error: "This day is not unlocked yet." }, { status: 403 });
+  }
 
   // Simple abuse guard: max 3 questions per minute per student.
   const since = new Date(Date.now() - 60_000).toISOString();

@@ -6,7 +6,7 @@ import { APP_NAME } from "@/lib/curriculum";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await requireUser();
-  const nav = await getNavData(user.id);
+  const nav = await getNavData(user.id, profile.role === "admin");
   const name = profile.full_name || profile.username;
   return (
     <div className="app">

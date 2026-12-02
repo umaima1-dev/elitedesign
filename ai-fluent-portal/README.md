@@ -17,6 +17,7 @@ Next.js 14 (App Router) + Supabase. Branded for AI Savvy Founders. See [SPEC.md]
    - `supabase/migrations/0001_init.sql`
    - `supabase/migrations/0002_seed.sql`
    - `supabase/migrations/0003_calendar.sql`
+   - `supabase/migrations/0004_drip_unlock.sql` (sets the start date to 4 December 2026)
 2. **Environment.** `cp .env.example .env.local` and fill it in:
    - Supabase URL, anon key, service role key (Project Settings > API).
    - `SLACK_WEBHOOK_URL`: in the Funnel Saviour Slack create an app > Incoming Webhooks > add it to the **private** support channel.
@@ -34,6 +35,9 @@ Next.js 14 (App Router) + Supabase. Branded for AI Savvy Founders. See [SPEC.md]
 5. **Add content.** Admin > Lessons and files: paste each day's video link, edit the task, attach resources. Admin > Home tiles: set the three URLs.
 6. **Train the chatbot.** Admin > Chatbot knowledge > Re-index. Repeat after content changes.
 7. **Add students.** Admin > Students. Passwords show once; download the CSV.
+
+## Drip unlock
+Day N opens on `start date + N - 1` (Day 1 on 4 Dec 2026, Day 2 on 5 Dec, and so on), at midnight in the timezone set in Admin > Calendar (default `Asia/Dubai`). Locked days show a lock, their opening date, and no video, task or files. Earlier days stay open. Admins always see everything. Clear the start date to unlock all 14 days at once.
 
 ## Deploy
 Push to GitHub and import into Vercel. Add the same environment variables in Vercel. Nothing else is required.

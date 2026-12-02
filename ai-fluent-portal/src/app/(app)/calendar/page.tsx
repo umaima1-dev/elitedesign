@@ -11,7 +11,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default async function CalendarPage({ searchParams }: { searchParams: { m?: string } }) {
   const { user, profile } = await requireUser();
-  const nav = await getNavData(user.id);
+  const nav = await getNavData(user.id, profile.role === "admin");
   const sb = supabaseServer();
   const start = await courseStart(sb, profile.created_at);
 
@@ -81,7 +81,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: { m
             <div key={key} className={`cal-c ${out ? "out" : ""} ${key === today ? "today" : ""}`}>
               <span className="cal-d">{d.getDate()}</span>
               {l && (
-                <Link href={`/lesson/${l.day}`} className={`cal-lesson ${l.status}`}>
+                <Link href={`/lesson/${l.day}`} className={`cal-lesson ${l.locked ? "locked" : l.status}`}>
                   <b>Day {l.day}</b>
                   <span>{l.title}</span>
                 </Link>
@@ -101,6 +101,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: { m
         <span><i className="k partial" /> In progress</span>
         <span><i className="k todo" /> Not started</span>
         <span><i className="k event" /> Live call / event</span>
+        {nav.schedule.dripOn && <span><i className="k lock" /> Opens later</span>}
       </div>
       <p className="muted small" style={{ marginTop: 12 }}>
         Want to see a day&apos;s files? <Link className="textlink" href="/resources">Open the resource library <ChevronIcon width={14} height={14} /></Link>

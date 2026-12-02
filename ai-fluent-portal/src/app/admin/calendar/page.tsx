@@ -6,20 +6,26 @@ export const dynamic = "force-dynamic";
 
 export default async function CalendarAdmin() {
   const sb = supabaseAdmin();
-  const [{ data: s }, { data: events }] = await Promise.all([
-    sb.from("settings").select("value").eq("key", "start_date").maybeSingle(),
+  const [{ data: st }, { data: events }] = await Promise.all([
+    sb.from("settings").select("key,value").in("key", ["start_date", "timezone"]),
     sb.from("events").select("*").order("event_date"),
   ]);
+  const startVal = st?.find((r) => r.key === "start_date")?.value ?? "";
+  const tzVal = st?.find((r) => r.key === "timezone")?.value ?? "Asia/Dubai";
   return (
     <>
-      <h1>Calendar</h1>
+      <h1>Calendar and unlocking</h1>
 
       <form action={saveStartDate} className="panel">
-        <h2>Course start date</h2>
-        <p className="muted small">Day 1 lands on this date and each following day on the next date. Leave empty to start each student on the day their account was created.</p>
+        <h2>Course start date (drip unlock)</h2>
+        <p className="muted small">
+          Day 1 opens on this date, Day 2 the next day, and so on. Students only see the video, task and files of days that have opened, and earlier days stay open. Admins always see everything.
+          Clear the date to switch the drip off and unlock all 14 days at once.
+        </p>
         <div className="row">
-          <input type="date" name="start_date" defaultValue={s?.value ?? ""} className="mono" style={{ padding: 10, border: "1.5px solid var(--sand)", borderRadius: 8 }} />
-          <button className="btn">Save</button>
+          <label className="field" style={{ margin: 0 }}><span>Start date (Day 1)</span><input type="date" name="start_date" defaultValue={startVal} /></label>
+          <label className="field" style={{ margin: 0 }}><span>Timezone for the daily unlock</span><input name="timezone" defaultValue={tzVal} placeholder="Asia/Dubai" /></label>
+          <button className="btn" style={{ alignSelf: "flex-end" }}>Save</button>
         </div>
       </form>
 
