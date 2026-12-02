@@ -17,8 +17,7 @@ A student portal that holds everything for the program: all SOPs, the recorded l
 - Umaima confirmed the Slack integration and the support bot are wanted if buildable.
 
 ### Open questions
-- Intensive name and price are undecided.
-- Whether to run a Slack/community for questions is undecided (the Slack-question-routing idea above leans yes).
+- Resolved from the live sales page: name is **AI Fluent**, price **$97** (value $1,208+), Slack support is **21 days**.
 
 ## 2. The 14-day Claude Intensive (curriculum LOCKED)
 14 days (not 5). All recorded lessons. For everyone: employees, freelancers, students, job seekers and business owners.
@@ -47,3 +46,29 @@ A student portal that holds everything for the program: all SOPs, the recorded l
 
 ### After the intensive
 8-week program in January, **$497**. Invite goes out on Day 14.
+
+## 3. AI Fluent sales page facts (https://aisavvyfounders.com/ai-fluent-page, fetched 2026-12-02)
+- Name: **AI Fluent**. "Become AI Fluent in 14 days." Price $97 (Black Friday code FRIDAY25 ended 30 Nov).
+- Includes: 14 recorded lessons, templates/prompts/agent templates, lifetime access, certificate of completion, 21 days of Slack support, bonus course "Edit Your Reels With Claude" ($97 value), "The Email Strategist Agent" ($17 value), 70+ guides and SOPs mapped to the day needed.
+- Day 1 asks students to pick a **track**: Students, Professionals, Business owners, Creators. Every challenge is shaped around it. The portal should store the chosen track.
+- Each day: learn the idea, watch Umaima build it, build your own version. Plan 45-60 min/day. Day 14 ends with a hours-saved scorecard (re-run Day 1 time audit) plus certificate.
+- Design tokens (from page CSS): ink `#2a0e12` / `#1c1412`, maroon `#7a1f2b` `#50131d` `#4A1B22` `#6a1a26`, cream `#fdf6ee`, peach `#ffb285`, sand `#ded3cc`, brown `#584940`. Fonts: Inter Tight (UI) + Instrument Serif (display accents).
+- Support Slack lives in the Funnel Saviour Slack.
+
+## 4. Portal spec (Umaima's brief, 2026-12-02)
+Stack in mind: Next.js + Supabase. Chatbot: Next.js with pgvector (or another vector DB). Slack and chat communication via webhooks.
+
+### Student side
+- Unique username + password per student (no public signup; admin creates).
+- Personal dashboard with 14 lesson cards. Home page also has 3 link tiles: video editing dashboard, email strategist, all 70 SOPs (external URLs).
+- Each lesson: embedded video (GHL, Google Drive or YouTube link), mark-as-done, a task for that day, and a resources section below the video.
+- Resources are downloadable: URLs, text files, documents, HTML, Markdown, prompts, Skills, zipped Skills.
+- "Ask a question" box per lesson posts to a private Funnel Saviour Slack channel, labelled with username and day (e.g. "username - Day 1"). Students are NOT in that channel; only 2 staff answer.
+- Confetti on task/lesson completion (a short celebratory animation).
+- In-app support chatbot with internal knowledge of the platform (RAG on pgvector).
+- UI/UX must be very good; follow the AI Fluent page look.
+
+### Admin side
+- Create students and generate usernames/passwords.
+- Add/edit video links per day; add resources per day; add the task per day.
+- See progress per student, last login, which lessons marked done.
