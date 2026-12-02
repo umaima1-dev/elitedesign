@@ -17,6 +17,7 @@ insert into lessons (day, title, summary, task_title, task_body) values
 on conflict (day) do nothing;
 
 insert into home_links (title, description, url, sort) values
-('Video editing dashboard', 'Edit your reels with Claude.', '', 1),
-('Email strategist', 'The finished agent that audits your emails.', '', 2),
-('All 70+ SOPs', 'The full guide library, mapped to each day.', '', 3);
+('Video editing dashboard', 'Edit your reels with Claude: walkthrough, guide and skill.', 'https://edit.aisavvyfounders.com/', 1),
+('Email strategist', 'The finished agent that audits your emails.', 'https://email-strategist.aisavvyfounders.com/', 2),
+('Cohort tracker', 'Your weekly tasks, submissions and cohort resources.', '', 3),
+('All 70+ SOPs', 'The full guide library, mapped to each day.', '', 4);

@@ -40,9 +40,9 @@ export default async function LessonPage({ params }: { params: { day: string } }
         <Link href="/">← Dashboard</Link>
       </div>
       <div className="lesson-head">
-        <span className="chip">
+        <p className="eyebrow">
           Day {String(day).padStart(2, "0")} · {section.name}
-        </span>
+        </p>
         <h1>{lesson.title}</h1>
         <p>{lesson.summary}</p>
       </div>

@@ -28,7 +28,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin">Progress</Link>
           <Link href="/admin/students">Students</Link>
           <Link href="/admin/lessons">Lessons and files</Link>
-          <Link href="/admin/links">Home tiles</Link>
+          <Link href="/admin/links">Dashboards (tiles)</Link>
+          <Link href="/admin/calendar">Calendar</Link>
           <Link href="/admin/knowledge">Chatbot knowledge</Link>
         </nav>
         <div className="admin-main">{children}</div>

@@ -1,31 +1,18 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { signOut } from "@/app/login/actions";
+import { getNavData } from "@/lib/nav-data";
+import Sidebar from "@/components/Sidebar";
 import ChatWidget from "@/components/ChatWidget";
 import { APP_NAME } from "@/lib/curriculum";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireUser();
+  const { user, profile } = await requireUser();
+  const nav = await getNavData(user.id);
+  const name = profile.full_name || profile.username;
   return (
-    <>
-      <header className="topbar">
-        <div className="wrap">
-          <Link href="/" className="brand">
-            {APP_NAME} <small>AI Savvy Founders</small>
-          </Link>
-          <nav className="nav">
-            {profile.role === "admin" && <Link href="/admin">Admin</Link>}
-            <span className="small" style={{ opacity: 0.7 }}>
-              {profile.full_name || profile.username}
-            </span>
-            <form action={signOut}>
-              <button>Sign out</button>
-            </form>
-          </nav>
-        </div>
-      </header>
-      <main className="wrap">{children}</main>
-      <ChatWidget />
-    </>
+    <div className="app">
+      <Sidebar nav={nav} name={name} isAdmin={profile.role === "admin"} appName={APP_NAME} />
+      <main className="main">{children}</main>
+      <ChatWidget firstName={name.split(" ")[0]} />
+    </div>
   );
 }

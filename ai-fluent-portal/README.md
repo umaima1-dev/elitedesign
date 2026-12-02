@@ -4,16 +4,19 @@ Next.js 14 (App Router) + Supabase. Branded for AI Savvy Founders. See [SPEC.md]
 
 ## What is in the box
 - Username + password login (admin creates every account).
-- Student dashboard: 14 lessons in 4 sections, progress ring, track picker, 3 quick-access tiles.
+- Student app shell with a left sidebar (progress, Home, Calendar, Resource library, all 14 days, your dashboards: video editing, email strategist, cohort tracker, SOPs).
+- Home: large progress number + 14-segment bar, "Up next", "Coming up", dashboard tiles, track picker, lessons by section.
+- Calendar: month view of Day 1-14 on the course dates plus admin-added live calls. Resource library: every file grouped by day with search and type filters.
 - Lesson page: embedded video (YouTube, Google Drive, GHL, Vimeo, mp4), mark watched, daily task, downloadable resources, "Ask the team" (one-way to a private Slack channel via Incoming Webhook), confetti on completion.
-- Support chatbot: Gemini embeddings in pgvector, Groq writes the answers.
-- Admin: create students (single or CSV-style bulk), reset passwords, disable accounts, progress and last login, edit videos / tasks / resources per day, edit home tiles, re-index chatbot knowledge.
+- AI assistant pop-up (greeting bubble, avatar, suggestion chips): Gemini embeddings in pgvector, Groq writes the answers.
+- Admin: create students (single or CSV-style bulk), reset passwords, disable accounts, progress and last login, edit videos / tasks / resources per day, edit dashboard tiles, set the course start date and calendar events, re-index chatbot knowledge.
 
 ## Setup (about 20 minutes)
 
 1. **Supabase project.** Create one at supabase.com. In the SQL editor run, in order:
    - `supabase/migrations/0001_init.sql`
    - `supabase/migrations/0002_seed.sql`
+   - `supabase/migrations/0003_calendar.sql`
 2. **Environment.** `cp .env.example .env.local` and fill it in:
    - Supabase URL, anon key, service role key (Project Settings > API).
    - `SLACK_WEBHOOK_URL`: in the Funnel Saviour Slack create an app > Incoming Webhooks > add it to the **private** support channel.

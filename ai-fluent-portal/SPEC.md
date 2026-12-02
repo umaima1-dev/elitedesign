@@ -20,12 +20,24 @@ Non-goals for v1: payments, public sign-up, in-portal replies from staff, certif
 - Username + password only. No sign-up, no email field. Admin creates and hands out credentials.
 - Wrong credentials: one generic message. Successful login records `last_login_at`.
 
+### 3.1b App shell
+Left sidebar on every student page: brand, overall progress meter, Home / Calendar / Resource library, the 14 days (done / in progress / not started dots, next day emphasised), your dashboards (links from `home_links`: video editing `edit.aisavvyfounders.com`, email strategist `email-strategist.aisavvyfounders.com`, cohort tracker, 70+ SOPs), account and sign out. Collapses into a drawer on mobile.
+
 ### 3.2 Dashboard (`/`)
+Layout: large progress card (very large percentage, 14-segment bar where each day is a clickable segment), Up next card, Coming up (next lessons + events) with resource library shortcut, numbered dashboard tiles, track picker, lessons by section as rows.
+
+(Original description follows.)
 - Hero: greeting, "Continue with Day N" button, progress ring (lessons complete / total).
 - Three tiles from the admin-managed `home_links`: video editing dashboard, email strategist, all 70+ SOPs. Open in a new tab. Empty URL shows "Coming soon".
 - Track picker: Students, Professionals, Business owners, Creators (chosen on Day 1, stored on the profile).
 - 14 lesson cards in four sections: Foundations (1-2), Claude In Real Work (3-7), Claude Code And AI Agents (8-11), Build Your Own AI Toolkit (12-14). Each card shows Day, title, summary and Video / Task status pills. A lesson is **complete** when video watched AND task done.
 - All lessons are open from the start (recorded, own pace).
+
+### 3.2b Calendar (`/calendar`)
+Month view. Day N sits on `start date + N - 1` (start date from Admin > Calendar, else the student's account creation date). Lesson chips are coloured by status; admin events (live calls, Q&A) appear in dark chips. Month navigation and Today.
+
+### 3.2c Resource library (`/resources`)
+All resources of published lessons grouped by day, with search, day filter and type filters (files and zips, Skills, prompts and text, links). Same download / preview / copy actions as the lesson page.
 
 ### 3.3 Lesson page (`/lesson/[day]`)
 1. Video: embedded from admin-supplied link. Supported: YouTube (watch, share, shorts), Google Drive share links, Vimeo, GHL / other player URLs (iframe), direct `.mp4/.webm`, or a pasted `<iframe>` snippet. Missing link shows "Video coming soon".
@@ -46,7 +58,7 @@ Non-goals for v1: payments, public sign-up, in-portal replies from staff, certif
 - Guards: auth required, 3 questions/minute/student, 3000 chars max. If Slack is down the question is still saved with `slack_status` set to the failure.
 
 ### 3.6 Support chatbot
-- Floating "?" button on every student page. Answers where things live and how the portal works. It must not do lesson exercises.
+- Pop-up AI assistant on every student page: a pill launcher with a bot avatar ("Ask AI assistant, online"), a greeting bubble that appears a few seconds after load ("Hi Ginna! I'm your AI assistant. How can I help you?"), and a chat panel with suggestion chips and typing indicator. Answers where things live and how the portal works. It must not do lesson exercises.
 - Pipeline: question -> Gemini embedding (768 dims, `RETRIEVAL_QUERY`) -> `match_kb_chunks` (pgvector cosine, top 5) -> Groq chat completion with the platform guide + retrieved chunks in the system prompt.
 - Knowledge sources: `src/lib/platform-guide.ts`, published lessons and tasks, text-type resources, link titles. Admin re-indexes on demand.
 - Graceful degradation: if vector search fails the bot still answers from the platform guide; if Groq fails it points to Ask the team.
@@ -79,6 +91,8 @@ Non-goals for v1: payments, public sign-up, in-portal replies from staff, certif
 | `progress` | (user_id, lesson_id) PK, video_done, task_done, updated_at |
 | `questions` | id, user_id, lesson_id, message, slack_status, created_at |
 | `home_links` | id, title, description, url, sort |
+| `settings` | key, value (`start_date`) |
+| `events` | id, title, event_date, event_time, description, url |
 | `kb_chunks` | id, source, content, embedding vector(768) |
 
 Resource behaviour: `storage_path` set -> file download; else `content` set -> served as a text file (`.txt`, `.md`, `.html`); else `url` -> link.
@@ -97,9 +111,9 @@ Resource behaviour: `storage_path` set -> file download; else `content` set -> s
 
 ## 8. UI / UX
 Matches the AI Fluent page (extracted from its CSS):
-- Colours: ink `#2a0e12`, maroon `#7a1f2b` / `#50131d`, cream `#fdf6ee`, peach `#ffb285`, sand `#ded3cc`, brown `#584940`.
-- Type: Inter Tight (UI), Instrument Serif italic for accent words.
-- Dark maroon hero, cream canvas, rounded 18px cards, pill buttons, peach chips, numbered Day tiles that turn green on completion.
+- Follows the Cohort Tracker / edit / email-strategist look (the AI Savvy Founders product family): warm cream canvas, umber `#271512`, terracotta `#7a1f2b`, sand `#e8dbd1`, ring `#ca8e79`, peach accent `#ffb285`.
+- Type: Newsreader (headings, upright noun + italic verb) and Manrope (UI).
+- 10px radius cards, numbered editorial lesson rows, sidebar navigation, terracotta primary buttons.
 - Responsive down to phone width; lesson page stacks video, task, then resources.
 
 ## 9. Acceptance checklist

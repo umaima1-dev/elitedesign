@@ -190,3 +190,40 @@ export async function saveLink(formData: FormData) {
   revalidatePath("/admin/links");
   revalidatePath("/");
 }
+
+// ---------- calendar ----------
+export async function saveStartDate(formData: FormData) {
+  await requireAdmin();
+  const v = String(formData.get("start_date") ?? "").trim();
+  const sb = supabaseAdmin();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) await sb.from("settings").upsert({ key: "start_date", value: v });
+  else await sb.from("settings").delete().eq("key", "start_date");
+  revalidatePath("/admin/calendar");
+  revalidatePath("/calendar");
+  revalidatePath("/");
+}
+
+export async function addEvent(formData: FormData) {
+  await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim();
+  const date = String(formData.get("event_date") ?? "").trim();
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  await supabaseAdmin().from("events").insert({
+    title,
+    event_date: date,
+    event_time: String(formData.get("event_time") ?? "").trim() || null,
+    description: String(formData.get("description") ?? "").trim() || null,
+    url: String(formData.get("url") ?? "").trim() || null,
+  });
+  revalidatePath("/admin/calendar");
+  revalidatePath("/calendar");
+  revalidatePath("/");
+}
+
+export async function deleteEvent(formData: FormData) {
+  await requireAdmin();
+  await supabaseAdmin().from("events").delete().eq("id", String(formData.get("id")));
+  revalidatePath("/admin/calendar");
+  revalidatePath("/calendar");
+  revalidatePath("/");
+}

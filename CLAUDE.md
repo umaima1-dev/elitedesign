@@ -79,3 +79,9 @@ Stack in mind: Next.js + Supabase. Chatbot: Next.js with pgvector (or another ve
 - Chatbot: **Gemini** embeddings (768 dims, pgvector) + **Groq** for answers.
 - Accounts: admin creates manually, plus bulk paste import. Username mapped to synthetic email.
 - Still to do / ideas: GHL purchase webhook auto-create, certificate PDF, Umaima said she will share reference repos.
+
+## 6. Design update (2026-12-02, after feedback "dashboard looks bland")
+- Switched to the Cohort Tracker look (repo: TahaKhan192004/cohort-tracker; Newsreader + Manrope, cream/terracotta/umber). Reference sites: edit.aisavvyfounders.com (numbered nav, progress %, Up next) and email-strategist.aisavvyfounders.com (numbered 01-03 steps). Those subdomains are blocked for curl here but readable via the Parallel web_fetch tool.
+- Home now has a very large progress number + 14-segment bar. Left sidebar lists days, resource library, calendar and the 4 dashboards (video editing, email strategist, cohort tracker, SOPs).
+- Chatbot is a pop-up AI assistant (bot avatar, greeting bubble, chips). New pages: /calendar, /resources, admin Calendar. New migration 0003.
+- Cohort tracker and SOPs URLs are still empty (set in Admin > Dashboards).
