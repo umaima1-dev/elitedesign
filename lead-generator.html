@@ -811,6 +811,15 @@ function openLead(l){
     }
     info.appendChild(tags);
     head.append(h, info); body.appendChild(head);
+    const pc = primaryContact(l);
+    if (pc){
+      const row = document.createElement('div'); row.className = 'prow';
+      const t = document.createElement('span'); t.textContent = pc.label + (l.demo ? '' : ' · ' + pc.value.replace(/^https:\/\/(www\.)?/, ''));
+      row.appendChild(t);
+      if (pc.url && !l.demo){ const a = document.createElement('a'); a.href = pc.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open ↗'; row.appendChild(a); }
+      else if (!pc.url){ const b = document.createElement('button'); b.className = 'mini o'; b.type = 'button'; b.textContent = 'Copy'; b.addEventListener('click', () => copyText(pc.value, 'Email copied')); row.appendChild(b); }
+      sec(body, 'Best way to reach', row);
+    }
     if (l.demo) sec(body, 'Sample data', para('This lead is made up for the sample run. Nothing here is a real person.'));
     if (l.reasons && l.reasons.length){ const ul = document.createElement('ul'); l.reasons.forEach(r => { const li = document.createElement('li'); li.textContent = r; ul.appendChild(li); }); sec(body, 'Why they fit', ul); }
     if (l.potential_note) sec(body, 'What they could be worth', para(l.potential_note));
@@ -953,6 +962,13 @@ function normLead(o){
   return {id:'L' + (++S.idc), name, role:s(o.role, 90), company:s(o.company, 90), location:s(o.location, 60), source:src, source_url, evidence, socials, email,
     fit:null, intent:'warm', potential:'medium', reasons:[], potential_note:'', risk:'', channel:'', dm:'', email_subject:'', email_body:'', unscored:true};
 }
+const CONTACT_KEYS = ['linkedin', 'instagram', 'x', 'facebook', 'youtube', 'tiktok', 'website'];
+function hasContact(l){ return !!(l.email || CONTACT_KEYS.some(k => l.socials[k])); }
+function primaryContact(l){
+  if (l.email) return {label:'Email', value:l.email, url:''};
+  for (const k of CONTACT_KEYS) if (l.socials[k]) return {label:SOC_BY_KEY[k].name, value:l.socials[k], url:l.socials[k]};
+  return null;
+}
 function addLead(l){
   const key = (l.name + '|' + l.company).toLowerCase();
   const urls = Object.entries(l.socials).filter(([k, u]) => k !== 'website' && u !== '#').map(([, u]) => u);
@@ -985,23 +1001,33 @@ function huntPrompt(b, icp, n){
     'SEARCH PLAN (starting points, adapt as needed)\n' + icp.queries.slice(0, 14).map(q => '- [' + q.source + '] ' + q.query).join('\n') + '\n\n' +
     'PROCESS\n1. Call parallel_search several times per round. Put many searches in the same round, they run at once. Cover at least 4 different source types and start with Reddit.\n' +
     '2. Use parallel_fetch only for your best candidates, to read a thread or confirm their profile links.\n' +
-    '3. You have at most 3 tool rounds. Do not write commentary between rounds.\n' +
-    '4. Finish with ONLY ' + n + ' lines of JSON, one object per line (JSON Lines). No markdown, no code fences, no commentary. Best leads first.\n\n' +
+    '3. For each strong candidate, find a way to reach them away from Reddit: search their name plus company plus LinkedIn, or open their company website and contact page. Batch these searches in the same rounds.\n' +
+    '4. You have at most 4 tool rounds. Do not write commentary between rounds.\n' +
+    '5. Finish with ONLY ' + n + ' lines of JSON, one object per line (JSON Lines). No markdown, no code fences, no commentary. Best leads first.\n\n' +
     'EACH LINE\n{"name":"","role":"","company":"","location":"","source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","source_url":"https://","evidence":"the exact words or fact from that page showing intent or fit, max 220 characters","socials":{"linkedin":"","instagram":"","x":"","facebook":"","youtube":"","tiktok":"","reddit":"","website":""},"email":""}\n\n' +
-    'RULES\n- Include a social URL or email only if you saw it in a search result or fetched page. Otherwise use "". For Reddit leads, use https://www.reddit.com/user/NAME as the reddit profile when the username appears in the excerpt.\n- Every lead needs a source_url and evidence taken from that page. Skip anyone you cannot support.\n' +
+    'RULES\n- Every lead MUST have at least one way to reach them: an email, a LinkedIn profile, another social profile (Instagram, X, Facebook, YouTube, TikTok) or the business website. A Reddit profile does not count. If you cannot find one, skip that lead and pick another.\n- Include a social URL or email only if you saw it in a search result or fetched page. Otherwise use "". For Reddit leads, use https://www.reddit.com/user/NAME as the reddit profile when the username appears in the excerpt.\n- Every lead needs a source_url and evidence taken from that page. Skip anyone you cannot support.\n' +
     '- Prefer people and businesses showing recent intent (a post asking for help, a launch, a hire) over static listings.\n- No duplicates. ' + jsonGuard;
+}
+function enrichPrompt(b, cands, need){
+  return 'These candidate leads were found on public pages but there is no way to reach them yet. For each one, find at least one: an email, a LinkedIn profile, another social profile (Instagram, X, Facebook, YouTube, TikTok) or the business website. A Reddit profile does not count. Use only the web tools. Never invent anything.\n\n' +
+    'BUSINESS\n' + b.name + ': ' + b.about + '\n\n' +
+    'CANDIDATES MISSING CONTACT\n' + JSON.stringify(cands.map(c => ({name:c.name, role:c.role, company:c.company, source:c.source, source_url:c.source_url, evidence:c.evidence}))) + '\n\n' +
+    'PROCESS\n1. Run the searches for all candidates in the same round, for example the name plus company plus LinkedIn, or the company name plus contact.\n2. Open a company site or contact page only when a search points to it.\n3. You have at most 2 tool rounds. No commentary.\n' +
+    '4. Finish with ONLY lines of JSON (JSON Lines), one per candidate you could reach, up to ' + need + ' lines. Skip anyone you could not reach.\n\n' +
+    'EACH LINE\n{"name":"","role":"","company":"","location":"","source":"reddit|quora|directory|linkedin|x|facebook|podcast|reviews|news","source_url":"https://","evidence":"copy the original evidence","socials":{"linkedin":"","instagram":"","x":"","facebook":"","youtube":"","tiktok":"","reddit":"","website":""},"email":""}\n\n' +
+    'RULES\n- Include a URL or email only if you saw it in a search result or fetched page. Otherwise use "".\n- ' + jsonGuard;
 }
 const compact = l => ({id:l.id, name:l.name, role:l.role, company:l.company, location:l.location, source:l.source, evidence:l.evidence, profiles:Object.keys(l.socials), has_email:!!l.email});
 function fitPrompt(b, icp){
   return 'You score leads for fit against an ICP. Use only the evidence given. Be honest: most leads should land between 55 and 90. Give 90 or more only for clear intent plus clear fit, and score weak evidence low.\n\n' +
     'BUSINESS: ' + b.name + ': ' + b.about + '\nICP SUMMARY: ' + (icp.summary || '') + '\nICP:\n' + icp.icp_markdown + '\n\nLEADS:\n' + JSON.stringify(S.leads.map(compact)) + '\n\n' +
-    'Reply with only a JSON array, one object per lead:\n{"id":"","fit_score":0,"intent":"hot|warm|cold","potential":"high|medium|low","fit_reasons":["short reason","short reason"],"potential_note":"one sentence on what they could be worth or how far they could grow, based on the evidence","risk":"one sentence on what could make this a poor fit","best_channel":"reddit dm|linkedin|instagram|x|email|website form"}\n' + jsonGuard;
+    'Reply with only a JSON array, one object per lead:\n{"id":"","fit_score":0,"intent":"hot|warm|cold","potential":"high|medium|low","fit_reasons":["short reason","short reason"],"potential_note":"one sentence on what they could be worth or how far they could grow, based on the evidence","risk":"one sentence on what could make this a poor fit","best_channel":"email|linkedin|instagram|x|facebook|website form"}\n' + jsonGuard;
 }
 function draftPrompt(b){
   return 'Write first touch outreach for each lead. Sender: ' + b.name + ' (' + b.about + ').\n' +
     'Voice: direct, human, warm, short sentences, no hype, no emojis. Open with something specific from the lead\'s own words or situation (the evidence field). Offer one clear next step. Never claim to know them personally and never pretend to be their customer. ' + jsonGuard + '\n\n' +
     'LEADS:\n' + JSON.stringify(S.leads.map(l => ({id:l.id, name:l.name, company:l.company, role:l.role, evidence:l.evidence, profiles:Object.keys(l.socials), has_email:!!l.email, source:l.source}))) + '\n\n' +
-    'Reply with only a JSON array:\n{"id":"","dm":"max 55 words, written for the channel that fits the source (a Reddit DM for Reddit leads, otherwise LinkedIn or Instagram)","email_subject":"max 7 words","email_body":"max 90 words, plain text, signed [Your name]"}';
+    'Reply with only a JSON array:\n{"id":"","dm":"max 55 words, written for the best way to reach them: email if has_email is true, otherwise LinkedIn, otherwise another profile they have. Never a Reddit message","email_subject":"max 7 words","email_body":"max 90 words, plain text, signed [Your name]"}';
 }
 
 function errCopy(e){
@@ -1094,6 +1120,7 @@ async function livePipeline(b, n, sig){
     let o; try{ o = JSON.parse(line); }catch(e){ return; }
     const lead = normLead(o);
     if (!lead || S.leads.length >= n) return;
+    if (!hasContact(lead)){ S.skipped.push(lead); return; }
     if (addLead(lead)){
       if (S.phase < 3) setPhase(3);
       log('lead', lead.name + (lead.company ? ' · ' + lead.company : ''));
@@ -1110,6 +1137,17 @@ async function livePipeline(b, n, sig){
     feedLine(pending);
     if (S.leads.length < 2) throw e;
     log('warn', 'Research ended early. Continuing with ' + S.leads.length + ' leads.');
+  }
+  if (S.leads.length < n && S.skipped.length){
+    const need = S.skipped.slice(0, 8);
+    setNow('Finding contact details for ' + need.length + ' more leads');
+    log('info', 'Finding email and social profiles for ' + need.length + ' leads');
+    let p2 = '';
+    try{
+      await sampleFn(enrichPrompt(b, need, n - S.leads.length), {tools:toolDefs, modelTier:'quick', signal:sig,
+        onText:({delta}) => { p2 += delta; const parts = p2.split('\n'); p2 = parts.pop(); parts.forEach(feedLine); }});
+      feedLine(p2);
+    }catch(e){ if (isCancel(e)) throw e; feedLine(p2); log('warn', 'Contact lookup ended early.'); }
   }
   if (!S.leads.length) throw {code:'empty'};
 
@@ -1158,10 +1196,10 @@ const mk = (name, role, company, location, source, evidence, fit, intent, potent
 function demoLeads(){
   return [
     mk('Priya Nandakumar', 'Founder', 'Brightloop Studio', 'Austin, US', 'reddit', 'I run a 4 person design agency and spend every Friday chasing invoices and leads by hand. Where do I even start with AI?', 94, 'hot', 'high', ['linkedin','instagram','x','website'],
-      ['Asked for a starting point with AI in her own words','Agency of 4 with manual sales and admin','Posted this week, so intent is fresh'], 'Small team, steady client work, and a clear budget signal because she is already paying for tools.', 'May want a done for you service over a cohort.', 'reddit dm',
+      ['Asked for a starting point with AI in her own words','Agency of 4 with manual sales and admin','Posted this week, so intent is fresh'], 'Small team, steady client work, and a clear budget signal because she is already paying for tools.', 'May want a done for you service over a cohort.', 'linkedin',
       'Hi Priya, saw your post about spending Fridays on invoices and leads by hand. We run a small cohort that sets up that exact workflow for agencies. Want a short checklist to try first?', 'Your Friday admin problem', 'Hi Priya,\n\nYour post about chasing invoices and leads by hand every Friday stood out. We help agency owners set up simple AI workflows for exactly that, without hiring a developer.\n\nHappy to send a short checklist you can try this week.\n\n[Your name]'),
     mk('Daniel Reyes', 'Owner', 'Reyes Home Services', 'Tampa, US', 'reddit', 'Anyone using AI to answer missed calls and book jobs? I\'m not technical and don\'t want to hire a dev.', 88, 'hot', 'high', ['linkedin','facebook','website'],
-      ['Explicit buying question about booking automation','Says he is not technical, a core ICP trait'], 'Local service business with recurring demand, strong ROI from missed call recovery.', 'Local trades often want a turnkey setup rather than training.', 'reddit dm',
+      ['Explicit buying question about booking automation','Says he is not technical, a core ICP trait'], 'Local service business with recurring demand, strong ROI from missed call recovery.', 'Local trades often want a turnkey setup rather than training.', 'linkedin',
       'Hi Daniel, your missed call question is one we hear a lot from service owners. We show non-technical owners how to set up call answering and booking in an afternoon. Want the walkthrough?', 'Missed calls and booking', 'Hi Daniel,\n\nYou asked about using AI to answer missed calls and book jobs without hiring a developer. That is a setup we teach non-technical owners in a single session.\n\nWant the walkthrough?\n\n[Your name]'),
     mk('Elijah Park', 'Consultant', 'Park Revenue Advisory', 'Denver, US', 'linkedin', 'Posted that his pipeline lives in three spreadsheets and his head.', 85, 'hot', 'medium', ['linkedin','x'],
       ['Public pain about pipeline chaos','Solo consultant, decision maker'], 'Solo operator with high ticket work. A tidy pipeline directly adds revenue.', 'Small audience online, so referral upside is limited.', 'linkedin',
@@ -1270,7 +1308,7 @@ async function startRun(demo){
   }
   S.review = $('#f-review').checked && !demo;
   S.running = true; S.demo = demo; S.biz = demo ? Object.assign({}, b, {name:b.name || 'AI Savvy Founders'}) : b;
-  S.leads = []; S.icp = null; S.stats = {search:0, fetch:0}; S.idc = 0; S.logs = []; S.flying = 0; S.nextLaunch = 0;
+  S.leads = []; S.icp = null; S.stats = {search:0, fetch:0}; S.idc = 0; S.logs = []; S.flying = 0; S.nextLaunch = 0; S.skipped = [];
   resetProgress(); resetStats(); clearBoard(); el.notice.hidden = true;
   S.ctl = new AbortController();
   document.body.classList.remove('done'); document.body.classList.add('running');
@@ -1355,10 +1393,10 @@ $('#bIcp').addEventListener('click', openIcp);
 function csvCell(v){ let s = String(v === null || v === undefined ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
 const rank = {hot:3, warm:2, cold:1};
 function buildCsv(){
-  const head = ['name','role','company','location','fit_score','intent','potential','source','source_url','evidence','linkedin','instagram','x','facebook','youtube','tiktok','reddit','website','email','why_fit','potential_note','risk','best_channel','message','email_subject','email_body'];
+  const head = ['name','role','company','location','fit_score','intent','potential','source','source_url','evidence','linkedin','instagram','x','facebook','youtube','tiktok','reddit','website','email','why_fit','potential_note','risk','best_channel','message','email_subject','email_body','primary_contact'];
   const rows = S.leads.slice().sort((a, b) => (b.fit || 0) - (a.fit || 0)).map(l => [l.name, l.role, l.company, l.location, l.fit === null ? '' : l.fit, l.intent, l.potential, srcLabel(l.source), l.source_url, l.evidence,
     l.socials.linkedin, l.socials.instagram, l.socials.x, l.socials.facebook, l.socials.youtube, l.socials.tiktok, l.socials.reddit, l.socials.website, l.email,
-    (l.reasons || []).join(' | '), l.potential_note, l.risk, l.channel, l.dm, l.email_subject, l.email_body]);
+    (l.reasons || []).join(' | '), l.potential_note, l.risk, l.channel, l.dm, l.email_subject, l.email_body, primaryContact(l) ? primaryContact(l).value : '']);
   void rank;
   return [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n');
 }
