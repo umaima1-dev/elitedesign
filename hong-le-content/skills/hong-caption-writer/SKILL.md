@@ -31,7 +31,7 @@ If Hong pastes a script or slide text, write the caption straight away without a
 1. Hook line that stops the scroll: speak to one specific reader or name one specific frustration. Real examples: "If you've ever wondered why makeup never looks the same on you as it does in tutorials…this is why." / "'Everyday makeup' sounds simple… until your eyeliner takes three attempts and you're already running late 😅" / "Sometimes all it takes is one tiny strip of eyelid tape."
 2. Body in one or two sentence paragraphs with blank lines between.
 3. The reframe that blames the education, not the eyes.
-4. One call to action only, chosen from: Follow @honglemakeupartist, "Save this for…", "Share this with your hooded eye friend", or "Comment KEYWORD and I'll send the link to your DMs." A question to the reader works as the secondary ask because her comment counts climb on questions.
+4. One call to action only, chosen from: Follow @honglemakeupartist, "Save this for…", "Share this with your hooded eye friend", or "Comment KEYWORD and I'll send the link to your DMs." Keywords: ULTIMATE (course), TAPE or OVAL (eyelid tape), HOODED (free training), CONTENT ($37 content masterclass). Use only one keyword per caption, and only one whose link is set up. A question to the reader works as the secondary ask because her comment counts climb on questions.
 5. Three to five lowercase hashtags at the end, picked from: #asianmakeup #asianmakeupartist #asianmakeupeducation #asianmakeuptutorial #hoodedeyemakeup #monolidmakeup #asianbridalmakeup #makeupeducation #onlinemakeupschool. Add a Brisbane tag only for local events.
 
 ## Length

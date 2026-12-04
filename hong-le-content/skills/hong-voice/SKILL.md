@@ -55,7 +55,24 @@ Longer educational posts can end "With Love and Beauty, Hong x". Use it occasion
 - Ultimate Asian Makeup Course: 85 educational videos, over 20 hours of training, advanced Asian makeup techniques, business and content creation education, lifetime access. Regular price $799 AUD. Black Friday 2026 price was $297 AUD. Check the current price with Hong before quoting any price.
 - Course resources: Mastering Asian Eyes eBook, Bridal Prep Guide, bridal pricing guide.
 - Course covers: lifting and defining monolid and hooded eyes, contouring for softer bone structures, colour matching Asian skin tones, breaking into photoshoot work, pricing services, content creation from lighting to posting, using AI for captions.
-- Her comment keywords: ULTIMATE (course link), TAPE (eyelid tape favourites), REPLAY (masterclass), NANCY (a specific eyelid tape, used on one reel).
+- Her comment keywords and what each sends:
+  - ULTIMATE: the Ultimate Asian Makeup Course link.
+  - TAPE or OVAL: eyelid tape links.
+  - HOODED: free training.
+  - CONTENT: the $37 content masterclass.
+  - REPLAY: the January Bridal Masterclass replay link (used on one reel).
+  - NANCY: one specific eyelid tape (used on one reel only, do not reuse).
+  Only offer a keyword whose link Hong has set up. Ask if unsure.
+- Her thesis, in her words: "It's not about changing someone's features. It's about understanding them." Cover line: "Your features were never the problem."
+
+## From her draft brand kit (not yet approved by Hong, treat as likely but confirm)
+
+Source: `brand-kit.md`, Instagram Creative Studio, November 2026.
+- Her signature technique is called "The A.S.I.A.N. Method" (hooded and monolid eyes). It does not appear in any of her 12 top posts, so do not use the name until she confirms it.
+- Voice summary from the kit: big sister who is also an expert. Leads with her own story (immigrant parents, motherhood, seventeen years of early mornings), warm and reassuring, never fixes, says who the offer is for and who it is not for. No hype, no pressure.
+- Real line from the kit: "I don't believe every makeup artist needs my course."
+- Bridal bookings are closed and the plan is education first. Do not write captions that sell bridal bookings. Bridal education (the masterclass, bridal prep guide) is fine.
+- Figures in the kit (84.2K followers, 214K views on her best reel) did not match the scrape: her pinned reel has 1.7M plays. Do not quote follower or view numbers in posts.
 
 ## Never
 

@@ -62,3 +62,49 @@ Note: one line of text can repeat across consecutive slides over different photo
 - Parentheses for a quiet aside: "(not going to lie I've done this too)", "(Please avoid the eye area otherwise you will get eyeliner transfer)".
 - The last slide always does three things: reassures ("you're not bad at makeup"), introduces her ("Hi I'm Hong"), and asks for a follow and a share ("with your hooded eye sister").
 - Hashtags and the comment keyword live in the caption, not on slides.
+
+## Brand kit (draft, November 2026, waiting for Hong's approval)
+
+Full text in `brand-kit.md` in the project folder. The kit was built from her website, link page and recent posts. Use it for any slide Hong asks you to design from scratch, and ask which look to follow if she has not said.
+
+**Palette**
+
+| Name | Hex | Use |
+|---|---|---|
+| Oxblood | #5B0612 | Signature colour. Buttons, keyword tags, one italic word per slide. |
+| Deep Maroon | #3D0D0D | Dark backgrounds. |
+| Linen | #F6F3ED | Main light background for carousels. |
+| Champagne | #F9F2E5 | Soft panels and quote cards. |
+| Mocha | #A68979 | Second accent. Italics on light backgrounds. |
+| Studio Greige | #AFA09C | Sampled from her shoot backdrop. |
+| Ink | #141010 | Headlines. |
+| Charcoal | #4A4444 | Body copy and small labels. |
+
+Colour mix for a set: 50% linen, 18% greige, 14% ink, 10% oxblood, 8% mocha.
+
+**Type**
+
+- Headlines: Classico (Adobe Fonts). Stand-ins: Optima, then Belleza.
+- Body: Solitaire MVB Pro Light. Stand-in: Lato Light.
+- Buttons: Halyard Display Light. Stand-in: Jost.
+- Link page: Playfair Display.
+- Her Adobe Fonts are licensed to her website only. Use the stand-ins until she shares access.
+- Headlines are set light with wide spacing.
+
+**Photography rules**
+
+- Warm greige sweep, soft even light, nothing busy behind her.
+- Hong in black (the expert in the frame). Models in ivory, so the eyes and makeup are seen first.
+- Shot types: Hong at work with a brush (teaching covers), her strongest single image (covers and the offer), relaxed and laughing (personal stories), behind the scenes with studio lights (reel covers), ivory bridal looks (proof slides).
+
+**Three-slide proof from the kit**
+
+1. Hook on linen, one italic word in oxblood: "For makeup artists. You don't need more looks. You need to understand the eyes in your chair."
+2. Authority: studio photo under a maroon wash: "17 years of Asian bridal. Every technique, built for our features."
+3. Offer on oxblood, ending with her keyword: "The Ultimate Asian Makeup Course. 85 lessons. Over 20 hours. Lifetime access. Comment ULTIMATE"
+
+**Two looks exist, and Hong has not said which leads**
+
+- Her posted carousels (what the 85 slides show): full-bleed photos, white serif text, black boxes on some covers, blush pink italics on the manifesto carousel, taupe and black.
+- The kit: linen and oxblood with Classico, and a maroon wash over photos.
+- The kit lists this as an open question. Ask Hong. Until she answers, keep photo-led slides in her posted style and use the kit palette only for designed offer or quote slides.
