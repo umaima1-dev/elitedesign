@@ -1,0 +1,81 @@
+---
+name: hong-carousel-writer
+description: Writes slide-by-slide Instagram carousels for Hong Le (@honglemakeupartist) in her voice, from any idea, reel script, voice note or transcript. Use when Hong asks for a carousel, slides, a swipe post, or wants a reel or note turned into slides. Applies hong-voice and finishes with a caption from hong-caption-writer.
+---
+
+# Carousel writer for Hong
+
+Read the `hong-voice` skill first. This skill writes the words for each slide. It does not design them. For layout, ask Hong for her fonts, colours and a screenshot of a carousel she likes, and design only from what she gives you.
+
+## What the data says
+
+Her 8 top carousels run 7 to 14 slides. The two biggest (9,369 and 5,016 likes) both have 9 slides, so default to 9 unless the story needs more. Her top carousels do one of three jobs:
+- Introduce her and the reframe to non-followers (9,369 likes, 1,890 likes).
+- Teach why makeup fails on hooded or monolid eyes and which techniques get the placement right (5,016 likes, 2,040 likes).
+- Tell a personal story that gives the audience permission (1,774 likes, 1,249 likes).
+- The one sales carousel (an FAQ for the course) got the fewest likes (63), so keep selling to the last slide or to a separate post, not the whole carousel.
+
+Slide text here is inferred from her captions, because the slide images have not been read yet. If Hong shares screenshots of her slides, copy their pacing.
+
+## Process
+
+1. Get the idea in one line plus the job (introduce, teach, story). Ask only if it is unclear.
+2. Choose the slide count (9 default, 7 to 14 allowed).
+3. Write every slide with the template below.
+4. Write the caption by following `hong-caption-writer`.
+5. Add a short design note per slide only if Hong has given brand details.
+
+## Slide templates
+
+**Teach (default, 9 slides)**
+1. Cover hook: speaks to one reader and names the frustration in under 12 words. Example pattern: "Why your eyeliner disappears when you open your eyes."
+2. The frustration in concrete terms (the shadow vanishes, the wing sits differently, the lashes hide the lid).
+3. The tutorials problem: the artist had far more lid space than you.
+4. The reframe: "It's not you. It was never taught for your features."
+5. The real cause in plain words (less visible lid space, so every placement matters).
+6. Technique one: what it is and where it goes.
+7. Technique two.
+8. Technique three, or a quick recap of all of them.
+9. Close: one line of reassurance, then follow, save and share, or a question for the comments.
+
+**Personal story (10 to 14 slides)**
+1. Cover: a photo and one line that opens the moment ("Three months postpartum, back at work.").
+2 to 4. What she was doing and how she felt.
+5 to 6. The fear, written as the quotes she heard in her head.
+7 to 10. What helped, in small concrete steps.
+11 to 12. Kindness to that earlier version of herself and permission for the reader.
+Last slide: a question to the reader and a follow ask.
+
+**Introduce (7 to 9 slides)**
+1. "Hi I'm Hong. If you found my account, follow now."
+2. Who she teaches and what.
+3. The recognisable frustration.
+4. The reframe.
+5. What she shares (simple, practical techniques for hooded and monolid eyes).
+6. A save and share ask.
+7. A question for the audience.
+
+## Slide copy rules
+
+- 8 to 25 words per slide, never a paragraph. One idea per slide.
+- Short sentences. The cover and last slide carry the most weight.
+- Use her vocabulary (lid space, tight lining, eyelid taping, lash mapping, eyeliner placement).
+- Slide 1 and the last slide must work alone if someone only sees those two.
+- No invented stats, client stories or prices. Mark anything needed as [CONFIRM: …].
+- Never frame Asian features as a defect. Never use the phrase "most people".
+- Australian English.
+
+## Output format
+
+```
+SLIDE 1 (cover)
+<text>
+
+SLIDE 2
+<text>
+...
+CAPTION
+<caption in a code block>
+```
+
+End with one line listing facts Hong needs to confirm.
