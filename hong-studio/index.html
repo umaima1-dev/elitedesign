@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hong Le Creative Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Jost:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ox:#5B0612;--maroon:#3D0D0D;--linen:#F6F3ED;--champ:#F9F2E5;--mocha:#A68979;--greige:#AFA09C;--ink:#141010;--char:#4A4444;--line:rgba(20,16,16,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Lato,Helvetica,Arial,sans-serif;background:var(--linen);color:var(--ink);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;height:100vh}
+.side{background:var(--maroon);color:var(--linen);padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+.brand{font-family:'Instrument Serif',serif;font-size:26px;line-height:1.05;margin-bottom:2px}
+.brand i{color:#F2C9C0}
+.sub{font-family:Jost,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#D9B8AD;margin-bottom:22px}
+.tab{background:none;border:0;color:#E8D8D0;text-align:left;padding:11px 12px;border-radius:8px;cursor:pointer;font-family:Jost,sans-serif;font-size:15px}
+.tab:hover{background:rgba(255,255,255,.07)}
+.tab.on{background:var(--linen);color:var(--ox)}
+.foot{margin-top:auto;font-size:12px;color:#D9B8AD}
+.main{overflow:auto;padding:30px 36px 60px}
+.page{display:none;max-width:1180px}.page.on{display:block}
+.page h2{font-size:38px;margin-bottom:4px}.page h2 i{color:var(--ox)}
+.lead{color:var(--char);margin:0 0 22px;max-width:640px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.row{display:grid;gap:14px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+label{display:block;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--char);margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--linen);border-radius:8px;padding:9px 11px}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ox);outline-offset:-1px}
+.btn{background:var(--ox);color:#fff;border:0;border-radius:999px;padding:11px 22px;cursor:pointer;font-family:Jost,sans-serif;font-size:14px;letter-spacing:.04em}
+.btn:hover{background:var(--maroon)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:none;color:var(--ox);border:1px solid var(--ox)}.btn.ghost:hover{background:var(--champ)}
+.btn.sm{padding:6px 13px;font-size:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.note{font-size:13px;color:var(--char)}
+.msg{display:none;margin:14px 0;padding:12px 14px;border-radius:8px;background:var(--champ);border:1px solid #E5D4C0;font-size:14px}.msg.on{display:block}.msg.err{background:#FBE9E7;border-color:#E8B9B3}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+/* carousel editor */
+.ed{display:none;margin-top:26px;grid-template-columns:96px minmax(0,440px) 1fr;gap:22px;align-items:start}.ed.on{display:grid}
+.strip{display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto}
+.th{border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;line-height:0}.th.on{border-color:var(--ox)}.th canvas{width:100%;height:auto}
+.stage canvas{width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(20,16,16,.18)}
+.looks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.look{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-family:Jost,sans-serif;font-size:13px}.look.on{background:var(--ox);color:#fff;border-color:var(--ox)}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;cursor:pointer;font-family:Jost,sans-serif;font-size:13px}.seg button.on{background:var(--ox);color:#fff;border-color:var(--ox)}
+.insp .f{margin-bottom:12px}
+.hint{background:var(--champ);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--char);margin-bottom:12px}
+.lib{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.lib img{width:44px;height:55px;object-fit:cover;border-radius:4px;border:2px solid transparent;cursor:pointer}.lib img.on{border-color:var(--ox)}
+/* outputs */
+.out{display:grid;gap:14px;margin-top:20px}
+.res{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.res pre{white-space:pre-wrap;font-family:Lato,sans-serif;margin:8px 0 0;font-size:15px}
+.tag{display:inline-block;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ox);margin-bottom:2px}
+.beat{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.beat:first-of-type{border-top:0}
+.beat b{font-family:Jost,sans-serif;font-weight:500;color:var(--ox);font-size:13px}
+.kw{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.kw:first-child{border-top:0}.kw b{width:100px;font-family:Jost,sans-serif;font-weight:500}.kw span{flex:1;color:var(--char);font-size:14px}
+.kw input{width:auto}
+dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialog::backdrop{background:rgba(20,16,16,.5)}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}.side{flex-direction:row;flex-wrap:wrap;padding:12px;align-items:center}.sub,.foot{display:none}.brand{font-size:20px;margin-right:8px}.main{padding:18px 14px 50px}.r2,.r3{grid-template-columns:1fr}.ed.on{grid-template-columns:1fr}.strip{flex-direction:row;max-height:none}.th{width:64px;flex:none}.page h2{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="brand">Hong Le<br><i>Creative Studio</i></div>
+    <div class="sub">for @honglemakeupartist</div>
+    <button class="tab on" data-tab="car">Carousels</button>
+    <button class="tab" data-tab="cap">Captions</button>
+    <button class="tab" data-tab="hook">Hooks and scripts</button>
+    <button class="tab" data-tab="voice">Voice and rules</button>
+    <div class="foot">Built by AI Savvy Founders</div>
+  </nav>
+  <main class="main">
+    <div id="gmsg" class="msg"></div>
+
+    <!-- CAROUSELS -->
+    <section class="page on" id="p-car">
+      <h2>Carousels, <i>written and designed</i></h2>
+      <p class="lead">Give it a topic. It writes the slides in your voice, lays them out in your colours, and you download the PNGs. Everything is editable.</p>
+      <div class="card">
+        <div class="row r2">
+          <div><label>Topic or idea</label><textarea id="c-topic" placeholder="e.g. why eyeliner disappears on hooded eyes"></textarea></div>
+          <div class="row">
+            <div class="row r2">
+              <div><label>Type</label><select id="c-type"><option value="teach">Teach (reframe and techniques)</option><option value="story">Personal story</option><option value="intro">Intro for new followers</option><option value="offer">Offer</option></select></div>
+              <div><label>Slides</label><select id="c-count"></select></div>
+            </div>
+            <div class="row r2">
+              <div><label>Goal</label><select id="c-goal"><option>Followers</option><option>Saves and shares</option><option>Conversation</option><option>Sell</option></select></div>
+              <div><label>Comment keyword</label><select id="c-kw"></select></div>
+            </div>
+          </div>
+        </div>
+        <div id="c-offerwrap" style="display:none;margin-top:14px"><label>Offer details (price, deadline, what is included)</label><input id="c-offer" placeholder="Only type facts you have confirmed"></div>
+        <div class="acts">
+          <button class="btn" id="c-go">Write my carousel</button>
+          <button class="btn ghost" id="c-demo">Load the example</button>
+          <button class="btn ghost" id="c-paste">Paste my own slides</button>
+        </div>
+        <div id="c-msg" class="msg"></div>
+      </div>
+
+      <div class="ed" id="ed">
+        <div class="strip" id="strip"></div>
+        <div class="stage"><canvas id="stage" width="1080" height="1350"></canvas></div>
+        <div class="insp card">
+          <label>Look</label>
+          <div class="looks" id="looks"></div>
+          <div class="seg" id="types"></div>
+          <div class="f"><label>Small label or number</label><input id="f-kicker"></div>
+          <div class="f"><label>Headline (put *stars* round the one accent word)</label><textarea id="f-title" style="min-height:70px"></textarea></div>
+          <div class="f" id="f-bodywrap"><label>Body</label><textarea id="f-body"></textarea></div>
+          <div class="f" id="f-itemswrap"><label>List items (one per line)</label><textarea id="f-items"></textarea></div>
+          <div class="hint" id="f-note"></div>
+          <div class="f"><label>Photo for this slide</label><input type="file" id="f-file" accept="image/*" multiple><div class="lib" id="lib"></div>
+            <div class="acts" style="margin-top:8px"><button class="btn ghost sm" id="f-nophoto">No photo</button><button class="btn ghost sm" id="f-allphoto">Use on every slide</button></div></div>
+          <div class="f"><label>Ask Claude to change this slide</label><div style="display:flex;gap:8px"><input id="f-ask" placeholder="shorter, warmer, more direct…"><button class="btn sm" id="f-askgo">Go</button></div></div>
+          <div class="acts"><button class="btn ghost sm" id="s-up">Move up</button><button class="btn ghost sm" id="s-down">Move down</button><button class="btn ghost sm" id="s-dup">Duplicate</button><button class="btn ghost sm" id="s-del">Delete</button></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <div class="acts" style="margin-top:0"><button class="btn" id="d-zip">Download all (ZIP)</button><button class="btn ghost" id="d-png">This slide (PNG)</button><button class="btn ghost" id="d-cap">Write the caption</button></div>
+          <p class="note">Her real posts use full photos. Upload your own clean photos (no text on them) for the photo looks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPTIONS -->
+    <section class="page" id="p-cap">
+      <h2>Caption <i>writer</i></h2>
+      <p class="lead">Paste your reel script, slide text or just an idea. You get two versions, one in your usual tone and one shorter.</p>
+      <div class="card">
+        <div class="row r3">
+          <div><label>Post format</label><select id="k-format"><option>Reel</option><option>Carousel</option><option>Photo post</option></select></div>
+          <div><label>Caption type</label><select id="k-type"><option value="auto">Pick for me</option><option value="intro">New-follower intro</option><option value="teach">Reframe and teach</option><option value="story">Personal story</option><option value="proof">Proof reel</option><option value="offer">Offer or launch</option></select></div>
+          <div><label>Comment keyword</label><select id="k-kw"></select></div>
+        </div>
+        <div style="margin-top:14px"><label>Script, slide text or idea</label><textarea id="k-src" style="min-height:140px"></textarea></div>
+        <div style="margin-top:14px"><label>Offer details (only if selling)</label><input id="k-offer" placeholder="price, deadline, what is included"></div>
+        <div class="acts"><button class="btn" id="k-go">Write my caption</button></div>
+        <div id="k-msg" class="msg"></div>
+      </div>
+      <div class="out" id="k-out"></div>
+    </section>
+
+    <!-- HOOKS -->
+    <section class="page" id="p-hook">
+      <h2>Hooks and <i>script writer</i></h2>
+      <p class="lead">Ten hooks for one idea, built on the formulas behind your best posts. Pick one and turn it into a full reel script with on-screen text, what you say and what to shoot.</p>
+      <div class="card">
+        <div class="row r2">
+          <div><label>Idea or topic</label><textarea id="h-topic" placeholder="e.g. eyeliner transfer on hooded eyes"></textarea></div>
+          <div><label>Who is it for</label><select id="h-aud"><option>Asian women with hooded or monolid eyes</option><option>Makeup artists who were never taught Asian features</option><option>Both</option></select>
+            <div style="margin-top:12px"><label>Reel format</label><select id="h-fmt"><option value="pov">POV with text on screen</option><option value="talk">Talking to camera</option><option value="tut">Tutorial with voiceover</option><option value="proof">Proof reel</option></select></div></div>
+        </div>
+        <div class="acts"><button class="btn" id="h-go">Write 10 hooks</button></div>
+        <div id="h-msg" class="msg"></div>
+      </div>
+      <div class="out" id="h-out"></div>
+      <div class="out" id="s-out"></div>
+    </section>
+
+    <!-- VOICE -->
+    <section class="page" id="p-voice">
+      <h2>Your voice <i>and rules</i></h2>
+      <p class="lead">Every tool here writes from this. Read it, fix anything that is wrong, and the changes apply to everything you generate in this browser.</p>
+      <div class="card"><label>Voice and rules</label><textarea id="v-voice" style="min-height:420px"></textarea></div>
+      <div class="card" style="margin-top:16px"><label>Facts we are allowed to use</label><textarea id="v-facts" style="min-height:190px"></textarea></div>
+      <div class="card" style="margin-top:16px"><label>Comment keywords: turn on only the ones with a live link</label><div id="v-kws"></div></div>
+      <div class="acts"><button class="btn ghost" id="v-reset">Reset to original</button></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><h3 style="font-size:26px">Paste your own slides</h3>
+<p class="note">One slide per block. Separate slides with a blank line. First line of a block is the headline, the rest is the body. Put *stars* round an accent word.</p>
+<textarea id="dlg-t" style="min-height:220px"></textarea>
+<div class="acts"><button class="btn" id="dlg-ok">Make slides</button><button class="btn ghost" id="dlg-x">Cancel</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="voice.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
