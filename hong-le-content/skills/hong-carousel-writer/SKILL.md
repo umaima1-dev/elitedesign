@@ -5,7 +5,7 @@ description: Writes slide-by-slide Instagram carousels for Hong Le (@honglemakeu
 
 # Carousel writer for Hong
 
-Read the `hong-voice` skill first. This skill writes the words for each slide. It does not design them. For layout, ask Hong for her fonts, colours and a screenshot of a carousel she likes, and design only from what she gives you.
+Read the `hong-voice` skill first, then `references/slide-patterns-and-design.md`, which has her real cover lines, a slide-by-slide breakdown of her two best formats, and her visual style. This skill writes the words for each slide and suggests a photo per slide. It does not produce the final images. For exact fonts and colours, ask Hong for her Canva files.
 
 ## What the data says
 
@@ -15,7 +15,7 @@ Her 8 top carousels run 7 to 14 slides. The two biggest (9,369 and 5,016 likes) 
 - Tell a personal story that gives the audience permission (1,774 likes, 1,249 likes).
 - The one sales carousel (an FAQ for the course) got the fewest likes (63), so keep selling to the last slide or to a separate post, not the whole carousel.
 
-Slide text here is inferred from her captions, because the slide images have not been read yet. If Hong shares screenshots of her slides, copy their pacing.
+Every slide is a full-bleed photo with white serif text laid over it. The photo carries as much of the message as the words, so each slide you write needs a photo note (see the output format).
 
 ## Process
 
@@ -57,7 +57,11 @@ Last slide: a question to the reader and a follow ask.
 
 ## Slide copy rules
 
-- 8 to 25 words per slide, never a paragraph. One idea per slide.
+- 8 to 40 words per slide, never a paragraph. One idea per slide. Cover and last slide stay under 30.
+- Technique slides give one action in the imperative plus the reason ("Look straight into the mirror with your eyes open and relaxed.").
+- Short lines separated by blank lines inside the slide. A quiet aside goes in brackets. A point can repeat across two or three slides over different photos.
+- Name a product only if Hong gives it. She tags brands by @handle.
+- The last slide reassures ("you're not bad at makeup, you just haven't been shown the right techniques"), says "Hi I'm Hong", and asks for a follow and a share.
 - Short sentences. The cover and last slide carry the most weight.
 - Use her vocabulary (lid space, tight lining, eyelid taping, lash mapping, eyeliner placement).
 - Slide 1 and the last slide must work alone if someone only sees those two.
@@ -69,10 +73,12 @@ Last slide: a question to the reader and a follow ask.
 
 ```
 SLIDE 1 (cover)
-<text>
+Text: <slide text>
+Photo: <which kind of photo goes behind it, e.g. Hong seated in a director's chair, close-up of an eye with tape, behind-the-scenes brush at the lid>
 
 SLIDE 2
-<text>
+Text: <slide text>
+Photo: <photo note>
 ...
 CAPTION
 <caption in a code block>
