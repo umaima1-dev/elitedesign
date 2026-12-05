@@ -19,7 +19,7 @@ Every slide is a full-bleed photo with white serif text laid over it. The photo 
 
 ## Format is fixed, text styles are not
 
-Her carousels are photos plus text only, made in an edits app. Do not change that format and do not add diagrams, icons or text-only colour slides. Offer her different text templates over the same photos: her feed style (white serif, blush accent word), editorial caption, sticky note card, poster capitals, big centred quote, and a cream caption bar under the photo. The Creative Studio artifact has all six plus two older ones.
+Her carousels are photos plus text only, made in an edits app. Do not change that format and do not add diagrams, icons or text-only colour slides. Offer her different text templates over the same photos: her feed style (white serif, blush accent word), editorial caption, sticky note card, poster capitals, big centred quote, cream caption bar, polaroid frame, magazine cover, big number, highlighter strips and minimal corner text. The Creative Studio artifact has all of them (13 in total with two older ones).
 
 ## Personal story shape (her best newest carousel)
 

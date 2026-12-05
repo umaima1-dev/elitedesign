@@ -14,6 +14,11 @@
     { id: "poster", name: "Poster", sub: "Giant stacked capitals on a maroon-washed photo" },
     { id: "quote", name: "Big quote", sub: "One centred italic line over the photo" },
     { id: "bar", name: "Caption bar", sub: "Photo on top, cream bar with the words below" },
+    { id: "polaroid", name: "Polaroid", sub: "Photo in a white frame with a caption underneath" },
+    { id: "magazine", name: "Magazine cover", sub: "Handle as the masthead, headline bottom-left" },
+    { id: "bignum", name: "Big number", sub: "A huge italic numeral beside the headline" },
+    { id: "highlighter", name: "Highlighter", sub: "Each headline line on a cream strip" },
+    { id: "minimal", name: "Minimal", sub: "Clean photo, small text in the corner" },
     { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text from the bottom" },
     { id: "box", name: "Photo and box", sub: "Black text box over your photo" }
   ];
@@ -305,6 +310,84 @@
       y += pBlock(ctx, Tt, x, y, 1.12, "#FFFFFF", BLUSH, "center", mw, 0);
       if (f.label) { y += 26; setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = "#F1E6DF"; const t = f.label.toUpperCase(), w = ctx.measureText(t).width; ctx.fillText(t, (W - w) / 2, y + 22); spacing(ctx, 0); y += 44; }
       if (B) { y += 26; pBlock(ctx, B, x + 20, y, 1.5, "#F4ECE7", BLUSH, "center", mw - 40, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    },
+    // Polaroid: the photo in a white frame with a caption underneath, tilted on a warm backdrop
+    polaroid(ctx, s, i, n, o, img) {
+      const f = tf(s, o);
+      const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#C9B6A8"); g.addColorStop(1, "#9C8478"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const cw = 880, cx = (W - cw) / 2, cy = 110, ch = 1090, m = 36;
+      ctx.save(); ctx.translate(W / 2, cy + ch / 2); ctx.rotate((i % 2 ? 1.4 : -1.4) * Math.PI / 180); ctx.translate(-W / 2, -(cy + ch / 2));
+      ctx.shadowColor = "rgba(0,0,0,.38)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; ctx.fillStyle = "#FBF8F3"; ctx.fillRect(cx, cy, cw, ch); ctx.shadowColor = "transparent";
+      pPhoto(ctx, img, s, cx + m, cy + m, cw - m * 2, 720);
+      let y = cy + m + 720 + 34; const mw = cw - m * 2;
+      if (f.label) { setFont(ctx, LABEL, 22, 500); spacing(ctx, 5); ctx.fillStyle = "#8A6E5F"; ctx.fillText(f.label.toUpperCase(), cx + m, y + 18); spacing(ctx, 0); y += 42; }
+      const Tt = pFit(ctx, f.title, 58, 36, mw, 2, SERIF, 0, ITALIC);
+      y += pBlock(ctx, Tt, cx + m, y, 1.08, INK, OX, "left", mw, 0);
+      if (f.body) { const B = pFit(ctx, f.body, 28, 22, mw, Math.max(1, Math.floor((cy + ch - m - y - 6) / 36)), BODY, 0.1, BODY, 300); pBlock(ctx, B, cx + m, y + 8, 1.3, CHAR, OX, "left", mw, 0.1); }
+      ctx.restore(); pFoot(ctx, i, n, "rgba(255,255,255,.9)", o);
+    },
+    // Magazine cover: the handle as masthead, headline bottom-left
+    magazine(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.45, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, "rgba(10,8,8,.72)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.45, W, H * 0.55);
+      const gt = ctx.createLinearGradient(0, 0, 0, 340); gt.addColorStop(0, "rgba(10,8,8,.5)"); gt.addColorStop(1, "rgba(10,8,8,0)"); ctx.fillStyle = gt; ctx.fillRect(0, 0, W, 340);
+      const hand = (o.handle || "@honglemakeupartist").replace("@", "").toUpperCase();
+      let msz = 112; setFont(ctx, BELL, msz, 400); spacing(ctx, 8); while (ctx.measureText(hand).width > W - 160 && msz > 44) { msz -= 4; setFont(ctx, BELL, msz, 400); }
+      ctx.fillStyle = "#F6F3ED"; ctx.fillText(hand, (W - ctx.measureText(hand).width) / 2, 170); spacing(ctx, 0);
+      ctx.fillStyle = "rgba(246,243,237,.7)"; ctx.fillRect(96, 200, W - 192, 2);
+      const x = 96, mw = 760;
+      const Tt = pFit(ctx, f.title, f.cover ? 112 : 90, 52, mw, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 34, 26, mw, 5, BODY, 0.2, BODY, 300) : null;
+      const total = (f.label ? 58 : 0) + pH(Tt, 1.04) + (B ? 24 + pH(B, 1.5) : 0);
+      let y = 1190 - total;
+      if (f.label) { setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = BLUSH; ctx.fillText(f.label.toUpperCase(), x, y + 22); spacing(ctx, 0); y += 58; }
+      y += pBlock(ctx, Tt, x, y, 1.04, "#FFFFFF", BLUSH, "left", mw, 0);
+      if (B) { y += 24; pBlock(ctx, B, x, y, 1.5, "#F4ECE7", BLUSH, "left", mw, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    },
+    // Big number: a huge italic numeral beside the headline (cover and close fall back to a plain headline)
+    bignum(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      ctx.fillStyle = "rgba(24,14,14,.5)"; ctx.fillRect(0, 0, W, H);
+      const num = /^\d{1,2}$/.test(f.label) ? pad2(f.label) : null;
+      const x = 96, mw = 860;
+      if (num) { setFont(ctx, ITALIC, 400, 400, "italic"); ctx.fillStyle = "rgba(244,182,194,.92)"; ctx.fillText(num, x - 10, 470); }
+      const Tt = pFit(ctx, f.title, num ? 84 : (f.cover ? 124 : 96), 50, mw, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 38, 28, mw - 40, 7, BODY, 0.2, BODY, 300) : null;
+      const total = (f.label && !num ? 58 : 0) + pH(Tt, 1.05) + (B ? 30 + pH(B, 1.5) : 0);
+      let y = num ? 540 : Math.max(120, 1190 - total);
+      if (f.label && !num) { setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = BLUSH; ctx.fillText(f.label.toUpperCase(), x, y + 22); spacing(ctx, 0); y += 58; }
+      y += pBlock(ctx, Tt, x, y, 1.05, "#FFFFFF", BLUSH, "left", mw, 0);
+      if (B) { y += 30; pBlock(ctx, B, x, y, 1.5, "#F4ECE7", BLUSH, "left", mw - 40, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    },
+    // Highlighter: each headline line sits on a cream strip, like a marked-up caption
+    highlighter(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.4, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, "rgba(10,8,8,.6)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.4, W, H * 0.6);
+      const x = 96, mw = 820, size = 0;
+      const Tt = pFit(ctx, f.title, f.cover ? 92 : 76, 46, mw - 48, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 36, 28, mw, 6, BODY, 0.2, BODY, 300) : null;
+      const lh = Tt.size * 1.28, total = (f.label ? 56 : 0) + Tt.lines.length * lh + (B ? 34 + pH(B, 1.5) : 0);
+      let y = Math.max(120, 1190 - total);
+      if (f.label) { setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = "#F4ECE7"; ctx.fillText(f.label.toUpperCase(), x, y + 22); spacing(ctx, 0); y += 56; }
+      Tt.lines.forEach(ln => { ctx.fillStyle = "rgba(249,242,229,.96)"; ctx.fillRect(x - 4, y, ln.w + 48, lh - 6); pBlock(ctx, { lines: [ln], sw: Tt.sw, f: Tt.f, size: Tt.size }, x + 20, y + (lh - 6 - Tt.size) / 2 - Tt.size * 0.02, 1, INK, OX, "left", mw, 0); y += lh; });
+      if (B) { y += 34; pBlock(ctx, B, x, y, 1.5, "#F4ECE7", BLUSH, "left", mw, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    },
+    // Minimal: the photo stays clean, a small block of text sits in the corner
+    minimal(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.62, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, "rgba(10,8,8,.5)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+      const x = 96, mw = 560;
+      const Tt = pFit(ctx, f.title, f.cover ? 76 : 62, 38, mw, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 28, 22, mw, 6, BODY, 0.2, BODY, 300) : null;
+      const total = (f.label ? 44 : 0) + pH(Tt, 1.08) + (B ? 18 + pH(B, 1.45) : 0);
+      let y = 1210 - total;
+      if (f.label) { setFont(ctx, LABEL, 20, 500); spacing(ctx, 5); ctx.fillStyle = BLUSH; ctx.fillText(f.label.toUpperCase(), x, y + 18); spacing(ctx, 0); y += 44; }
+      y += pBlock(ctx, Tt, x, y, 1.08, "#FFFFFF", BLUSH, "left", mw, 0);
+      if (B) { y += 18; pBlock(ctx, B, x, y, 1.45, "#F4ECE7", BLUSH, "left", mw, 0.2); }
       pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
     }
   };
