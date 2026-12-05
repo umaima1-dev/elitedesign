@@ -18,8 +18,8 @@
   Open the file, press H to hide the hints, and screen record the stage.
 
   Keys:  T switch trust line   Space pause   R restart
-         Left / Right scrub (paused)   H hide hints   S show or hide "Sample leads" tag
-  URL options:  ?trust=2  ?t=6.5&paused=1  ?clean=1  ?loop=0  ?sample=0
+         Left / Right scrub (paused)   H hide hints 
+  URL options:  ?trust=2  ?t=6.5&paused=1  ?clean=1  ?loop=0
 
   Numbers in the animation (screened results, leads) are illustrative. Edit the CONFIG block
   below so they match what you show on screen.
@@ -41,7 +41,6 @@ canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .cta span{display:block;margin-top:14px;font:800 34px/1.2 'Inter',sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#A94A2C}
 .trust{position:absolute;left:80px;right:80px;top:1024px;text-align:center;font:600 27px/1.35 'Open Sans',sans-serif;color:#3b2d28;opacity:0;will-change:opacity}
 .trust i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--rust);margin-right:14px;vertical-align:middle;position:relative;top:-2px}
-.sample{position:absolute;right:80px;top:46px;font:700 19px 'Manrope',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#A94A2C;border:1.5px solid rgba(211,107,72,.6);border-radius:8px;padding:9px 14px}
 #hints{position:fixed;left:14px;bottom:12px;font:500 12px/1.5 'Open Sans',sans-serif;color:rgba(28,20,18,.75);background:rgba(255,255,255,.75);padding:8px 12px;border-radius:8px;z-index:9;transition:opacity .4s;pointer-events:none}
 #hints b{color:#A94A2C}
 </style>
@@ -50,12 +49,11 @@ canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 <div id="stage">
   <canvas id="cv"></canvas>
   <div class="brand"><i></i>AI Savvy Founders</div>
-  <div class="sample" id="sample">Sample leads</div>
   <div class="phase" id="phase"></div>
   <div class="cta" id="cta"><b><em id="ctaN">10</em> leads</b><span>Each with an email or a social profile</span></div>
   <div class="trust" id="trust"></div>
 </div>
-<div id="hints"><b>T</b> trust line · <b>Space</b> pause · <b>R</b> restart · <b>S</b> sample tag · <b>H</b> hide this</div>
+<div id="hints"><b>T</b> trust line · <b>Space</b> pause · <b>R</b> restart · <b>H</b> hide this</div>
 
 <script>
 (() => {
@@ -66,8 +64,7 @@ const TRUST = [
   'Every lead links back to the public page it came from.',
   'Nothing is invented. No way to reach them, no lead.',
   'Public sources only. You see the exact words that made them a match.',
-  'It runs in your own Claude. You approve every permission.',
-  'Sample leads shown here. Your run uses your real business.'
+  'It runs in your own Claude. You approve every permission.'
 ];
 const LEADS = 10;          // heads shown (max 10)
 const SCREENED = 118;      // results screened shown on screen
@@ -537,14 +534,12 @@ function tick(now){
 /* ---------- keys ---------- */
 const hints = document.getElementById('hints'); let hintT = setTimeout(() => { hints.style.opacity = 0; }, 6000);
 if (qs.get('clean') === '1') hints.style.display = 'none';
-if (qs.get('sample') === '0') document.getElementById('sample').style.display = 'none';
 addEventListener('keydown', e => {
   const k = e.key;
   if (k === 't' || k === 'T'){ trustIdx = (trustIdx + 1) % TRUST.length; buildTrust(); }
   else if (k === ' '){ paused = !paused; e.preventDefault(); }
   else if (k === 'r' || k === 'R'){ elapsed = 0; tOverride = null; paused = false; }
   else if (k === 'h' || k === 'H'){ hints.style.opacity = hints.style.opacity === '0' ? 1 : 0; clearTimeout(hintT); }
-  else if (k === 's' || k === 'S'){ const s = document.getElementById('sample'); s.style.display = s.style.display === 'none' ? '' : 'none'; }
   else if (k === 'ArrowRight'){ paused = true; elapsed = tOverride = ((tOverride !== null ? tOverride : elapsed % T) + .5) % T; }
   else if (k === 'ArrowLeft'){ paused = true; elapsed = tOverride = ((tOverride !== null ? tOverride : elapsed % T) - .5 + T) % T; }
 });
