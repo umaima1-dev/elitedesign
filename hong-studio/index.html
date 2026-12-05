@@ -170,7 +170,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
       <p class="lead">Every tool here writes from this. Read it, fix anything that is wrong, and the changes apply to everything you generate in this browser.</p>
       <div class="card"><label>Voice and rules</label><textarea id="v-voice" style="min-height:420px"></textarea></div>
       <div class="card" style="margin-top:16px"><label>Facts we are allowed to use</label><textarea id="v-facts" style="min-height:190px"></textarea></div>
-      <div class="card" style="margin-top:16px"><label>Comment keywords: turn on only the ones with a live link</label><div id="v-kws"></div></div>
+      <div class="card" style="margin-top:16px"><label>Comment keywords: turn on only the ones with a live link</label><div id="v-kws"></div><div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><input id="v-newkw" type="text" placeholder="Type your own keyword, e.g. GLOW" maxlength="24" style="flex:1;min-width:180px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input id="v-newlive" type="checkbox" checked style="width:auto">Link is live</label><button class="btn sm" id="v-addkw">Add keyword</button></div></div>
       <div class="acts"><button class="btn ghost" id="v-reset">Reset to original</button></div>
     </section>
   </main>
