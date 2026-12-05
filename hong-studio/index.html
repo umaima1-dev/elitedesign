@@ -48,7 +48,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ox);outline-offs
 .stage canvas{width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(20,16,16,.18)}
 .looks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lgrp{flex-basis:100%;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--char);margin-top:4px}
 .tpl-h{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}.tpl-h b{font-family:Jost,sans-serif;font-weight:500;font-size:13px;letter-spacing:.12em;text-transform:uppercase}.tpl-h span{font-size:14px;color:var(--char)}
-.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.tpl-tabs{margin-bottom:4px}.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .tpl{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}.tpl:hover{border-color:var(--ox)}.tpl.on{border-color:var(--ox);box-shadow:0 0 0 2px var(--ox) inset}
 .tpl-prev{display:flex;gap:6px}.tpl-prev canvas{width:calc(50% - 3px);height:auto;border-radius:4px;background:#ddd}
 .tpl-n{margin-top:8px;display:flex;flex-direction:column}.tpl-n b{font-family:Jost,sans-serif;font-weight:500;font-size:14px}.tpl-n span{font-size:12.5px;color:var(--char);line-height:1.35}
@@ -116,7 +116,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
         <div class="strip" id="strip"></div>
         <div class="stage"><canvas id="stage" width="1080" height="1350"></canvas></div>
         <div class="insp card">
-          <label>Look</label>
+          <label>Template</label>
           <div class="looks" id="looks"></div>
           <div class="seg" id="types"></div>
           <div class="f"><label>Small label or number</label><input id="f-kicker"></div>
