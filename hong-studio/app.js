@@ -218,13 +218,31 @@ $("#c-type").onchange = () => { $("#c-offerwrap").style.display = $("#c-type").v
 
 /* ---------- Photos (in memory; kept per tab) ---------- */
 const imgCache = {};
+const STARTERS = (window.STARTER_PHOTOS || []);
+STARTERS.forEach(p => { st.photos[p.id] = p.data; });
+const sid = n => "s-" + n;
+// give slides without a chosen photo a sensible starter photo, so every template can be seen with pictures
+function autoPhotos(force) {
+  if (!STARTERS.length) return;
+  const cur = E.LOOKS.find(l => l.id === st.look) || {}, design = cur.group === "design";
+  const pool = ["model-ivory", "eye-brush", "lash-closeup", "eye-closeup", "foundation", "eye-brush-2"].map(sid);
+  let k = 0, t = 0;
+  st.slides.forEach((s, i) => {
+    if (s.photo && !s._auto && !force) return; if (s.photo && !s._auto) return;
+    let id = "";
+    if (s.type === "cover") id = sid("hong-chair");
+    else if (s.type === "cta") id = sid("hong-smile");
+    else if (!design || s.type !== "topic" || (t++ % 2 === 0)) id = pool[k++ % pool.length];
+    s.photo = id; s._auto = !!id;
+  });
+}
 function getImg(id) { const p = st.photos[id]; if (!p) return null; if (!imgCache[id]) { const i = new Image(); i.onload = () => render(); i.src = p; imgCache[id] = i; return null; } return imgCache[id].complete && imgCache[id].naturalWidth ? imgCache[id] : null; }
 function addPhotos(files) {
-  [...files].forEach(f => { const r = new FileReader(); r.onload = () => { const id = "p" + Date.now() + Math.random().toString(36).slice(2, 6); st.photos[id] = r.result; const s = st.slides[st.sel]; if (s) s.photo = id; if (st.look === "linen" && false) {} renderAll(); }; r.readAsDataURL(f); });
+  [...files].forEach(f => { const r = new FileReader(); r.onload = () => { const id = "p" + Date.now() + Math.random().toString(36).slice(2, 6); st.photos[id] = r.result; const s = st.slides[st.sel]; if (s) { s.photo = id; s._auto = false; } renderAll(); }; r.readAsDataURL(f); });
 }
 $("#f-file").onchange = e => { addPhotos(e.target.files); e.target.value = ""; };
-$("#f-nophoto").onclick = () => { st.slides[st.sel].photo = ""; renderAll(); };
-$("#f-allphoto").onclick = () => { const p = st.slides[st.sel].photo; st.slides.forEach(s => s.photo = p); renderAll(); };
+$("#f-nophoto").onclick = () => { st.slides[st.sel].photo = ""; st.slides[st.sel]._auto = false; renderAll(); };
+$("#f-allphoto").onclick = () => { const p = st.slides[st.sel].photo; st.slides.forEach(s => { s.photo = p; s._auto = false; }); renderAll(); };
 
 /* ---------- Editor ---------- */
 const stage = $("#stage"), sctx = stage.getContext("2d");
@@ -239,14 +257,14 @@ function renderStrip() {
 }
 function renderInspector() {
   const s = st.slides[st.sel]; if (!s) return;
-  $("#looks").innerHTML = ""; E.LOOKS.forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; renderAll(); renderPicker(); }; $("#looks").appendChild(b); });
+  $("#looks").innerHTML = ""; E.LOOKS.forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; autoPhotos(); renderAll(); renderPicker(); }; $("#looks").appendChild(b); });
   $("#f-label").value = s.label || ""; $("#f-labelwrap").style.display = ["topic", "list"].includes(s.type) ? "" : "none";
   $("#types").innerHTML = ""; [["cover", "Cover"], ["point", "Point"], ["topic", "Topic"], ["list", "List"], ["cta", "Close"]].forEach(([k, n]) => { const b = el("button", { class: s.type === k ? "on" : "" }, n); b.onclick = () => { s.type = k; renderAll(); }; $("#types").appendChild(b); });
   $("#f-kicker").value = s.kicker || ""; $("#f-title").value = s.title || ""; $("#f-body").value = s.body || ""; $("#f-items").value = (s.items || []).join("\n");
   $("#f-bodywrap").style.display = s.type === "list" ? "none" : ""; $("#f-itemswrap").style.display = s.type === "list" ? "" : "none";
   $("#f-note").textContent = s.photo_note ? "Photo idea: " + s.photo_note : "Photo idea: a clean photo with no text on it.";
   const lib = $("#lib"); lib.innerHTML = "";
-  Object.keys(st.photos).forEach(id => { const im = el("img", { src: st.photos[id], class: s.photo === id ? "on" : "" }); im.onclick = () => { s.photo = id; renderAll(); }; lib.appendChild(im); });
+  Object.keys(st.photos).forEach(id => { const im = el("img", { src: st.photos[id], class: s.photo === id ? "on" : "" }); im.onclick = () => { s.photo = id; s._auto = false; renderAll(); }; lib.appendChild(im); });
 }
 function renderAll() { $("#ed").classList.toggle("on", st.slides.length > 0); renderStrip(); renderInspector(); render(); }
 function bind(id, key, tr) { $(id).oninput = e => { const s = st.slides[st.sel]; s[key] = tr ? tr(e.target.value) : e.target.value; render(); }; }
@@ -258,10 +276,10 @@ $("#s-del").onclick = () => { if (st.slides.length > 1) { st.slides.splice(st.se
 $("#f-askgo").onclick = () => run($("#f-askgo"), "c-msg", async () => {
   const instr = $("#f-ask").value.trim(); if (!instr) return;
   const r = await ask(slideEditPrompt(st.slides[st.sel], instr, slidesAsText()));
-  const n = cleanSlides([r], 1)[0]; n.photo = st.slides[st.sel].photo; st.slides[st.sel] = n; $("#f-ask").value = ""; renderAll();
+  const n = cleanSlides([r], 1)[0]; n.photo = st.slides[st.sel].photo; n._auto = st.slides[st.sel]._auto; st.slides[st.sel] = n; $("#f-ask").value = ""; renderAll();
 });
 
-function loadSlides(arr) { st.slides = cleanSlides(arr); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "ULTIMATE" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function loadSlides(arr) { st.slides = cleanSlides(arr); autoPhotos(); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "ULTIMATE" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
 $("#c-demo").onclick = async () => { await loadFonts(); loadSlides((E.LOOKS.find(l => l.id === st.look) || {}).group === "design" ? H.demo9 : H.demo); };
 $("#c-go").onclick = () => run($("#c-go"), "c-msg", async () => {
   await loadFonts();
@@ -362,6 +380,10 @@ renderVoice();
 
 /* ---------- Template picker (design templates and text templates) ---------- */
 function previewSlides(group) { return group === "design" ? H.demo9 : H.demo; }
+function previewWithPhotos(group) {
+  const pool = ["model-ivory", "eye-brush", "lash-closeup", "eye-closeup", "foundation", "eye-brush-2"].map(sid); let k = 0;
+  return previewSlides(group).map(s => ({ ...s, photo: !STARTERS.length ? "" : s.type === "cover" ? sid("hong-chair") : s.type === "cta" ? sid("hong-smile") : (group === "design" && s.type === "topic" && k++ % 2) ? "" : pool[k++ % pool.length] }));
+}
 function renderPicker() {
   const host = $("#tpl-picker"); if (!host) return; host.innerHTML = "";
   host.appendChild(el("div", { class: "tpl-h" }, `<b>Templates</b><span>Pick a template first. Claude writes the slides to fit it.</span>`));
@@ -371,9 +393,9 @@ function renderPicker() {
     const c = el("button", { class: "tpl" + (l.id === st.look ? " on" : ""), type: "button", title: l.sub });
     const row = el("div", { class: "tpl-prev" });
     const idx = g === "design" ? [0, 3] : [0, 1];
-    idx.forEach(k => { const cv = el("canvas", { width: 160, height: 200 }); row.appendChild(cv); try { const x = cv.getContext("2d"); x.save(); x.scale(160 / 1080, 200 / 1350); E.draw(x, l.id, previewSlides(g).map(s => ({ ...s, photo: "" })), k, { handle: st.handle, keyword: "TAPE" }); x.restore(); } catch (e) {} });
+    idx.forEach(k => { const cv = el("canvas", { width: 160, height: 200 }); row.appendChild(cv); try { const x = cv.getContext("2d"); x.save(); x.scale(160 / 1080, 200 / 1350); E.draw(x, l.id, previewWithPhotos(g), k, { handle: st.handle, keyword: "TAPE", photo: getImg, photoList: () => STARTERS.map(p => getImg(p.id)).filter(Boolean) }); x.restore(); } catch (e) {} });
     c.appendChild(row); c.appendChild(el("div", { class: "tpl-n" }, `<b>${esc(l.name)}</b><span>${esc(l.sub)}</span>`));
-    c.onclick = () => { st.look = l.id; renderPicker(); if (st.slides.length) renderAll(); };
+    c.onclick = () => { st.look = l.id; renderPicker(); if (st.slides.length) { autoPhotos(); renderAll(); } };
     grid.appendChild(c);
   });
   host.appendChild(grid);
@@ -382,7 +404,9 @@ function renderPicker() {
 /* ---------- Boot ---------- */
 (async () => {
   await loadFonts();
+  await Promise.all(STARTERS.map(p => new Promise(r => { const i = new Image(); i.onload = r; i.onerror = r; i.src = p.data; imgCache[p.id] = i; })));
   renderPicker();
+  st.slides = cleanSlides(H.demo9); autoPhotos(); renderAll();
   const ok = await ready();
   if (!ok) { const m = $("#gmsg"); m.className = "msg on"; m.innerHTML = "You can design and edit carousels here now. To <strong>write</strong> with Claude (carousels, captions, hooks, scripts), click <strong>Duplicate</strong> at the top and use your own copy. It runs on your own Claude plan."; }
   window.__studio = { st, loadSlides, render };
