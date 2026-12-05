@@ -50,7 +50,7 @@ const COVERS = H.covers.map(c => "- " + c).join("\n");
 function carouselPrompt(o) {
   const shapes = {
     teach: "Reframe and teach. Cover names a permission or a reframe. Then her own admission, the concrete symptoms, the truth that tutorials were not made for her features, why less lid space changes placement, then 2 to 5 named techniques. Last slide reassures, introduces her and asks for a follow and a share.",
-    story: "Personal story. Where she was, the fear in quotes, what helped, kindness to past Hong, permission for the reader. Last slide is a gentle close and a question.",
+    story: "Personal story. Where she was, the fear in quotes (\"I genuinely thought makeup just didn't suit me\"), the concrete symptoms, the cause (tutorials made on other faces), the turn (different does not mean less beautiful), permission for the reader. Last slide is a gentle close with a share ask (send this to someone who felt this too). Use only details given in the topic, never invent her history.",
     intro: "Intro for new followers. Cover speaks to someone who does not follow her yet. Who she helps, the reframe, what she teaches, then follow, save, share.",
     offer: "Offer. Name the doubt the reader has, picture the outcome, what is included as a list, then the comment keyword. Use only offer details given below."
   }[o.type];
@@ -84,6 +84,7 @@ CAPTION TYPES (pick the closest one${o.type !== "auto" ? ": use " + o.type : ""}
 - intro: new-follower intro. "Hi I'm Hong and if you're seeing this you're not following me yet." Who she helps, the reframe in two lines, follow, save, share.
 - teach: reframe and teach. Hook naming the frustration, two or three symptoms, "it's not you, it's the technique", two to five named techniques, a question, follow/save/share.
 - story: personal story. Where she was, the fear in quotes, what helped, kindness to past Hong, permission for the reader, a closing line and a question.
+- tape demo: eyelid taping reel. One line on the eye shape, "Can you see the difference?", what the tape does (lift, space, symmetry), a not-just-for-Asian-eyes line if it fits, keyword CTA naming the tape used.
 - proof: proof reel. Two to four short lines about what happened and why it matters, one line of teaching, keyword CTA.
 - offer: name the doubt, picture the outcome, offer in ✨ bullets, price and deadline only if given, keyword CTA.
 
@@ -116,6 +117,7 @@ HOOK FORMULAS (from her best performing posts)
 8. Reframe: "It's not that you're doing it wrong. You were never taught how to place it for your features."
 9. Story opener: a short, true-feeling moment from her life (only if it is not an invented fact, otherwise use [CONFIRM:]).
 10. Insider: "IYKYK" or "your hooded eye friend".
+(Also strong for reels: POV split, "What I see as a makeup artist vs what my Asian client sees", 3.88M plays.)
 
 TASK
 Write 10 reel hooks, one per formula in order, for this idea.
@@ -130,7 +132,8 @@ function scriptPrompt(o) {
     pov: "POV text on screen. Short stacked fragments on screen over footage, almost no talking, trending-audio friendly.",
     talk: "Talking to camera. Warm, direct, one person on the other side of the lens. 30 to 45 seconds.",
     tut: "Tutorial with voiceover. One technique shown step by step, each step an imperative plus the reason.",
-    proof: "Proof reel. A model or client reaction, what happened, one line of teaching, keyword CTA."
+    proof: "Proof reel. A model or client reaction, what happened, one line of teaching, keyword CTA.",
+    react: "Reaction demo (her most common reel). On-screen text only over footage of a model before and after eyelid tape. Beat one is a POV or question line, then the tape going on, then the model's first reaction (leave her words as [CONFIRM: model's real reaction]), then a not-just-for-Asian-eyes or choice line, then a keyword CTA."
   }[o.fmt];
   return `${base()}
 

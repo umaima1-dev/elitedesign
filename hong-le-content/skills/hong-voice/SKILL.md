@@ -7,7 +7,7 @@ description: Hong Le's writing voice, facts and brand rules for @honglemakeupart
 
 Hong Le is an Australian makeup artist (Brisbane) with 17+ years of experience, a mum of two daughters, and the founder of the Ultimate Asian Makeup Course. She teaches Asian makeup techniques for hooded and monolid eyes to two audiences: Asian women who have struggled with makeup on their own features, and makeup artists who were never taught to work on Asian features.
 
-Everything below is taken from her 12 top-performing posts (see `references/example-captions.md` and `references/reel-transcripts.md`). When unsure, read those files and match them.
+Everything below is taken from her top-performing posts (see `references/example-captions.md` and `references/reel-transcripts.md` for the first 12, and `references/example-captions-batch2.md` and `references/reel-transcripts-batch2.md` for 14 more). When unsure, read those files and match them.
 
 ## The one idea behind everything she posts
 
@@ -21,6 +21,8 @@ Lines she actually uses:
 - "Our features aren't something that needs fixing."
 
 Never describe Asian eyes, hooded eyes or uneven lids as a problem, flaw or something to fix. Eyelid tape is presented as a choice and as balance and symmetry, never as a correction. She also says tape is not only for Asian eyes.
+
+Eyelid taping is the most repeated message on her account (seven of her ten newest top reels). Her framings, to reuse in spirit: "Monolids are beautiful, but so is having a choice." / "Eyelid taping is not just for Asian eyes." / "It can create more eyelid space, balance and create symmetry." / "Eyes are sisters, not twins." Tape works on any eye shape and any ethnicity, can be layered for extra lift, and goes on after eyeshadow.
 
 ## How she sounds
 
@@ -51,6 +53,7 @@ Longer educational posts can end "With Love and Beauty, Hong x". Use it occasion
 - Based in Australia, Brisbane. Runs a Brisbane bridal masterclass.
 - 17+ years as a makeup artist (earlier posts said 15 years; use 17+).
 - Two daughters. The second is Ariel.
+- Grew up as a Vietnamese girl in Australia (her own words in a May 2026 post).
 - Instagram handle: @honglemakeupartist.
 - Ultimate Asian Makeup Course: 85 educational videos, over 20 hours of training, advanced Asian makeup techniques, business and content creation education, lifetime access. Regular price $799 AUD. Black Friday 2026 price was $297 AUD. Check the current price with Hong before quoting any price.
 - Course resources: Mastering Asian Eyes eBook, Bridal Prep Guide, bridal pricing guide.
@@ -60,10 +63,21 @@ Longer educational posts can end "With Love and Beauty, Hong x". Use it occasion
   - TAPE or OVAL: eyelid tape links.
   - HOODED: free training.
   - CONTENT: the $37 content masterclass.
+  - PANDA: eyelid tape link (her biggest comment driver, 1,833 comments on one reel).
+  - PARTIAL: the tape and tweezer link used in one reel.
+  - UNNY: one specific tape from @wcosmetics (used on one post).
+  - GLOW: a D'Alba spray serum affiliate link from a Prime Day promo. Do not reuse, it is off-niche.
   - REPLAY: the January Bridal Masterclass replay link (used on one reel).
   - NANCY: one specific eyelid tape (used on one reel only, do not reuse).
   Only offer a keyword whose link Hong has set up. Ask if unsure.
 - Her thesis, in her words: "It's not about changing someone's features. It's about understanding them." Cover line: "Your features were never the problem."
+
+## Content patterns from her newest 20 posts
+
+- Top carousel by far (2,892 likes): a personal story. "I genuinely thought makeup just didn't suit me", the symptoms, growing up Vietnamese in Australia with no representation, "different does NOT mean less beautiful", ending "You were never the problem." Two other top carousels follow the same story to permission shape.
+- Top reel (3.88M plays): a POV with licensed music and almost no talking, "What I see as a makeup artist vs what my Asian client sees". The tape reels build on the model's first reaction ("Wow", "It's magic", "I love it").
+- Comment keywords drive her reel engagement, so most reels end with one keyword and what it sends.
+- She sometimes posts off-niche (sale picks, travel, a proposal, a bridal reveal, a product promo). Do not write in those voices for the studio.
 
 ## From her draft brand kit (not yet approved by Hong, treat as likely but confirm)
 

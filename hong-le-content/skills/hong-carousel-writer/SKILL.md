@@ -12,10 +12,14 @@ Read the `hong-voice` skill first, then `references/slide-patterns-and-design.md
 Her 8 top carousels run 7 to 14 slides. The two biggest (9,369 and 5,016 likes) both have 9 slides, so default to 9 unless the story needs more. Her top carousels do one of three jobs:
 - Introduce her and the reframe to non-followers (9,369 likes, 1,890 likes).
 - Teach why makeup fails on hooded or monolid eyes and which techniques get the placement right (5,016 likes, 2,040 likes).
-- Tell a personal story that gives the audience permission (1,774 likes, 1,249 likes).
+- Tell a personal story that gives the audience permission (1,774 likes, 1,249 likes, and in her newest batch her single best carousel at 2,892 likes).
 - The one sales carousel (an FAQ for the course) got the fewest likes (63), so keep selling to the last slide or to a separate post, not the whole carousel.
 
 Every slide is a full-bleed photo with white serif text laid over it. The photo carries as much of the message as the words, so each slide you write needs a photo note (see the output format).
+
+## Personal story shape (her best newest carousel)
+
+Fear in her own words ("I genuinely thought makeup didn't suit me") then concrete symptoms (muddy contour, harsh liner, eyes looking smaller), then the cause (tutorials made on other faces, no representation), then the turn ("different does not mean less beautiful"), then permission and a share ask ("send this to another Asian woman who grew up feeling this way"). Use it for any story or "you were never bad at makeup" idea, with true details supplied by Hong only.
 
 ## Process
 
