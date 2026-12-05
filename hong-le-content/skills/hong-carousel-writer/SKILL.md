@@ -21,7 +21,7 @@ Every slide is a full-bleed photo with white serif text laid over it. The photo 
 
 Her carousels are photos plus text only, made in an edits app. Do not change that format and do not add diagrams, icons or text-only colour slides. Offer her different text templates over the same photos: her feed style (white serif, blush accent word), editorial caption, sticky note card, poster capitals, big centred quote, cream caption bar, polaroid frame, magazine cover, big number, highlighter strips and minimal corner text. The Creative Studio artifact has all of them (13 in total with two older ones).
 
-## Design templates and text templates
+## Templates
 
 The Creative Studio has two kinds of template. Text templates lay different text styles over her photos. Design templates are complete slide designs taken from the six reference carousels in the Drive folder "slides by Umaima" (Joa studio, Maxxing, Editorial sand, Workflow club, Founders collage, iPhone notes) plus her photo caption, sticky note and poster carousels. When a design template is chosen, write to its recipe: a cover with a headline and an accent phrase, one or two point slides, numbered topic slides (number, short label, one to four word heading, a bold lead line then short paragraphs), then a close.
 

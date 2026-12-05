@@ -239,7 +239,7 @@ function renderStrip() {
 }
 function renderInspector() {
   const s = st.slides[st.sel]; if (!s) return;
-  $("#looks").innerHTML = ""; [["design", "Design templates"], ["text", "Text templates"]].forEach(([g, gn]) => { $("#looks").appendChild(el("div", { class: "lgrp" }, gn)); E.LOOKS.filter(l => l.group === g).forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; st.tplTab = l.group; renderAll(); renderPicker(); }; $("#looks").appendChild(b); }); });
+  $("#looks").innerHTML = ""; E.LOOKS.forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; renderAll(); renderPicker(); }; $("#looks").appendChild(b); });
   $("#f-label").value = s.label || ""; $("#f-labelwrap").style.display = ["topic", "list"].includes(s.type) ? "" : "none";
   $("#types").innerHTML = ""; [["cover", "Cover"], ["point", "Point"], ["topic", "Topic"], ["list", "List"], ["cta", "Close"]].forEach(([k, n]) => { const b = el("button", { class: s.type === k ? "on" : "" }, n); b.onclick = () => { s.type = k; renderAll(); }; $("#types").appendChild(b); });
   $("#f-kicker").value = s.kicker || ""; $("#f-title").value = s.title || ""; $("#f-body").value = s.body || ""; $("#f-items").value = (s.items || []).join("\n");
@@ -364,15 +364,10 @@ renderVoice();
 function previewSlides(group) { return group === "design" ? H.demo9 : H.demo; }
 function renderPicker() {
   const host = $("#tpl-picker"); if (!host) return; host.innerHTML = "";
-  const cur = E.LOOKS.find(l => l.id === st.look); if (!st.tplTab) st.tplTab = cur ? cur.group : "design";
   host.appendChild(el("div", { class: "tpl-h" }, `<b>Templates</b><span>Pick a template first. Claude writes the slides to fit it.</span>`));
-  const tabs = el("div", { class: "seg tpl-tabs" });
-  [["design", "Design templates"], ["text", "Text templates"]].forEach(([g, gn]) => { const b = el("button", { type: "button", class: st.tplTab === g ? "on" : "" }, gn); b.onclick = () => { st.tplTab = g; renderPicker(); }; tabs.appendChild(b); });
-  host.appendChild(tabs);
-  const g = st.tplTab;
-  host.appendChild(el("div", { class: "note", style: "margin:8px 0 12px" }, g === "design" ? "Complete slide designs with their own layouts, cards and photo frames." : "Her photos with different text styles laid over them."));
   const grid = el("div", { class: "tpl-grid" });
-  E.LOOKS.filter(l => l.group === g).forEach(l => {
+  E.LOOKS.forEach(l => {
+    const g = l.group;
     const c = el("button", { class: "tpl" + (l.id === st.look ? " on" : ""), type: "button", title: l.sub });
     const row = el("div", { class: "tpl-prev" });
     const idx = g === "design" ? [0, 3] : [0, 1];
