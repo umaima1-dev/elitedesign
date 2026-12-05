@@ -192,17 +192,18 @@
     if (photoLook) {
       if (img) cover(ctx, img, 0, 0, W, H, s.fy == null ? 0.3 : s.fy, s.zoom, s.fx);
       else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C7B9B2"); g.addColorStop(1, "#8D7A71"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-      ctx.fillStyle = lookId === "box" ? "rgba(20,16,16,.12)" : lookId === "feed" ? "rgba(34,24,22," + (s.wash == null ? 0.38 : s.wash) + ")" : "rgba(20,16,16,.34)"; ctx.fillRect(0, 0, W, H);
-      if (lookId === "studio" || lookId === "feed") { const g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, lookId === "feed" ? "rgba(10,8,8,.8)" : "rgba(10,8,8,.62)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7); }
+      ctx.fillStyle = lookId === "box" ? "rgba(20,16,16,.12)" : lookId === "feed" ? "rgba(34,24,22," + (s.wash == null ? 0.3 : s.wash) + ")" : "rgba(20,16,16,.34)"; ctx.fillRect(0, 0, W, H);
+      if (lookId === "studio" || lookId === "feed") { const g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, lookId === "feed" ? "rgba(10,8,8,.7)" : "rgba(10,8,8,.62)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7); }
     } else {
       ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
       if (img) { panel = 620; cover(ctx, img, 0, 0, W, panel, 0.28); if (lookId === "oxblood") { ctx.fillStyle = "rgba(61,13,13,.28)"; ctx.fillRect(0, 0, W, panel); } }
     }
 
     // text
-    const align = photoLook ? "center" : "left";
-    const tw = photoLook ? (lookId === "box" ? 800 : 860) : W - 192;
-    const x0 = photoLook ? (W - tw) / 2 : 96;
+    const leftFeed = lookId === "feed" && s.align === "left";
+    const align = photoLook && !leftFeed ? "center" : "left";
+    const tw = leftFeed ? 700 : photoLook ? (lookId === "box" ? 800 : 860) : W - 192;
+    const x0 = leftFeed ? 96 : photoLook ? (W - tw) / 2 : 96;
     const parts = []; let total = 0;
     const gap = (a, b) => b;
     if (s.quote) { parts.push({ kind: "quote", h: 96 }); total += 96; }
@@ -216,7 +217,9 @@
     const title = fit(ctx, sub(s.title, o), tcfg[0], tcfg[1], tw - (lookId === "box" ? 0 : 0), tcfg[2], avail * 0.62, HEAD, 400, 1.04);
     title.color = sc.ink; parts.push({ kind: "title", p: title, h: title.h }); total += title.h;
     if (s.underline) { parts.push({ kind: "brush", h: 40 }); total += 40; }
-    if (s.type === "list") {
+    if (s.paras && s.paras.length) {
+      s.paras.forEach((t, ix) => { const p = fit(ctx, sub(t, o), 62, 38, tw, 5, 400, HEAD, 400, 1.14); p.color = sc.ink; total += 34; parts.push({ kind: "gap", h: 34 }); parts.push({ kind: "para", p, h: p.h }); total += p.h; });
+    } else if (s.type === "list") {
       const items = (s.items || []).filter(Boolean).slice(0, 6);
       total += 36; parts.push({ kind: "gap", h: 36 });
       items.forEach(t => { parts.push({ kind: "item", text: sub(t, o), h: 80 }); total += 80; });
@@ -228,7 +231,7 @@
     if (s.pill) { total += 30; parts.push({ kind: "gap", h: 30 }); parts.push({ kind: "pill", h: 76 }); total += 76; }
     const pad = lookId === "box" ? 56 : 0;
     let y;
-    if (photoLook) y = lookId === "box" ? (H - 150 - total - pad * 2) : lookId === "feed" ? (s.top ? 150 : H - 170 - total) : (H - 190 - total);
+    if (photoLook) y = lookId === "box" ? (H - 150 - total - pad * 2) : lookId === "feed" ? (s.pos === "top" ? 170 : s.pos === "mid" ? Math.max(150, (H - total) / 2 - 20) : H - 170 - total) : (H - 190 - total);
     else if (panel) y = panel + 64;
     else y = Math.max(170, (H - 90 - 170 - total) / 2 + 150);
     if (lookId === "box") {
@@ -245,8 +248,9 @@
       } else if (pt.kind === "title") { drawLines(ctx, pt.p, x0, y, tw, align, sc, HEAD, 400); y += pt.h; }
       else if (pt.kind === "body") { drawLines(ctx, pt.p, x0, y, tw, align, sc, BODY, 300); y += pt.h; }
       else if (pt.kind === "gap") { y += pt.h; }
+      else if (pt.kind === "para") { drawLines(ctx, pt.p, x0, y, tw, align, sc, HEAD, 400); y += pt.h; }
       else if (pt.kind === "quote") { setFont(ctx, HEAD, 170, 400, "normal"); ctx.fillStyle = sc.em; const w = ctx.measureText("\u201C").width; ctx.fillText("\u201C", align === "center" ? x0 + (tw - w) / 2 : x0, y + 130); y += pt.h; }
-      else if (pt.kind === "brush") { ctx.save(); ctx.strokeStyle = sc.em; ctx.lineCap = "round"; ctx.lineWidth = 9; ctx.globalAlpha = 0.9; const cx0 = x0 + tw * 0.28, cx1 = x0 + tw * 0.72, by = y + 20; ctx.beginPath(); ctx.moveTo(cx0, by + 4); ctx.quadraticCurveTo((cx0 + cx1) / 2, by - 8, cx1, by + 2); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx0 + 40, by + 12); ctx.quadraticCurveTo((cx0 + cx1) / 2, by + 4, cx1 - 30, by + 10); ctx.stroke(); ctx.restore(); y += pt.h; }
+      else if (pt.kind === "brush") { ctx.save(); ctx.strokeStyle = sc.em; ctx.lineCap = "round"; ctx.lineWidth = 9; ctx.globalAlpha = 0.9; const cx0 = leftFeed ? x0 : x0 + tw * 0.28, cx1 = leftFeed ? x0 + tw * 0.5 : x0 + tw * 0.72, by = y + 20; ctx.beginPath(); ctx.moveTo(cx0, by + 4); ctx.quadraticCurveTo((cx0 + cx1) / 2, by - 8, cx1, by + 2); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx0 + 40, by + 12); ctx.quadraticCurveTo((cx0 + cx1) / 2, by + 4, cx1 - 30, by + 10); ctx.stroke(); ctx.restore(); y += pt.h; }
       else if (pt.kind === "pill") { const t = o.handle || "@honglemakeupartist"; setFont(ctx, LABEL, 34, 500); spacing(ctx, 1); const w = ctx.measureText(t).width + 70; const px = x0 + (tw - w) / 2; ctx.fillStyle = sc.em; ctx.beginPath(); ctx.roundRect(px, y, w, 64, 32); ctx.fill(); ctx.fillStyle = "#2A1A1A"; ctx.fillText(t, px + 35, y + 43); spacing(ctx, 0); y += pt.h; }
       else if (pt.kind === "item") {
         const idx = parts.filter(q => q.kind === "item").indexOf(pt) + 1;
