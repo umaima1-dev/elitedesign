@@ -81,7 +81,7 @@ Return JSON only: {"slides":[{"type":"cover|point|list|cta","kicker":"","title":
 function captionPrompt(o) {
   return `${base()}
 
-CAPTION TYPES (pick the closest one${o.type !== "auto" ? ": use " + o.type : ""})
+CAPTION TYPES (pick the closest one${o.type.startsWith("custom: ") ? ", or follow this custom type Hong typed: " + o.type.slice(8) : (o.type !== "auto" ? ": use " + o.type : "")})
 - intro: new-follower intro. "Hi I'm Hong and if you're seeing this you're not following me yet." Who she helps, the reframe in two lines, follow, save, share.
 - teach: reframe and teach. Hook naming the frustration, two or three symptoms, "it's not you, it's the technique", two to five named techniques, a question, follow/save/share.
 - story: personal story. Where she was, the fear in quotes, what helped, kindness to past Hong, permission for the reader, a closing line and a question.
@@ -135,7 +135,7 @@ function scriptPrompt(o) {
     tut: "Tutorial with voiceover. One technique shown step by step, each step an imperative plus the reason.",
     proof: "Proof reel. A model or client reaction, what happened, one line of teaching, keyword CTA.",
     react: "Reaction demo (her most common reel). On-screen text only over footage of a model before and after eyelid tape. Beat one is a POV or question line, then the tape going on, then the model's first reaction (leave her words as [CONFIRM: model's real reaction]), then a not-just-for-Asian-eyes or choice line, then a keyword CTA."
-  }[o.fmt];
+  }[o.fmt] || ("Custom format chosen by Hong: " + (o.fmtOther || "her choice") + ". Keep her voice and the beat rules.");
   return `${base()}
 
 TASK
@@ -166,6 +166,21 @@ const copy = async (text, btn) => {
   if (btn) { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = o, 1200); }
 };
 const el = (tag, attrs, html) => { const n = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => k === "class" ? n.className = v : n.setAttribute(k, v)); if (html != null) n.innerHTML = html; return n; };
+/* Every dropdown gets an "Other" option with a text box, so nothing is fixed. */
+const OTHER = "__other__";
+function addOther(sel) {
+  if (!sel.querySelector('option[value="' + OTHER + '"]')) sel.appendChild(new Option("Other (type your own)", OTHER));
+  let inp = document.getElementById(sel.id + "-o");
+  if (!inp) {
+    inp = el("input", { type: "text", id: sel.id + "-o", placeholder: "Type your own", style: "display:none;margin-top:8px" });
+    sel.insertAdjacentElement("afterend", inp);
+    sel.addEventListener("change", () => { inp.style.display = sel.value === OTHER ? "block" : "none"; if (sel.value === OTHER) inp.focus(); });
+  }
+  inp.style.display = sel.value === OTHER ? "block" : "none";
+}
+const val = id => { const s = $("#" + id); return s.value === OTHER ? ($("#" + id + "-o").value.trim() || "") : s.value; };
+const kwVal = id => { const v = val(id); return v === "none" || !v ? "none" : (isOther(id) ? v.replace(/[^A-Za-z0-9]/g, "").toUpperCase() || "none" : v); };
+const isOther = id => $("#" + id).value === OTHER;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const noBan = s => String(s || "").replace(/most people/gi, "most makeup artists").replace(/—/g, ",");
 function cleanSlides(arr, count) {
@@ -178,6 +193,7 @@ function cleanSlides(arr, count) {
 const slidesAsText = () => st.slides.map((s, i) => `Slide ${i + 1} (${s.type}): ${E.plain(s.title)}${s.body ? "\n" + E.plain(s.body) : ""}${s.items && s.items.length ? "\n" + s.items.join("\n") : ""}`).join("\n\n");
 function kwOptions(sel, withNone) {
   sel.innerHTML = (withNone ? '<option value="none">No keyword (follow or save)</option>' : "") + liveKw().map(k => `<option value="${esc(k.word)}">${esc(k.word)}</option>`).join("");
+  addOther(sel);
 }
 
 /* ---------- Tabs ---------- */
@@ -188,7 +204,8 @@ $$(".tab").forEach(b => b.onclick = () => {
 { const c = $("#c-count"); for (let n = 5; n <= 12; n++) c.add(new Option(n + " slides", n, false, n === 9)); }
 function refreshKw() { kwOptions($("#c-kw"), true); kwOptions($("#k-kw"), true); const k = $("#c-kw"); if (liveKw()[0] && !k.dataset.set) { k.value = "none"; } }
 refreshKw();
-$("#c-type").onchange = () => { $("#c-othertype").style.display = $("#c-type").value === "other" ? "block" : "none"; $("#c-offerwrap").style.display = $("#c-type").value === "offer" ? "block" : "none"; };
+{ ["c-count", "c-type", "c-goal", "k-format", "k-type", "h-aud", "h-fmt"].forEach(id => addOther($("#" + id))); }
+$("#c-type").onchange = () => { $("#c-offerwrap").style.display = $("#c-type").value === "offer" ? "block" : "none"; };
 
 /* ---------- Photos (in memory; kept per tab) ---------- */
 const imgCache = {};
@@ -234,11 +251,11 @@ $("#f-askgo").onclick = () => run($("#f-askgo"), "c-msg", async () => {
   const n = cleanSlides([r], 1)[0]; n.photo = st.slides[st.sel].photo; st.slides[st.sel] = n; $("#f-ask").value = ""; renderAll();
 });
 
-function loadSlides(arr) { st.slides = cleanSlides(arr); st.sel = 0; st.keyword = $("#c-kw").value === "none" ? "ULTIMATE" : $("#c-kw").value; renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function loadSlides(arr) { st.slides = cleanSlides(arr); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "ULTIMATE" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
 $("#c-demo").onclick = async () => { await loadFonts(); loadSlides(H.demo); };
 $("#c-go").onclick = () => run($("#c-go"), "c-msg", async () => {
   await loadFonts();
-  const o = { topic: $("#c-topic").value.trim(), type: $("#c-type").value, count: +$("#c-count").value, goal: $("#c-goal").value, keyword: $("#c-kw").value, offer: $("#c-offer").value.trim(), otherType: $("#c-othertype").value.trim() };
+  const o = { topic: $("#c-topic").value.trim(), type: isOther("c-type") ? "other" : $("#c-type").value, otherType: isOther("c-type") ? val("c-type") : "", count: Math.min(20, Math.max(3, parseInt(val("c-count"), 10) || 9)), goal: val("c-goal") || "Followers", keyword: kwVal("c-kw"), offer: $("#c-offer").value.trim() };
   const r = await ask(carouselPrompt(o), { modelTier: "default" });
   if (!r || !Array.isArray(r.slides) || !r.slides.length) throw { code: "empty" };
   loadSlides(r.slides);
@@ -274,7 +291,7 @@ function outCard(label, text, extra) {
 }
 $("#k-go").onclick = () => run($("#k-go"), "k-msg", async () => {
   const src = $("#k-src").value.trim(); if (!src) throw { code: "Paste a script, slide text or an idea first" };
-  const r = await ask(captionPrompt({ format: $("#k-format").value, type: $("#k-type").value, keyword: $("#k-kw").value, offer: $("#k-offer").value.trim(), src }));
+  const r = await ask(captionPrompt({ format: val("k-format") || "Reel", type: isOther("k-type") ? ("custom: " + (val("k-type") || "auto")) : $("#k-type").value, keyword: kwVal("k-kw"), offer: $("#k-offer").value.trim(), src }));
   const out = $("#k-out"); out.innerHTML = "";
   (r.versions || []).forEach(v => out.appendChild(outCard(v.label || "Caption", noBan(v.caption))));
   if ((r.confirm || []).length) { const d = el("div", { class: "res" }); d.innerHTML = `<span class="tag">Check before posting</span><pre>${esc(r.confirm.map(c => "• " + c).join("\n"))}</pre>`; out.appendChild(d); }
@@ -283,7 +300,7 @@ $("#k-go").onclick = () => run($("#k-go"), "k-msg", async () => {
 /* ---------- Hooks and scripts ---------- */
 $("#h-go").onclick = () => run($("#h-go"), "h-msg", async () => {
   const topic = $("#h-topic").value.trim(); if (!topic) throw { code: "Type an idea first" };
-  const r = await ask(hooksPrompt({ topic, aud: $("#h-aud").value }));
+  const r = await ask(hooksPrompt({ topic, aud: val("h-aud") || "Asian women with hooded or monolid eyes" }));
   const out = $("#h-out"); out.innerHTML = ""; $("#s-out").innerHTML = "";
   (r.hooks || []).forEach(h => {
     const text = noBan(h.hook); const b = el("button", { class: "btn sm" }, "Write the script"); b.onclick = () => writeScript(text, b);
@@ -292,7 +309,7 @@ $("#h-go").onclick = () => run($("#h-go"), "h-msg", async () => {
 });
 async function writeScript(hook, btn) {
   await run(btn, "h-msg", async () => {
-    const r = await ask(scriptPrompt({ hook, topic: $("#h-topic").value.trim(), aud: $("#h-aud").value, fmt: $("#h-fmt").value }));
+    const r = await ask(scriptPrompt({ hook, topic: $("#h-topic").value.trim(), aud: val("h-aud") || "Asian women with hooded or monolid eyes", fmt: isOther("h-fmt") ? "other" : $("#h-fmt").value, fmtOther: val("h-fmt") }));
     const out = $("#s-out"); out.innerHTML = "";
     const d = el("div", { class: "res" }); let html = `<span class="tag">Reel script</span><h3 style="font-size:26px;margin-bottom:8px">${esc(noBan(r.title || hook))}</h3>`;
     (r.beats || []).forEach(b => { html += `<div class="beat"><b>${esc(b.time)}</b><div><div><strong>On screen:</strong> ${esc(noBan(b.on_screen))}</div><div><strong>Say:</strong> ${esc(noBan(b.say))}</div><div class="note"><strong>Shot:</strong> ${esc(noBan(b.shot))}</div></div></div>`; });
