@@ -54,7 +54,7 @@ function carouselPrompt(o) {
     story: "Personal story. Where she was, the fear in quotes (\"I genuinely thought makeup just didn't suit me\"), the concrete symptoms, the cause (tutorials made on other faces), the turn (different does not mean less beautiful), permission for the reader. Last slide is a gentle close with a share ask (send this to someone who felt this too). Use only details given in the topic, never invent her history.",
     intro: "Intro for new followers. Cover speaks to someone who does not follow her yet. Who she helps, the reframe, what she teaches, then follow, save, share.",
     offer: "Offer. Name the doubt the reader has, picture the outcome, what is included as a list, then the comment keyword. Use only offer details given below."
-  }[o.type];
+  }[o.type] || ("Custom type chosen by Hong: " + (o.otherType || "her choice, pick the shape that fits the topic best") + ". Keep her voice, the reframe and the slide rules below.");
   return `${base()}
 
 REAL COVER LINES THAT WORKED FOR HER (copy the shapes, do not copy the words)
@@ -188,7 +188,7 @@ $$(".tab").forEach(b => b.onclick = () => {
 { const c = $("#c-count"); for (let n = 5; n <= 12; n++) c.add(new Option(n + " slides", n, false, n === 9)); }
 function refreshKw() { kwOptions($("#c-kw"), true); kwOptions($("#k-kw"), true); const k = $("#c-kw"); if (liveKw()[0] && !k.dataset.set) { k.value = "none"; } }
 refreshKw();
-$("#c-type").onchange = () => { $("#c-offerwrap").style.display = $("#c-type").value === "offer" ? "block" : "none"; };
+$("#c-type").onchange = () => { $("#c-othertype").style.display = $("#c-type").value === "other" ? "block" : "none"; $("#c-offerwrap").style.display = $("#c-type").value === "offer" ? "block" : "none"; };
 
 /* ---------- Photos (in memory; kept per tab) ---------- */
 const imgCache = {};
@@ -238,7 +238,7 @@ function loadSlides(arr) { st.slides = cleanSlides(arr); st.sel = 0; st.keyword 
 $("#c-demo").onclick = async () => { await loadFonts(); loadSlides(H.demo); };
 $("#c-go").onclick = () => run($("#c-go"), "c-msg", async () => {
   await loadFonts();
-  const o = { topic: $("#c-topic").value.trim(), type: $("#c-type").value, count: +$("#c-count").value, goal: $("#c-goal").value, keyword: $("#c-kw").value, offer: $("#c-offer").value.trim() };
+  const o = { topic: $("#c-topic").value.trim(), type: $("#c-type").value, count: +$("#c-count").value, goal: $("#c-goal").value, keyword: $("#c-kw").value, offer: $("#c-offer").value.trim(), otherType: $("#c-othertype").value.trim() };
   const r = await ask(carouselPrompt(o), { modelTier: "default" });
   if (!r || !Array.isArray(r.slides) || !r.slides.length) throw { code: "empty" };
   loadSlides(r.slides);
