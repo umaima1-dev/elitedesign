@@ -68,6 +68,7 @@ Goal: ${o.goal}
 ${o.type === "offer" ? "Offer details: " + (o.offer || "none given, so use [CONFIRM: price and deadline]") : ""}
 Keyword for the last slide: ${o.keyword === "none" ? "none, ask for a follow and a share" : o.keyword}
 
+${templateBlock(o.template)}
 SLIDE RULES
 - 8 to 40 words per slide, never over 45. Short lines.
 - Slide 1 type "cover": a big headline only, no body. Last slide type "cta".
@@ -76,7 +77,15 @@ SLIDE RULES
 - In every title put *stars* round exactly one accent word. No emoji on slides.
 - Each slide has a photo_note: one short line describing a clean photo Hong should use (a shot of her, a close-up of an eye, brush at the lid, behind the scenes).
 
-Return JSON only: {"slides":[{"type":"cover|point|list|cta","kicker":"","title":"","body":"","items":[],"photo_note":""}]}`;
+Return JSON only: {"slides":[{"type":"cover|point|topic|list|cta","kicker":"","label":"","title":"","body":"","items":[],"photo_note":""}]}`;
+}
+function templateBlock(id) {
+  const t = E.LOOKS.find(l => l.id === id); if (!t || t.group !== "design") return "";
+  return `DESIGN TEMPLATE CHOSEN: ${t.name}. Write the slides to fit this design.
+${t.recipe}
+Slide types: "cover" (headline in title, optional short subline in body), "point" (a statement in title, one or two short lines in body, optional photo), "topic" (kicker is a two digit number like "01", label is a short question or section name, title is a one to four word heading, body is a bold lead sentence on the first line then one or two short paragraphs separated by a new line), "list" (title plus 3 to 5 items), "cta" (title, body with the follow and share ask).
+Use "topic" slides for the main teaching points and keep the cover and close as described.
+`;
 }
 function captionPrompt(o) {
   return `${base()}
@@ -185,8 +194,8 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 const noBan = s => String(s || "").replace(/most people/gi, "most makeup artists").replace(/—/g, ",");
 function cleanSlides(arr, count) {
   return (arr || []).slice(0, 14).map((s, i, a) => ({
-    type: ["cover", "point", "list", "cta"].includes(s.type) ? s.type : (i === 0 ? "cover" : i === a.length - 1 ? "cta" : "point"),
-    kicker: noBan(s.kicker), title: noBan(s.title), body: noBan(s.body),
+    type: ["cover", "point", "topic", "list", "cta"].includes(s.type) ? s.type : (i === 0 ? "cover" : i === a.length - 1 ? "cta" : "point"),
+    kicker: noBan(s.kicker), label: noBan(s.label), title: noBan(s.title), body: noBan(s.body),
     items: (s.items || []).map(noBan), photo_note: noBan(s.photo_note), photo: ""
   }));
 }
@@ -219,7 +228,7 @@ $("#f-allphoto").onclick = () => { const p = st.slides[st.sel].photo; st.slides.
 
 /* ---------- Editor ---------- */
 const stage = $("#stage"), sctx = stage.getContext("2d");
-const drawOpts = () => ({ keyword: st.keyword, handle: st.handle, photo: getImg });
+const drawOpts = () => ({ keyword: st.keyword, handle: st.handle, photo: getImg, photoList: () => Object.keys(st.photos).map(getImg).filter(Boolean) });
 let fontsReady = false;
 async function loadFonts() { try { await Promise.all(E.FONTS.map(f => document.fonts.load(f))); } catch (e) {} fontsReady = true; }
 function drawTo(ctx, i, scale) { ctx.save(); if (scale !== 1) ctx.scale(scale, scale); E.draw(ctx, st.look, st.slides, i, drawOpts()); ctx.restore(); }
@@ -230,8 +239,9 @@ function renderStrip() {
 }
 function renderInspector() {
   const s = st.slides[st.sel]; if (!s) return;
-  $("#looks").innerHTML = ""; E.LOOKS.forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; renderAll(); }; $("#looks").appendChild(b); });
-  $("#types").innerHTML = ""; [["cover", "Cover"], ["point", "Point"], ["list", "List"], ["cta", "Close"]].forEach(([k, n]) => { const b = el("button", { class: s.type === k ? "on" : "" }, n); b.onclick = () => { s.type = k; renderAll(); }; $("#types").appendChild(b); });
+  $("#looks").innerHTML = ""; [["design", "Design templates"], ["text", "Text templates"]].forEach(([g, gn]) => { $("#looks").appendChild(el("div", { class: "lgrp" }, gn)); E.LOOKS.filter(l => l.group === g).forEach(l => { const b = el("button", { class: "look" + (l.id === st.look ? " on" : ""), title: l.sub }, l.name); b.onclick = () => { st.look = l.id; renderAll(); renderPicker(); }; $("#looks").appendChild(b); }); });
+  $("#f-label").value = s.label || ""; $("#f-labelwrap").style.display = ["topic", "list"].includes(s.type) ? "" : "none";
+  $("#types").innerHTML = ""; [["cover", "Cover"], ["point", "Point"], ["topic", "Topic"], ["list", "List"], ["cta", "Close"]].forEach(([k, n]) => { const b = el("button", { class: s.type === k ? "on" : "" }, n); b.onclick = () => { s.type = k; renderAll(); }; $("#types").appendChild(b); });
   $("#f-kicker").value = s.kicker || ""; $("#f-title").value = s.title || ""; $("#f-body").value = s.body || ""; $("#f-items").value = (s.items || []).join("\n");
   $("#f-bodywrap").style.display = s.type === "list" ? "none" : ""; $("#f-itemswrap").style.display = s.type === "list" ? "" : "none";
   $("#f-note").textContent = s.photo_note ? "Photo idea: " + s.photo_note : "Photo idea: a clean photo with no text on it.";
@@ -240,7 +250,7 @@ function renderInspector() {
 }
 function renderAll() { $("#ed").classList.toggle("on", st.slides.length > 0); renderStrip(); renderInspector(); render(); }
 function bind(id, key, tr) { $(id).oninput = e => { const s = st.slides[st.sel]; s[key] = tr ? tr(e.target.value) : e.target.value; render(); }; }
-bind("#f-kicker", "kicker"); bind("#f-title", "title"); bind("#f-body", "body"); bind("#f-items", "items", v => v.split("\n").filter(x => x.trim()));
+bind("#f-kicker", "kicker"); bind("#f-label", "label"); bind("#f-title", "title"); bind("#f-body", "body"); bind("#f-items", "items", v => v.split("\n").filter(x => x.trim()));
 $("#s-up").onclick = () => { if (st.sel > 0) { const a = st.slides; [a[st.sel - 1], a[st.sel]] = [a[st.sel], a[st.sel - 1]]; st.sel--; renderAll(); } };
 $("#s-down").onclick = () => { const a = st.slides; if (st.sel < a.length - 1) { [a[st.sel + 1], a[st.sel]] = [a[st.sel], a[st.sel + 1]]; st.sel++; renderAll(); } };
 $("#s-dup").onclick = () => { st.slides.splice(st.sel + 1, 0, JSON.parse(JSON.stringify(st.slides[st.sel]))); st.sel++; renderAll(); };
@@ -252,10 +262,10 @@ $("#f-askgo").onclick = () => run($("#f-askgo"), "c-msg", async () => {
 });
 
 function loadSlides(arr) { st.slides = cleanSlides(arr); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "ULTIMATE" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
-$("#c-demo").onclick = async () => { await loadFonts(); loadSlides(H.demo); };
+$("#c-demo").onclick = async () => { await loadFonts(); loadSlides((E.LOOKS.find(l => l.id === st.look) || {}).group === "design" ? H.demo9 : H.demo); };
 $("#c-go").onclick = () => run($("#c-go"), "c-msg", async () => {
   await loadFonts();
-  const o = { topic: $("#c-topic").value.trim(), type: isOther("c-type") ? "other" : $("#c-type").value, otherType: isOther("c-type") ? val("c-type") : "", count: Math.min(20, Math.max(3, parseInt(val("c-count"), 10) || 9)), goal: val("c-goal") || "Followers", keyword: kwVal("c-kw"), offer: $("#c-offer").value.trim() };
+  const o = { topic: $("#c-topic").value.trim(), type: isOther("c-type") ? "other" : $("#c-type").value, otherType: isOther("c-type") ? val("c-type") : "", count: Math.min(20, Math.max(3, parseInt(val("c-count"), 10) || 9)), goal: val("c-goal") || "Followers", keyword: kwVal("c-kw"), offer: $("#c-offer").value.trim(), template: st.look };
   const r = await ask(carouselPrompt(o), { modelTier: "default" });
   if (!r || !Array.isArray(r.slides) || !r.slides.length) throw { code: "empty" };
   loadSlides(r.slides);
@@ -350,9 +360,30 @@ $("#v-addkw").onclick = addKw;
 $("#v-newkw").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addKw(); } };
 renderVoice();
 
+/* ---------- Template picker (design templates and text templates) ---------- */
+function previewSlides(group) { return group === "design" ? H.demo9 : H.demo; }
+function renderPicker() {
+  const host = $("#tpl-picker"); if (!host) return; host.innerHTML = "";
+  [["design", "Design templates", "Complete slide designs. Claude writes the slides to fit the one you pick."], ["text", "Text templates", "Her photos with different text styles laid over them."]].forEach(([g, gn, gs]) => {
+    host.appendChild(el("div", { class: "tpl-h" }, `<b>${gn}</b><span>${gs}</span>`));
+    const grid = el("div", { class: "tpl-grid" });
+    E.LOOKS.filter(l => l.group === g).forEach(l => {
+      const c = el("button", { class: "tpl" + (l.id === st.look ? " on" : ""), type: "button", title: l.sub });
+      const row = el("div", { class: "tpl-prev" });
+      const idx = g === "design" ? [0, 3] : [0, 1];
+      idx.forEach(k => { const cv = el("canvas", { width: 160, height: 200 }); row.appendChild(cv); try { const x = cv.getContext("2d"); x.save(); x.scale(160 / 1080, 200 / 1350); E.draw(x, l.id, previewSlides(g).map(s => ({ ...s, photo: "" })), k, { handle: st.handle, keyword: "TAPE" }); x.restore(); } catch (e) {} });
+      c.appendChild(row); c.appendChild(el("div", { class: "tpl-n" }, `<b>${esc(l.name)}</b><span>${esc(l.sub)}</span>`));
+      c.onclick = () => { st.look = l.id; renderPicker(); if (st.slides.length) renderAll(); };
+      grid.appendChild(c);
+    });
+    host.appendChild(grid);
+  });
+}
+
 /* ---------- Boot ---------- */
 (async () => {
   await loadFonts();
+  renderPicker();
   const ok = await ready();
   if (!ok) { const m = $("#gmsg"); m.className = "msg on"; m.innerHTML = "You can design and edit carousels here now. To <strong>write</strong> with Claude (carousels, captions, hooks, scripts), click <strong>Duplicate</strong> at the top and use your own copy. It runs on your own Claude plan."; }
   window.__studio = { st, loadSlides, render };

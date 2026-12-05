@@ -56,6 +56,17 @@ NEVER
     "I teach Asian eye makeup backwards. And once you understand why, you'll never look at hooded eyes the same way again."
   ],
 
+  demo9: [
+    { type: "cover", kicker: "", title: "This is why makeup looks good on others but *not on you*", body: "(Asian features edition)", items: [], label: "", photo_note: "Hong seated, relaxed" },
+    { type: "point", kicker: "", title: "Ever notice how makeup looks amazing on others but never *quite right on you?*", body: "It's not your face.\nIt's the techniques you were taught.", items: [], label: "", photo_note: "Close-up portrait" },
+    { type: "point", kicker: "", title: "Most makeup techniques are designed for deep set eyes with *visible lid space.*", body: "Hooded and monolid eyes need a completely different approach to placement and shape.", items: [], label: "", photo_note: "Brush at the eyelid" },
+    { type: "topic", kicker: "01", label: "What makeup technique do you struggle with?", title: "eyeshadow", body: "If your eyeshadow disappears, it's sitting too low.\nHooded and monolid eyes need shadow placed higher so it's still visible when the eyes are open. Map it out with your eyes open, then close them to fill the lids.", items: [], photo_note: "" },
+    { type: "topic", kicker: "02", label: "What makeup technique do you struggle with?", title: "Liquid liner!! Terrifies me!", body: "If your eyeliner looks thick or uneven, stop lifting the wing upwards.\nA more horizontal wing works better for hooded and monolid eyes instead of fighting against it.", items: [], photo_note: "Eyeliner diagram or close-up" },
+    { type: "topic", kicker: "03", label: "What makeup technique do you struggle with?", title: "Lashes", body: "Lashes that are too heavy on the outer corner can make eyes look smaller and droopy.\nChoose lashes that are fuller in the centre to open and lift the eyes.", items: [], photo_note: "Lash close-up" },
+    { type: "list", kicker: "", label: "Techniques I teach", title: "That is why I teach *these*", body: "", items: ["Eyelid taping", "Tight lining", "Eyeliner placement", "Lash mapping"], photo_note: "" },
+    { type: "topic", kicker: "04", label: "What makeup technique do you struggle with?", title: "Contouring every time", body: "Cool tone contouring products are my favourite to shade and minimise the face.\nI usually contour around the outside of the face, as flatter facial anatomy needs more help bringing out its features.", items: [], photo_note: "" },
+    { type: "cta", kicker: "", label: "", title: "If makeup has never quite made sense for you, *you're in the right place.*", body: "Follow me for Asian makeup tips that actually work for your features.\nSave this for later and share it with your Asian sister.", items: [], photo_note: "Hong smiling" }
+  ],
   demo: [
     { type: "cover", kicker: "", title: "I wish more Asian women knew this… You were *never* the problem.", body: "", items: [], photo_note: "Hong to camera, relaxed, warm light" },
     { type: "point", kicker: "01", title: "For years, I thought I was *bad* at makeup", body: "No matter how closely I followed tutorials, mine never looked the same.", items: [], photo_note: "Close-up of Hong, candid" },

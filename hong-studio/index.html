@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hong Le Creative Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Belleza&family=Playfair+Display:ital@1&family=Instrument+Serif:ital@0;1&family=Jost:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Belleza&family=Playfair+Display:ital@1&family=Instrument+Serif:ital@0;1&family=Jost:wght@400;500&family=Lato:wght@300;400;700&family=Anton&family=Fraunces:ital,wght@0,400;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--ox:#5B0612;--maroon:#3D0D0D;--linen:#F6F3ED;--champ:#F9F2E5;--mocha:#A68979;--greige:#AFA09C;--ink:#141010;--char:#4A4444;--line:rgba(20,16,16,.14)}
 *{box-sizing:border-box}
@@ -46,7 +46,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ox);outline-offs
 .strip{display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto}
 .th{border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;line-height:0}.th.on{border-color:var(--ox)}.th canvas{width:100%;height:auto}
 .stage canvas{width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(20,16,16,.18)}
-.looks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.looks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lgrp{flex-basis:100%;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--char);margin-top:4px}
+.tpl-h{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}.tpl-h b{font-family:Jost,sans-serif;font-weight:500;font-size:13px;letter-spacing:.12em;text-transform:uppercase}.tpl-h span{font-size:14px;color:var(--char)}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.tpl{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}.tpl:hover{border-color:var(--ox)}.tpl.on{border-color:var(--ox);box-shadow:0 0 0 2px var(--ox) inset}
+.tpl-prev{display:flex;gap:6px}.tpl-prev canvas{width:calc(50% - 3px);height:auto;border-radius:4px;background:#ddd}
+.tpl-n{margin-top:8px;display:flex;flex-direction:column}.tpl-n b{font-family:Jost,sans-serif;font-weight:500;font-size:14px}.tpl-n span{font-size:12.5px;color:var(--char);line-height:1.35}
 .look{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-family:Jost,sans-serif;font-size:13px}.look.on{background:var(--ox);color:#fff;border-color:var(--ox)}
 .seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;cursor:pointer;font-family:Jost,sans-serif;font-size:13px}.seg button.on{background:var(--ox);color:#fff;border-color:var(--ox)}
 .insp .f{margin-bottom:12px}
@@ -84,7 +89,8 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
       <h2>Carousels, <i>written and designed</i></h2>
       <p class="lead">Give it a topic. It writes the slides in your voice, lays them out in your colours, and you download the PNGs. Everything is editable.</p>
       <div class="card">
-        <div class="row r2">
+        <div id="tpl-picker"></div>
+        <div class="row r2" style="margin-top:18px">
           <div><label>Topic or idea</label><textarea id="c-topic" placeholder="e.g. why eyeliner disappears on hooded eyes"></textarea></div>
           <div class="row">
             <div class="row r2">
@@ -114,6 +120,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
           <div class="looks" id="looks"></div>
           <div class="seg" id="types"></div>
           <div class="f"><label>Small label or number</label><input id="f-kicker"></div>
+          <div class="f" id="f-labelwrap"><label>Section label (topic slides)</label><input id="f-label" placeholder="e.g. What technique do you struggle with?"></div>
           <div class="f"><label>Headline (put *stars* round the one accent word)</label><textarea id="f-title" style="min-height:70px"></textarea></div>
           <div class="f" id="f-bodywrap"><label>Body</label><textarea id="f-body"></textarea></div>
           <div class="f" id="f-itemswrap"><label>List items (one per line)</label><textarea id="f-items"></textarea></div>

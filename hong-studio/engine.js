@@ -8,19 +8,25 @@
   const LABEL = "'Jost','Helvetica Neue',Arial,sans-serif";
 
   const LOOKS = [
-    { id: "feed", name: "Her feed", sub: "Dark photo, white serif, blush accents (how she posts now)" },
-    { id: "editorial", name: "Editorial caption", sub: "Bright photo, text bottom-left beside a thin rule" },
-    { id: "note", name: "Sticky note", sub: "A cream note card taped over the photo" },
-    { id: "poster", name: "Poster", sub: "Giant stacked capitals on a maroon-washed photo" },
-    { id: "quote", name: "Big quote", sub: "One centred italic line over the photo" },
-    { id: "bar", name: "Caption bar", sub: "Photo on top, cream bar with the words below" },
-    { id: "polaroid", name: "Polaroid", sub: "Photo in a white frame with a caption underneath" },
-    { id: "magazine", name: "Magazine cover", sub: "Handle as the masthead, headline bottom-left" },
-    { id: "bignum", name: "Big number", sub: "A huge italic numeral beside the headline" },
-    { id: "highlighter", name: "Highlighter", sub: "Each headline line on a cream strip" },
-    { id: "minimal", name: "Minimal", sub: "Clean photo, small text in the corner" },
-    { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text from the bottom" },
-    { id: "box", name: "Photo and box", sub: "Black text box over your photo" }
+    {"id": "joa", "name": "Joa studio", "sub": "Black and beige, condensed capitals, white cards", "group": "design", "recipe": "Dark and beige alternating slides. Cover: a two-part headline (the setup, then the payoff as the *accent word*), a short bracketed subline in body. Then one or two point slides with a photo, then numbered topic slides, then a close."},
+    {"id": "maxxing", "name": "Maxxing", "sub": "Cream, tight serif, oxblood italics, tilted photos", "group": "design", "recipe": "Warm cream slides. Cover: a headline with one *accent phrase*, a short italic subline in body. Then point slides, then numbered topic slides, each with a short question as the label, a one to four word heading and a text block, then a close."},
+    {"id": "editorial2", "name": "Editorial sand", "sub": "Sand pages, heavy serif, full-photo cover", "group": "design", "recipe": "Sand slides with a full-photo cover and close. Cover: a headline with a *accent phrase* and a short italic subline. Point slides, then topic slides with a small label, a one to four word heading and a text block, then a close."},
+    {"id": "workflow", "name": "Workflow club", "sub": "Photo cover, beige and maroon, heavy sans", "group": "design", "recipe": "Photo cover, then beige and maroon slides. Cover: a punchy headline, the payoff as the *accent phrase*. Point slides, then topic slides with a small label, a one to four word heading and a bold lead sentence with a few short lines, then a close."},
+    {"id": "collage", "name": "Founders collage", "sub": "Deep maroon, white serif, framed photo collage", "group": "design", "recipe": "Deep maroon slides with photo collages. Cover: a centred headline with an *accent phrase*. Point slides, then topic slides with a small label, a one to four word heading and a few short lines, then a close."},
+    {"id": "notes", "name": "iPhone notes", "sub": "A Notes card over a blurred photo, yellow highlight", "group": "design", "recipe": "Each slide is a note card over a blurred photo. Cover: one headline with a *highlighted phrase*. Point slides, then numbered topic slides, each with a label, a short heading and a few lines, then a close."},
+    {"id": "editorial", "name": "Editorial caption", "sub": "Bright photo, text beside a thin rule", "group": "design", "recipe": "One idea per slide with a short headline and one or two lines. Cover, then point slides, then a close."},
+    {"id": "note", "name": "Sticky note", "sub": "Cream note card taped over the photo", "group": "design", "recipe": "One idea per slide, written like a note to her reader. Cover, then point slides, then a close."},
+    {"id": "poster", "name": "Poster", "sub": "Giant capitals on a maroon-washed photo", "group": "design", "recipe": "Very short capitals headlines, a few words per slide, with a line of body underneath. Cover, then point slides, then a close."},
+    {"id": "feed", "name": "Her feed", "sub": "Dark photo, white serif, blush accents (how she posts now)", "group": "text"},
+    {"id": "quote", "name": "Big quote", "sub": "One centred italic line over the photo", "group": "text"},
+    {"id": "bar", "name": "Caption bar", "sub": "Photo on top, cream bar with the words below", "group": "text"},
+    {"id": "polaroid", "name": "Polaroid", "sub": "Photo in a white frame with a caption underneath", "group": "text"},
+    {"id": "magazine", "name": "Magazine cover", "sub": "Handle as the masthead, headline bottom-left", "group": "text"},
+    {"id": "bignum", "name": "Big number", "sub": "A huge italic numeral beside the headline", "group": "text"},
+    {"id": "highlighter", "name": "Highlighter", "sub": "Each headline line on a cream strip", "group": "text"},
+    {"id": "minimal", "name": "Minimal", "sub": "Clean photo, small text in the corner", "group": "text"},
+    {"id": "studio", "name": "Studio photo", "sub": "Full-bleed photo, white serif text from the bottom", "group": "text"},
+    {"id": "box", "name": "Photo and box", "sub": "Black text box over your photo", "group": "text"}
   ];
   const SCHEME = {
     linen: { bg: C.linen, ink: C.ink, body: C.charcoal, em: C.oxblood, label: "#7A6358", line: "rgba(20,16,16,.16)", foot: "#7A6358" },
@@ -222,7 +228,7 @@
   }
   // fields shared by every template: list items become numbered lines of body text
   function tf(s, o) {
-    const label = sub(s.kicker || "", o).trim();
+    const label = (s.label ? ((s.kicker ? sub(s.kicker, o).trim() + "  " : "") + sub(s.label, o).trim()) : sub(s.kicker || "", o).trim());
     const title = sub(s.title || "", o);
     let body = sub(s.body || "", o);
     if (s.type === "list" && s.items && s.items.length) body = s.items.filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
@@ -392,6 +398,234 @@
     }
   };
 
+  /* ---------- Design templates: full slide designs (backgrounds, cards, photo frames, headers) ---------- */
+  const ANTON = "Anton,Impact,sans-serif", FRAUNCES = "Fraunces,Georgia,serif", INTER = "Inter,'Helvetica Neue',Arial,sans-serif", HAND = "Caveat,cursive";
+  const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  const upCase = t => String(t || "").split(/(\*[^*]+\*)/).map(p => /^\*/.test(p) ? p : p.toUpperCase()).join("");
+  const allEm = t => (/\*/.test(t) ? t : "*" + t + "*");
+  const lit = (ctx, t, x, y, font, col, ls, align, w) => { setFont2(ctx, font); spacing(ctx, ls || 0); ctx.fillStyle = col; const m = ctx.measureText(t).width; const px = align === "center" ? x + (w - m) / 2 : align === "right" ? x + w - m : x; ctx.fillText(t, px, y); spacing(ctx, 0); return m; };
+  const setFont2 = (ctx, font) => { ctx.font = font; };
+  const counter = (i, n, sep) => pad2(i + 1) + (sep || " / ") + pad2(n);
+  function allPhotos(o, img) { const list = (o.photoList ? o.photoList() : []).filter(Boolean); const out = img ? [img] : []; list.forEach(p => { if (p !== img) out.push(p); }); for (let k = 0; out.length && out.length < 4; k++) out.push(out[k % out.length]); return out; }
+  function ph(ctx, img, x, y, w, h, r, s, opt) {
+    opt = opt || {}; ctx.save();
+    if (opt.tilt) { ctx.translate(x + w / 2, y + h / 2); ctx.rotate(opt.tilt * Math.PI / 180); ctx.translate(-(x + w / 2), -(y + h / 2)); }
+    if (opt.shadow !== false) { ctx.shadowColor = "rgba(0,0,0,.32)"; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14; }
+    const b = opt.border || 0;
+    if (b) { ctx.fillStyle = opt.borderCol || "#FFFFFF"; rr(ctx, x - b, y - b, w + b * 2, h + b * 2, r + 3); ctx.fill(); }
+    else if (opt.shadow !== false) { ctx.fillStyle = "#000"; rr(ctx, x, y, w, h, r); ctx.fill(); }
+    ctx.shadowColor = "transparent"; ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
+    if (img) cover(ctx, img, x, y, w, h, (s && s.fy != null && opt.own) ? s.fy : (opt.fy == null ? 0.3 : opt.fy), opt.own && s ? s.zoom : 1, opt.own && s ? s.fx : 0.5);
+    else { const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#D5C4B8"); g.addColorStop(1, "#9C8478"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); }
+    ctx.restore(); ctx.restore();
+  }
+  function blurBg(ctx, img, dark) {
+    const c = document.createElement("canvas"); c.width = 36; c.height = 45; const cx = c.getContext("2d");
+    if (img) cover(cx, img, 0, 0, 36, 45, 0.3); else { cx.fillStyle = "#6B5A52"; cx.fillRect(0, 0, 36, 45); }
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(c, -60, -75, W + 120, H + 150); ctx.fillStyle = "rgba(20,12,10," + (dark || 0.38) + ")"; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  // title block: returns height
+  function tb(ctx, text, x, y, w, align, o) {
+    const L = pFit(ctx, o.upper ? upCase(text) : text, o.max, o.min, w, o.lines || 4, o.fam, o.ls || 0, o.efam || SERIF, o.wt);
+    return pBlock(ctx, L, x, y, o.lh || 1.05, o.col, o.em, align, w, o.ls || 0);
+  }
+  const th = (ctx, text, w, o) => { const L = pFit(ctx, o.upper ? upCase(text) : text, o.max, o.min, w, o.lines || 4, o.fam, o.ls || 0, o.efam || SERIF, o.wt); return pH(L, o.lh || 1.05); };
+  // card/body paragraphs: first paragraph bold, rest regular. returns end y
+  function paras(ctx, body, x, y, w, maxH, col, o) {
+    o = o || {}; const ps = String(body || "").split("\n").map(t => t.trim()).filter(Boolean); if (!ps.length) return y;
+    const fam = o.fam || INTER, align = o.align || "left";
+    let size = o.max || 32, best;
+    for (; size >= (o.min || 22); size -= 2) {
+      const Ls = ps.map((t, k) => pWrap(ctx, t, size, w, fam, 0, fam, k === 0 && !o.flat ? 700 : 400)); const gap = size * 0.55;
+      const h = Ls.reduce((a, L) => a + pH(L, 1.38), 0) + gap * (ps.length - 1); best = { Ls, h, gap, size };
+      if (h <= maxH) break;
+    }
+    let yy = y; best.Ls.forEach(L => { yy += pBlock(ctx, L, x, yy, 1.38, col, col, align, w, 0) + best.gap; });
+    return yy - best.gap;
+  }
+  const paraH = (ctx, body, w, maxH, o) => { o = o || {}; const ps = String(body || "").split("\n").map(t => t.trim()).filter(Boolean); if (!ps.length) return 0; const fam = o.fam || INTER; let size = o.max || 32, h = 0; for (; size >= (o.min || 22); size -= 2) { const Ls = ps.map((t, k) => pWrap(ctx, t, size, w, fam, 0, fam, k === 0 && !o.flat ? 700 : 400)); h = Ls.reduce((a, L) => a + pH(L, 1.38), 0) + size * 0.55 * (ps.length - 1); if (h <= maxH) break; } return h; };
+  function bodyOf(f, s, o) { return f.body; }
+  function badge(ctx, cx, cy, r, text, bg, fg) { ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); lit(ctx, text, cx - r, cy + r * 0.36, "600 " + Math.round(r * 0.95) + "px " + LABEL, fg, 0, "center", r * 2); }
+  function pill2(ctx, text, x, y, h, bg, fg, font, padX, align, w) { setFont2(ctx, font); spacing(ctx, 2); const tw = ctx.measureText(text).width, pw = tw + padX * 2; const px = align === "center" ? x + (w - pw) / 2 : align === "right" ? x + w - pw : x; ctx.fillStyle = bg; rr(ctx, px, y, pw, h, h / 2); ctx.fill(); ctx.fillStyle = fg; ctx.fillText(text, px + padX, y + h * 0.66); spacing(ctx, 0); return px; }
+  // the text of a slide for design templates: label (small caps), number, heading
+  function df(s, o) { const f = tf(s, o); const num = /^\d{1,2}$/.test(String(s.kicker || "").trim()) ? pad2(s.kicker) : ""; const label = s.label ? sub(s.label, o) : (num ? "" : f.label); return { title: f.title, body: f.body, label, num, type: s.type, cover: s.type === "cover", cta: s.type === "cta", list: s.type === "list", topic: s.type === "topic" }; }
+
+  // A. Joa studio: black and beige, condensed capitals with a serif accent, white cards
+  T.joa = function (ctx, s, i, n, o, img) {
+    const f = df(s, o), dark = f.cover || f.topic || f.list || (!f.cta && i % 2 === 0), bg = dark ? "#141010" : "#E9E2D8", ink = dark ? "#FFFFFF" : "#141010", acc = dark ? "#E3A0AC" : "#7A1228";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = dark ? "rgba(255,255,255,.12)" : "rgba(20,16,16,.12)"; ctx.lineWidth = 2; ctx.strokeRect(36, 36, W - 72, H - 72);
+    lit(ctx, "@" + (o.handle || "@honglemakeupartist").replace("@", "").toUpperCase(), 72, 84, "600 17px " + INTER, ink, 3); lit(ctx, counter(i, n), 72, 84, "600 17px " + INTER, ink, 3, "right", W - 144);
+    if (i < n - 1) lit(ctx, "SWIPE →", 0, 1296, "600 17px " + INTER, ink, 4, "center", W);
+    const mw = 900, x = 90;
+    const T1 = { fam: ANTON, efam: SERIF, col: ink, em: acc, upper: true, ls: 1, lh: 1.02 };
+    if (f.cover) {
+      let y = 150; y += tb(ctx, f.title, x, y, mw, "center", { ...T1, max: 150, min: 70, lines: 4 }) + 40;
+      const h = Math.max(380, Math.min(760, 1130 - y)); ph(ctx, img, 150, y, 780, h, 6, s, { own: 1 }); y += h + 34;
+      if (f.body) tb(ctx, f.body, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: ink, em: acc, max: 52, min: 34, lines: 2, wt: 400, lh: 1.1 });
+    } else if (f.topic || f.list) {
+      let y = 150; const label = (f.label || "").toUpperCase();
+      if (f.num) badge(ctx, 72 + 28, y + 28, 28, String(+f.num), "#8A1F34", "#fff");
+      lit(ctx, label, f.num ? 72 + 78 : 72, y + 36, "600 18px " + INTER, ink, 2);
+      y += 100; y += tb(ctx, allEm(f.title), x, y, mw, "center", { fam: SERIF, efam: SERIF, col: acc, em: acc, max: 128, min: 70, lines: 3, lh: 1.04 }) + 34;
+      if (img && f.topic) { ph(ctx, img, 72, y, 936, 300, 6, s, { own: 1 }); y += 334; }
+      const items = (s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+      const text = f.list ? (items || f.body) : f.body, cardH = Math.min(1210 - y, 640), pad = 40;
+      const ph2 = paraH(ctx, text, 936 - pad * 2, cardH - pad * 2, { max: 34, min: 22, flat: f.list }), h = Math.max(160, ph2 + pad * 2);
+      ctx.fillStyle = "#FBF8F3"; rr(ctx, 72, y, 936, h, 8); ctx.fill(); paras(ctx, text, 72 + pad, y + pad, 936 - pad * 2, cardH - pad * 2, "#2A2220", { max: 34, min: 22, flat: f.list });
+    } else if (f.cta) {
+      ctx.save(); ctx.beginPath(); ctx.arc(W / 2, 250, 84, 0, 7); ctx.clip(); if (img) cover(ctx, img, W / 2 - 84, 166, 168, 168, 0.25); else { ctx.fillStyle = "#B7A49A"; ctx.fillRect(0, 0, W, H); } ctx.restore();
+      let y = 400; y += tb(ctx, f.title, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: ink, em: acc, max: 104, min: 54, lines: 4, wt: 400 }) + 30;
+      if (f.body) { y = paras(ctx, f.body, 150, y, 780, 300, "#3A302C", { max: 32, min: 24, align: "center", flat: true }) + 40; }
+      pill2(ctx, (o.handle || "@honglemakeupartist"), 0, y, 74, "#141010", "#fff", "500 28px " + LABEL, 40, "center", W);
+    } else {
+      let y = 170; y += tb(ctx, f.title, x, y, mw, "center", { ...T1, max: 96, min: 54, lines: 4, fam: dark ? ANTON : SERIF, upper: dark, wt: 400 }) + 40;
+      const hh = Math.min(640, 1130 - y - (f.body ? 160 : 0)); if (hh > 220) { ph(ctx, img, 190, y, 700, hh, 8, s, { own: 1 }); y += hh + 36; }
+      if (f.body) paras(ctx, f.body, 150, y, 780, 1230 - y, ink, { max: 32, min: 24, align: "center" });
+    }
+  };
+
+  // B. Maxxing: warm cream, tight serif, oxblood italics, round number badges, tilted photo collage
+  T.maxxing = function (ctx, s, i, n, o, img) {
+    const f = df(s, o), ink = "#141010", acc = "#7A1228"; ctx.fillStyle = "#F4F0E9"; ctx.fillRect(0, 0, W, H);
+    lit(ctx, "Hong Le", 72, 76, "600 19px " + INTER, ink, 0); lit(ctx, o.handle || "@honglemakeupartist", 0, 76, "500 19px " + INTER, "#5A4D48", 0, "center", W); lit(ctx, counter(i, n), 72, 76, "500 19px " + INTER, "#5A4D48", 1, "right", W - 144);
+    const mw = 880, x = 100, pics = allPhotos(o, img);
+    if (f.cover) {
+      let y = 150; y += tb(ctx, f.title, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: ink, em: acc, max: 132, min: 70, lines: 4, lh: 1.0 }) + 24;
+      if (f.body) tb(ctx, f.body, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: acc, em: acc, max: 44, min: 30, lines: 1, lh: 1.1, wt: 400 });
+      ph(ctx, pics[0], 330, 760, 560, 440, 4, s, { own: 1, shadow: 1 }); ph(ctx, pics[1], 60, 800, 280, 380, 4, s, { tilt: -6 }); ph(ctx, pics[2], 760, 830, 260, 360, 4, s, { tilt: 6 });
+    } else if (f.topic || f.list) {
+      let y = 150; if (f.num) badge(ctx, 100 + 30, y + 30, 30, String(+f.num), acc, "#fff");
+      lit(ctx, (f.label || "").toUpperCase(), f.num ? 100 + 80 : 100, y + 38, "600 17px " + INTER, acc, 2);
+      y += 110; y += tb(ctx, allEm(f.title), 100, y, mw, "left", { fam: SERIF, efam: SERIF, col: acc, em: acc, max: 136, min: 70, lines: 3, lh: 1.02 }) + 30;
+      if (img && f.topic) { ph(ctx, img, 100, y, 880, 300, 4, s, { own: 1 }); y += 336; }
+      const items = (s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+      paras(ctx, f.list ? (items || f.body) : f.body, 100, y, 880, 1220 - y, "#2A2220", { max: 32, min: 22, flat: f.list });
+    } else if (f.cta) {
+      let y = 220; y += tb(ctx, f.title, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: ink, em: acc, max: 118, min: 58, lines: 4, lh: 1.0 }) + 30;
+      if (f.body) y = paras(ctx, f.body, 160, y, 760, 260, "#3A302C", { max: 32, min: 24, align: "center", flat: true }) + 40;
+      pill2(ctx, o.handle || "@honglemakeupartist", 0, Math.min(y, 880), 74, "#141010", "#fff", "500 28px " + LABEL, 40, "center", W);
+      ph(ctx, pics[0], 50, 950, 280, 340, 4, s, { tilt: -6 }); ph(ctx, pics[1], 750, 950, 280, 340, 4, s, { tilt: 5 });
+    } else {
+      let y = 170; y += tb(ctx, f.title, 100, y, mw, "left", { fam: SERIF, efam: SERIF, col: ink, em: acc, max: 112, min: 56, lines: 4, lh: 1.02 }) + 34;
+      if (f.body) y = paras(ctx, f.body, 100, y, 880, 280, "#2A2220", { max: 34, min: 24, flat: true }) + 36;
+      const hh = 1200 - y; if (hh > 220) ph(ctx, img, 100, y, 880, Math.min(hh, 620), 4, s, { own: 1, tilt: -1 });
+    }
+  };
+
+  // C. Editorial: sand background, heavy serif, oxblood dot labels, full-photo cover and close
+  T.editorial2 = function (ctx, s, i, n, o, img) {
+    const f = df(s, o), ink = "#2A1712", acc = "#7A1228", full = f.cover || f.cta;
+    if (full) { pPhoto(ctx, img, s, 0, 0, W, H); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(20,10,8,.25)"); g.addColorStop(1, "rgba(20,10,8,.72)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } else { ctx.fillStyle = "#F3EADF"; ctx.fillRect(0, 0, W, H); }
+    const hi = full ? "#FFFFFF" : ink;
+    lit(ctx, "HONG LE", 0, 76, "700 18px " + INTER, hi, 4, "center", W); lit(ctx, counter(i, n), 72, 76, "500 17px " + INTER, hi, 2, "right", W - 144);
+    if (i < n - 1) { const t = f.cover ? "SWIPE →" : "SWIPE"; setFont2(ctx, "700 16px " + INTER); spacing(ctx, 3); const w = ctx.measureText(t).width + 44; ctx.fillStyle = full ? "#B8344A" : "#FFFFFF"; rr(ctx, W - 72 - w, 1240, w, 46, 23); ctx.fill(); ctx.fillStyle = full ? "#fff" : ink; ctx.fillText(t, W - 72 - w + 22, 1270); spacing(ctx, 0); }
+    const mw = 900, x = 90, H1 = { fam: FRAUNCES, efam: FRAUNCES, wt: 800, col: hi, em: full ? "#F4B6C2" : acc, lh: 1.03 };
+    if (f.cover) {
+      let y = 560; const L = th(ctx, f.title, mw, { ...H1, max: 118, min: 60, lines: 4 }); y = Math.max(160, 1000 - L); y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 118, min: 60, lines: 4 }) + 20;
+      if (f.body) tb(ctx, f.body, x, y, mw, "center", { fam: FRAUNCES, efam: FRAUNCES, wt: 400, col: "#fff", em: "#fff", max: 46, min: 30, lines: 2, lh: 1.1 });
+    } else if (f.cta) {
+      let h = th(ctx, f.title, mw, { ...H1, max: 100, min: 54, lines: 4 }) + (f.body ? 40 + paraH(ctx, f.body, 800, 280, { max: 30, min: 22, flat: true }) : 0) + 130; let y = Math.max(150, 1180 - h);
+      y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 100, min: 54, lines: 4 }) + 30;
+      if (f.body) y = paras(ctx, f.body, 140, y, 800, 280, "#F4ECE7", { max: 30, min: 22, align: "center", flat: true }) + 36;
+      pill2(ctx, o.handle || "@honglemakeupartist", 0, y, 70, "#F3EADF", ink, "500 26px " + LABEL, 38, "center", W);
+    } else if (f.topic || f.list) {
+      let y = 160; ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(72 + 7, y + 11, 7, 0, 7); ctx.fill(); lit(ctx, (f.label || "").toUpperCase(), 72 + 26, y + 17, "700 16px " + INTER, acc, 2);
+      y += 70; y += tb(ctx, allEm(f.title), 72, y, 936, "left", { fam: FRAUNCES, efam: FRAUNCES, wt: 700, col: ink, em: ink, max: 140, min: 70, lines: 3, lh: 1.0 }) + 30;
+      if (img && f.topic) { ph(ctx, img, 72, y, 936, 320, 10, s, { own: 1 }); y += 356; }
+      const items = (s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+      paras(ctx, f.list ? (items || f.body) : f.body, 72, y, 936, 1210 - y, "#3A2A24", { max: 32, min: 22, flat: f.list });
+    } else {
+      let y = 170; y += tb(ctx, f.title, 72, y, 936, "left", { ...H1, max: 108, min: 56, lines: 5 }) + 30;
+      if (f.body) y = paras(ctx, f.body, 72, y, 936, 260, "#4A3A34", { max: 34, min: 24, flat: true }) + 34;
+      const hh = 1200 - y; if (hh > 220) ph(ctx, img, 72, y, 936, Math.min(hh, 600), 10, s, { own: 1 });
+    }
+  };
+
+  // D. Workflow club: full-photo cover, then beige and maroon slides, heavy sans with serif accent, yellow pill
+  T.workflow = function (ctx, s, i, n, o, img) {
+    const f = df(s, o), light = !f.cover && !f.cta && i % 2 === 1, dark = !light; let ink, acc;
+    if (f.cover) { pPhoto(ctx, img, s, 0, 0, W, H); const g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, "rgba(14,8,8,0)"); g.addColorStop(1, "rgba(14,8,8,.85)"); ctx.fillStyle = "rgba(14,8,8,.18)"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7); ink = "#FFFFFF"; acc = "#FFFFFF"; }
+    else if (light) { ctx.fillStyle = "#E8DFD8"; ctx.fillRect(0, 0, W, H); ink = "#1B1214"; acc = "#1B1214"; }
+    else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2C1115"); g.addColorStop(1, "#1E0B0E"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ink = "#F3E9E4"; acc = "#F3E9E4"; }
+    lit(ctx, "HONG", 0, 66, "800 17px " + INTER, ink, 3, "center", W); lit(ctx, "LE", 0, 90, "800 17px " + INTER, ink, 3, "center", W); lit(ctx, counter(i, n, "/"), 72, 76, "500 15px " + INTER, ink, 1, "right", W - 144);
+    if (i < n - 1) { const t = f.cover ? "SWIPE →" : "SWIPE"; setFont2(ctx, "700 15px " + INTER); spacing(ctx, 2); const w = ctx.measureText(t).width + 40; ctx.fillStyle = f.cover ? "#F6C84C" : light ? "#141010" : "#F3E9E4"; rr(ctx, W - 72 - w, 1246, w, 42, 21); ctx.fill(); ctx.fillStyle = f.cover ? "#141010" : light ? "#fff" : "#1B1214"; ctx.fillText(t, W - 72 - w + 20, 1272); spacing(ctx, 0); }
+    const H1 = { fam: INTER, efam: SERIF, wt: 800, col: ink, em: acc, ls: -1.5, lh: 1.02 }, mw = 880, x = 100;
+    if (f.cover) {
+      const L = th(ctx, f.title, mw, { ...H1, max: 110, min: 54, lines: 4 }); let y = 1130 - L - (f.body ? 70 : 0); y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 110, min: 54, lines: 4 }) + 24;
+      if (f.body) tb(ctx, f.body, x, y, mw, "center", { fam: SERIF, efam: SERIF, col: "#fff", em: "#fff", max: 52, min: 32, lines: 1, wt: 400 });
+    } else if (f.topic || f.list) {
+      let y = 190; lit(ctx, (f.label || "").toUpperCase(), 0, y, "600 15px " + INTER, ink, 3, "center", W); y += 40;
+      y += tb(ctx, allEm(f.title), x, y, mw, "center", { fam: SERIF, efam: SERIF, col: acc, em: acc, max: 112, min: 56, lines: 3, lh: 1.04 }) + 34;
+      if (img && f.topic) { ph(ctx, img, 130, y, 820, 330, 6, s, { own: 1 }); y += 366; }
+      const items = (s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+      paras(ctx, f.list ? (items || f.body) : f.body, 130, y, 820, 1210 - y, ink, { max: 30, min: 22, align: "center", flat: f.list });
+    } else if (f.cta) {
+      const pics = allPhotos(o, img); ph(ctx, pics[0], 70, 190, 280, 380, 8, s, { tilt: -4, border: 8 }); ph(ctx, pics[1], 400, 150, 280, 400, 8, s, { border: 8 }); ph(ctx, pics[2], 730, 200, 280, 370, 8, s, { tilt: 4, border: 8 });
+      let y = 680; y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 96, min: 50, lines: 3 }) + 26;
+      if (f.body) y = paras(ctx, f.body, 140, y, 800, 280, ink, { max: 30, min: 22, align: "center", flat: true }) + 30;
+      pill2(ctx, o.handle || "@honglemakeupartist", 0, Math.min(y, 1150), 66, "#F6C84C", "#141010", "600 24px " + LABEL, 34, "center", W);
+    } else {
+      let y = 200; y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 100, min: 52, lines: 4 }) + 34;
+      const hh = Math.min(520, 1180 - y - (f.body ? 190 : 0)); if (hh > 220) { ph(ctx, img, 230, y, 620, hh, 8, s, { own: 1 }); y += hh + 34; }
+      if (f.body) paras(ctx, f.body, 150, y, 780, 1230 - y, ink, { max: 30, min: 22, align: "center", flat: true });
+    }
+  };
+
+  // E. Founders collage: deep maroon, white serif, tilted white-framed photos, cream Next button
+  T.collage = function (ctx, s, i, n, o, img) {
+    const f = df(s, o), pics = allPhotos(o, img), g = ctx.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.5, 900); g.addColorStop(0, "#58101C"); g.addColorStop(1, "#14050A"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    lit(ctx, "hl", 72, 100, "italic 400 46px " + SERIF, "#F3E9E0", 0); lit(ctx, counter(i, n), 72, 84, "500 17px " + INTER, "#E3CFC6", 2, "right", W - 144);
+    if (i < n - 1) pill2(ctx, "Next →", 0, 1228, 54, "#F3E9E0", "#2A1012", "600 20px " + INTER, 30, "center", W);
+    const mw = 860, x = 110, H1 = { fam: SERIF, efam: SERIF, col: "#FFFFFF", em: "#F4B6C2", wt: 400, lh: 1.02 };
+    if (f.cover) {
+      let y = 170; y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 128, min: 60, lines: 4 }) + 24;
+      if (f.body) tb(ctx, f.body, x, y, mw, "center", { fam: INTER, efam: INTER, col: "#E3CFC6", em: "#E3CFC6", max: 28, min: 22, lines: 1, wt: 400 });
+      ph(ctx, pics[0], 60, 760, 330, 420, 6, s, { tilt: -5, border: 10, own: 1 }); ph(ctx, pics[1], 400, 840, 290, 340, 6, s, { border: 10 }); ph(ctx, pics[2], 700, 720, 320, 440, 6, s, { tilt: 6, border: 10 });
+    } else if (f.topic || f.list) {
+      let y = 160; lit(ctx, (f.label || "").toUpperCase(), 0, y, "600 16px " + INTER, "#E3CFC6", 3, "center", W); y += 50;
+      y += tb(ctx, allEm(f.title), x, y, mw, "center", { ...H1, max: 136, min: 64, lines: 3 }) + 30;
+      if (img && f.topic) { ph(ctx, img, 190, y, 700, 330, 6, s, { own: 1, border: 8, tilt: -1.5 }); y += 380; }
+      const items = (s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+      paras(ctx, f.list ? (items || f.body) : f.body, 150, y, 780, 1200 - y, "#F3E9E0", { max: 30, min: 22, align: "center", flat: f.list });
+    } else if (f.cta) {
+      let y = 170; y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 100, min: 52, lines: 4 }) + 24;
+      if (f.body) y = paras(ctx, f.body, 150, y, 780, 230, "#F3E9E0", { max: 28, min: 20, align: "center", flat: true }) + 28;
+      pill2(ctx, o.handle || "@honglemakeupartist", 0, y, 66, "#F3E9E0", "#2A1012", "600 24px " + LABEL, 34, "center", W);
+      ph(ctx, pics[0], 70, 930, 320, 290, 6, s, { tilt: -5, border: 10, own: 1 }); ph(ctx, pics[1], 690, 920, 320, 300, 6, s, { tilt: 5, border: 10 });
+    } else {
+      let y = 170; y += tb(ctx, f.title, x, y, mw, "center", { ...H1, max: 112, min: 56, lines: 4 }) + 30;
+      if (f.body) y = paras(ctx, f.body, 150, y, 780, 220, "#E3CFC6", { max: 30, min: 22, align: "center", flat: true }) + 36;
+      const hh = 1190 - y; if (hh > 220) ph(ctx, img, 250, y, 580, Math.min(hh, 520), 6, s, { own: 1, border: 10, tilt: -1.5 });
+    }
+  };
+
+  // F. iPhone notes: blurred photo, white Notes card, yellow highlighter on the accent words
+  T.notes = function (ctx, s, i, n, o, img) {
+    const f = df(s, o); const dispo = f.cover ? 0 : 1;
+    if (f.cover) { pPhoto(ctx, img, s, 0, 0, W, H); ctx.fillStyle = "rgba(20,12,10,.14)"; ctx.fillRect(0, 0, W, H); } else blurBg(ctx, img, 0.34);
+    const cw = 900, cx = 90, pad = 48, ink = "#111111";
+    const TT = { fam: INTER, efam: INTER, wt: 800 };
+    const titleText = f.title, bodyText = f.list ? ((s.items || []).filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n") || f.body) : f.body;
+    const Lt = pFit(ctx, allEmIf(titleText, f), f.cover ? 76 : 70, 36, cw - pad * 2, 4, INTER, -0.5, INTER, 800);
+    const bh = bodyText ? paraH(ctx, bodyText, cw - pad * 2, 560, { max: 34, min: 20, flat: f.list }) : 0;
+    const head = 120 + (f.label ? 44 : 0);
+    const ch = head + pH(Lt, 1.16) + (bodyText ? 26 + bh : 0) + pad;
+    const cy = f.cover ? 90 : Math.max(120, (H - ch) / 2 - 10);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20; ctx.fillStyle = "#FFFFFF"; rr(ctx, cx, cy, cw, ch, 38); ctx.fill(); ctx.restore();
+    lit(ctx, "‹ Notes", cx + pad, cy + 62, "500 28px " + INTER, "#D99A00", 0);
+    ctx.strokeStyle = "#D99A00"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + cw - pad - 14, cy + 52, 15, 0, 7); ctx.stroke(); [-7, 0, 7].forEach(d => { ctx.fillStyle = "#D99A00"; ctx.beginPath(); ctx.arc(cx + cw - pad - 14 + d, cy + 52, 2.2, 0, 7); ctx.fill(); });
+    lit(ctx, (o.handle || "@honglemakeupartist") + " · " + (i + 1) + "/" + n, cx, cy + 104, "400 19px " + INTER, "#8A8A8E", 0, "center", cw);
+    let y = cy + 140; if (f.label) { lit(ctx, sub(f.label, o), cx + pad, y + 10, "500 22px " + INTER, "#6B6B70", 0); y += 44; }
+    // highlighted title
+    Lt.lines.forEach((ln, k) => {
+      let px = cx + pad; const by = y + k * Lt.size * 1.16;
+      ln.words.forEach(wd => { wd.segs.forEach(([t, em]) => { ctx.font = Lt.f(em).replace("italic ", ""); const w = ctx.measureText(t).width; if (em) { ctx.fillStyle = "#FFE45C"; ctx.fillRect(px - 4, by + Lt.size * 0.12, w + 8, Lt.size * 1.0); } ctx.fillStyle = ink; ctx.fillText(t, px, by + Lt.size * 0.86); px += w; }); px += Lt.sw; });
+    });
+    y += pH(Lt, 1.16);
+    if (bodyText) { y += 26; paras(ctx, bodyText, cx + pad, y, cw - pad * 2, 560, "#1D1D1F", { max: 34, min: 20, flat: f.list }); }
+  };
+  const allEmIf = (t, f) => t;
+
   function draw(ctx, lookId, slides, i, o) {
     o = o || {};
     if (T[lookId]) { const s = slides[i]; const img = s.photo && o.photo ? o.photo(s.photo) : null; ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; T[lookId](ctx, s, i, slides.length, o, img); ctx.restore(); return; }
@@ -483,5 +717,5 @@
   }
   function pad2(s) { return String(s).trim().padStart(2, "0"); }
 
-  window.Engine = { W, H, LOOKS, draw, plain, sub, FONTS: ["400 40px Belleza", "italic 400 40px 'Playfair Display'", "400 40px 'Instrument Serif'", "italic 400 40px 'Instrument Serif'", "300 40px Lato", "400 40px Lato", "500 40px Jost"] };
+  window.Engine = { W, H, LOOKS, draw, plain, sub, FONTS: ["400 40px Anton", "800 40px Fraunces", "700 40px Fraunces", "800 40px Inter", "600 40px Inter", "400 40px Inter", "700 40px Caveat", "400 40px Belleza", "italic 400 40px 'Playfair Display'", "400 40px 'Instrument Serif'", "italic 400 40px 'Instrument Serif'", "300 40px Lato", "400 40px Lato", "500 40px Jost"] };
 })();
