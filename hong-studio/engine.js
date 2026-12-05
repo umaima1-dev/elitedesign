@@ -12,6 +12,7 @@
     { id: "oxblood", name: "Oxblood", sub: "Deep red, her signature colour" },
     { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text" },
     { id: "box", name: "Photo and box", sub: "Black text box over your photo" },
+    { id: "kit", name: "Brand kit", sub: "Linen, oxblood and champagne from her brand kit" },
     { id: "feed", name: "Hong's feed", sub: "Her posted style: dark photo, white serif, blush accents" }
   ];
   const SCHEME = {
@@ -80,8 +81,107 @@
   }
   const isNum = k => /^\d{1,2}$/.test(String(k || "").trim());
 
+  /* ---------- Brand-kit look: linen, champagne, oxblood, maroon-washed photos ---------- */
+  const KIT = {
+    linen: { bg: C.linen, ink: C.ink, body: C.charcoal, em: C.oxblood, label: "#8A6E5F", line: "rgba(20,16,16,.18)", num: "#A68979", foot: "#8A6E5F", btnBg: C.oxblood, btnInk: C.linen },
+    champagne: { bg: "#F9F2E5", ink: C.ink, body: C.charcoal, em: C.oxblood, label: "#8A6E5F", line: "rgba(91,6,18,.35)", num: "#A68979", foot: "#8A6E5F", btnBg: C.oxblood, btnInk: C.linen },
+    oxblood: { bg: C.oxblood, ink: "#F6F3ED", body: "#EBDCD6", em: "#F0D9C8", label: "#D9B8AD", line: "rgba(246,243,237,.3)", num: "#D9B8AD", foot: "#D9B8AD", btnBg: "#F9F2E5", btnInk: C.oxblood },
+    photo: { ink: "#F6F3ED", body: "#F1E6DF", em: "#F0D9C8", label: "#E6CFC4", line: "rgba(246,243,237,.35)", num: "#E6CFC4", foot: "rgba(246,243,237,.8)", btnBg: "#F9F2E5", btnInk: C.oxblood }
+  };
+  const KH = "Belleza,Optima,'Gill Sans',sans-serif", KE = "'Playfair Display',Georgia,serif";
+  function kLayout(ctx, text, size, maxW, fam, weight, ls, efam) {
+    const words = []; let cur = null;
+    runs(text).forEach(r => r.t.split(/(\s+)/).forEach(p => { if (p === "") return; if (/^\s+$/.test(p)) { cur = null; return; } if (!cur) { cur = { segs: [], w: 0 }; words.push(cur); } cur.segs.push({ t: p, em: r.em }); }));
+    const fnt = em => em ? `italic 400 ${size}px ${efam || fam}` : `normal ${weight} ${size}px ${fam}`;
+    spacing(ctx, ls); ctx.font = fnt(false); const sw = ctx.measureText(" ").width;
+    words.forEach(w => { w.w = w.segs.reduce((a, sg) => { ctx.font = fnt(sg.em); return a + ctx.measureText(sg.t).width; }, 0); });
+    const lines = []; let line = { words: [], w: 0 };
+    words.forEach(w => { const add = (line.words.length ? sw : 0) + w.w; if (line.words.length && line.w + add > maxW) { lines.push(line); line = { words: [w], w: w.w }; } else { line.words.push(w); line.w += add; } });
+    if (line.words.length) lines.push(line);
+    spacing(ctx, 0); return { lines, sw, fnt, ls };
+  }
+  function kFit(ctx, text, max, min, maxW, maxLines, fam, weight, ls, efam, lh) {
+    let size = max, lay; for (; size >= min; size -= 2) { lay = kLayout(ctx, text, size, maxW, fam, weight, ls, efam); if (lay.lines.length <= maxLines) break; }
+    return { lay, size, lh, h: lay.lines.length * size * lh };
+  }
+  function kDraw(ctx, p, x, y, sc, color) {
+    spacing(ctx, p.lay.ls);
+    p.lay.lines.forEach((ln, i) => { let cx = x; const base = y + i * p.size * p.lh + p.size * 0.9;
+      ln.words.forEach(wd => { wd.segs.forEach(sg => { ctx.font = p.lay.fnt(sg.em); ctx.fillStyle = sg.em ? sc.em : color; ctx.fillText(sg.t, cx, base); cx += ctx.measureText(sg.t).width; }); cx += p.lay.sw; }); });
+    spacing(ctx, 0);
+  }
+  function drawKit(ctx, slides, i, o) {
+    const s = slides[i], n = slides.length;
+    const hasPhoto = !!(s.photo && o.photo && o.photo(s.photo));
+    let bg = s.bg || (s.photo ? "photo" : s.type === "cta" ? "oxblood" : "linen");
+    let split = bg === "split"; if (split) bg = "linen";
+    const sc = KIT[bg] || KIT.linen, img = s.photo && o.photo ? o.photo(s.photo) : null;
+    ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    let top = 0;
+    if (bg === "photo") {
+      if (img) cover(ctx, img, 0, 0, W, H, s.fy == null ? 0.25 : s.fy, s.zoom, s.fx);
+      else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#AFA09C"); g.addColorStop(1, "#7C6A63"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+      ctx.fillStyle = "rgba(61,13,13," + (s.wash == null ? 0.5 : s.wash) + ")"; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.35, 0, H); g.addColorStop(0, "rgba(40,6,10,0)"); g.addColorStop(1, "rgba(40,6,10,.72)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.35, W, H * 0.65);
+    } else {
+      ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
+      if (bg === "champagne") { ctx.strokeStyle = "rgba(91,6,18,.4)"; ctx.lineWidth = 2; ctx.strokeRect(48, 48, W - 96, H - 96); }
+      if (split) { top = 520; if (img) cover(ctx, img, 0, 0, W, top, s.fy == null ? 0.2 : s.fy, s.zoom, s.fx); else { ctx.fillStyle = "#AFA09C"; ctx.fillRect(0, 0, W, top); } }
+    }
+    const x0 = 96, tw = W - 192;
+    // top label
+    const label = sub(s.label || s.kicker, o);
+    if (label && !isNum(label) && !split) { ctx.font = `500 26px ${LABEL}`; spacing(ctx, 6); ctx.fillStyle = sc.label; ctx.fillText(label.toUpperCase(), x0, 130); spacing(ctx, 0); }
+    // content blocks
+    const parts = []; let total = 0;
+    if (split && label && !isNum(label)) { parts.push({ k: "label", h: 26, t: label.toUpperCase() }); total += 26 + 26; }
+    if (s.num) { parts.push({ k: "num", h: 130, t: String(s.num) }); total += 130; }
+    if (s.rule) { parts.push({ k: "rule", h: 44 }); total += 44; }
+    const cfg = s.type === "cover" ? [124, 72] : [98, 60];
+    const title = kFit(ctx, sub(s.title, o), cfg[0], cfg[1], tw, 6, KH, 400, 1.5, KE, 1.2);
+    parts.push({ k: "title", p: title, h: title.h }); total += title.h;
+    if (s.type === "list") {
+      const items = (s.items || []).filter(Boolean).slice(0, 6); parts.push({ k: "gap", h: 40 }); total += 40;
+      items.forEach((t, ix) => { const p = kFit(ctx, sub(t, o), 42, 34, tw - 90, 2, LATO, 300, 0, LATO, 1.3); const h = Math.max(104, p.h + 50); parts.push({ k: "item", p, h, ix }); total += h; });
+      parts.push({ k: "line", h: 1 }); total += 1;
+    } else if (s.body) {
+      const body = kFit(ctx, sub(s.body, o), 46, 34, tw - (bg === "photo" ? 80 : 0), 8, LATO, 300, 0.2, LATO, 1.55);
+      parts.push({ k: "gap", h: 36 }); parts.push({ k: "body", p: body, h: body.h }); total += 36 + body.h;
+    }
+    const btn = sub(s.button, o);
+    if (btn) { parts.push({ k: "gap", h: 52 }); parts.push({ k: "btn", t: btn, h: 84 }); total += 52 + 84; }
+    let y;
+    if (split) y = top + 56;
+    else if (bg === "photo") y = 1176 - total;
+    else y = Math.max(200, 150 + (1236 - 150 - total) / 2 - 20);
+    parts.forEach(pt => {
+      if (pt.k === "label") { ctx.font = `500 22px ${LABEL}`; spacing(ctx, 6); ctx.fillStyle = sc.label; ctx.fillText(pt.t, x0, y + 20); spacing(ctx, 0); y += pt.h + 26; }
+      else if (pt.k === "num") { ctx.font = `italic 400 124px ${KE}`; ctx.fillStyle = sc.num; ctx.fillText(pt.t, x0, y + 104); y += pt.h; }
+      else if (pt.k === "rule") { ctx.fillStyle = sc.em; ctx.fillRect(x0, y + 8, 72, 3); y += pt.h; }
+      else if (pt.k === "title") { kDraw(ctx, pt.p, x0, y, sc, sc.ink); y += pt.h; }
+      else if (pt.k === "body") { kDraw(ctx, pt.p, x0, y, sc, sc.body); y += pt.h; }
+      else if (pt.k === "gap") y += pt.h;
+      else if (pt.k === "item") {
+        ctx.strokeStyle = sc.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + tw, y); ctx.stroke();
+        ctx.font = `italic 400 44px ${KE}`; ctx.fillStyle = sc.em; ctx.fillText(String(pt.ix + 1), x0, y + 62);
+        kDraw(ctx, pt.p, x0 + 90, y + 22, sc, sc.ink); y += pt.h;
+      } else if (pt.k === "line") { ctx.strokeStyle = sc.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + tw, y); ctx.stroke(); }
+      else if (pt.k === "btn") {
+        ctx.font = `500 30px ${LABEL}`; spacing(ctx, 3); const t = pt.t.toUpperCase(), w = ctx.measureText(t).width + 88;
+        ctx.fillStyle = sc.btnBg; ctx.beginPath(); ctx.roundRect(x0, y, w, 76, 38); ctx.fill(); ctx.fillStyle = sc.btnInk; ctx.fillText(t, x0 + 44, y + 49); spacing(ctx, 0); y += pt.h;
+      }
+    });
+    // footer
+    ctx.strokeStyle = sc.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, 1236); ctx.lineTo(W - x0, 1236); ctx.stroke();
+    ctx.font = `500 24px ${LABEL}`; spacing(ctx, 3); ctx.fillStyle = sc.foot; ctx.fillText((o.handle || "@honglemakeupartist").toUpperCase(), x0, 1286);
+    const right = i === 0 ? "SWIPE  →" : String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"); const rw = ctx.measureText(right).width; ctx.fillText(right, W - x0 - rw, 1286);
+    spacing(ctx, 0); ctx.restore();
+  }
+  const LATO = "'Lato','Helvetica Neue',Arial,sans-serif";
+
   function draw(ctx, lookId, slides, i, o) {
     o = o || {};
+    if (lookId === "kit") return drawKit(ctx, slides, i, o);
     const s = slides[i], n = slides.length, sc = SCHEME[lookId] || SCHEME.linen;
     const photoLook = lookId === "studio" || lookId === "box" || lookId === "feed";
     const img = s.photo && o.photo ? o.photo(s.photo) : null;
@@ -165,5 +265,5 @@
   }
   function pad2(s) { return String(s).trim().padStart(2, "0"); }
 
-  window.Engine = { W, H, LOOKS, draw, plain, sub, FONTS: ["400 40px 'Instrument Serif'", "italic 400 40px 'Instrument Serif'", "300 40px Lato", "400 40px Lato", "500 40px Jost"] };
+  window.Engine = { W, H, LOOKS, draw, plain, sub, FONTS: ["400 40px Belleza", "italic 400 40px 'Playfair Display'", "400 40px 'Instrument Serif'", "italic 400 40px 'Instrument Serif'", "300 40px Lato", "400 40px Lato", "500 40px Jost"] };
 })();

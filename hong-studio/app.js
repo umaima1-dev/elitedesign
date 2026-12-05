@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const E = window.Engine, H = window.HONG;
 const KEY = "hong-studio-v1";
-const st = { look: "linen", slides: [], sel: 0, keyword: "ULTIMATE", handle: "@honglemakeupartist", photos: {}, lastCarouselText: "", hooks: [] };
+const st = { look: "kit", slides: [], sel: 0, keyword: "ULTIMATE", handle: "@honglemakeupartist", photos: {}, lastCarouselText: "", hooks: [] };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
 const cfg = { voice: saved.voice || H.voice, facts: saved.facts || H.facts, live: saved.live || Object.fromEntries(H.keywords.map(k => [k.word, k.live])) };
