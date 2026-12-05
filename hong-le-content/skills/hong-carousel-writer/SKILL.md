@@ -17,6 +17,10 @@ Her 8 top carousels run 7 to 14 slides. The two biggest (9,369 and 5,016 likes) 
 
 Every slide is a full-bleed photo with white serif text laid over it. The photo carries as much of the message as the words, so each slide you write needs a photo note (see the output format).
 
+## Format is fixed, text styles are not
+
+Her carousels are photos plus text only, made in an edits app. Do not change that format and do not add diagrams, icons or text-only colour slides. Offer her different text templates over the same photos: her feed style (white serif, blush accent word), editorial caption, sticky note card, poster capitals, big centred quote, and a cream caption bar under the photo. The Creative Studio artifact has all six plus two older ones.
+
 ## Personal story shape (her best newest carousel)
 
 Fear in her own words ("I genuinely thought makeup didn't suit me") then concrete symptoms (muddy contour, harsh liner, eyes looking smaller), then the cause (tutorials made on other faces, no representation), then the turn ("different does not mean less beautiful"), then permission and a share ask ("send this to another Asian woman who grew up feeling this way"). Use it for any story or "you were never bad at makeup" idea, with true details supplied by Hong only.

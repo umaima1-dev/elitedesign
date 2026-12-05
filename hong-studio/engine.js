@@ -8,12 +8,14 @@
   const LABEL = "'Jost','Helvetica Neue',Arial,sans-serif";
 
   const LOOKS = [
-    { id: "linen", name: "Linen", sub: "Light and editorial, one oxblood word" },
-    { id: "oxblood", name: "Oxblood", sub: "Deep red, her signature colour" },
-    { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text" },
-    { id: "box", name: "Photo and box", sub: "Black text box over your photo" },
-    { id: "kit", name: "Brand kit", sub: "Linen, oxblood and champagne from her brand kit" },
-    { id: "feed", name: "Hong's feed", sub: "Her posted style: dark photo, white serif, blush accents" }
+    { id: "feed", name: "Her feed", sub: "Dark photo, white serif, blush accents (how she posts now)" },
+    { id: "editorial", name: "Editorial caption", sub: "Bright photo, text bottom-left beside a thin rule" },
+    { id: "note", name: "Sticky note", sub: "A cream note card taped over the photo" },
+    { id: "poster", name: "Poster", sub: "Giant stacked capitals on a maroon-washed photo" },
+    { id: "quote", name: "Big quote", sub: "One centred italic line over the photo" },
+    { id: "bar", name: "Caption bar", sub: "Photo on top, cream bar with the words below" },
+    { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text from the bottom" },
+    { id: "box", name: "Photo and box", sub: "Black text box over your photo" }
   ];
   const SCHEME = {
     linen: { bg: C.linen, ink: C.ink, body: C.charcoal, em: C.oxblood, label: "#7A6358", line: "rgba(20,16,16,.16)", foot: "#7A6358" },
@@ -179,8 +181,137 @@
   }
   const LATO = "'Lato','Helvetica Neue',Arial,sans-serif";
 
+
+  /* ---------- Photo templates: photo + text only, the way her feed is built ---------- */
+  const SERIF = "'Instrument Serif',Georgia,serif", ITALIC = "'Playfair Display',Georgia,serif", BELL = "Belleza,Optima,sans-serif";
+  const OX = C.oxblood, BLUSH = C.blush, INK = C.ink, CHAR = C.charcoal;
+  function pWrap(ctx, text, size, maxW, fam, ls, efam, wt) {
+    const f = em => em ? "italic 400 " + size + "px " + (efam || fam) : (wt || 400) + " " + size + "px " + fam;
+    ctx.letterSpacing = ls + "px"; ctx.font = f(0); const sw = ctx.measureText(" ").width;
+    const lines = [];
+    String(text || "").split("\n").forEach(para => {
+      const words = []; let cur = null;
+      runs(para).forEach(r => r.t.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) { cur = null; return; } if (!cur) { cur = { segs: [], w: 0 }; words.push(cur); } cur.segs.push([p, r.em]); }));
+      words.forEach(w => { w.w = w.segs.reduce((a, [t, em]) => { ctx.font = f(em); return a + ctx.measureText(t).width; }, 0); });
+      let ln = { words: [], w: 0 };
+      words.forEach(w => { const add = (ln.words.length ? sw : 0) + w.w; if (ln.words.length && ln.w + add > maxW) { lines.push(ln); ln = { words: [w], w: w.w }; } else { ln.words.push(w); ln.w += add; } });
+      if (ln.words.length) lines.push(ln);
+    });
+    ctx.letterSpacing = "0px"; return { lines, sw, f, size };
+  }
+  function pFit(ctx, text, max, min, maxW, maxLines, fam, ls, efam, wt) { let s = max, L; for (; s >= min; s -= 2) { L = pWrap(ctx, text, s, maxW, fam, ls, efam, wt); if (L.lines.length <= maxLines) break; } return L; }
+  function pBlock(ctx, L, x, y, lh, col, em, align, maxW, ls) {
+    ctx.letterSpacing = (ls || 0) + "px";
+    L.lines.forEach((ln, i) => { let cx = align === "center" ? x + (maxW - ln.w) / 2 : x; const b = y + i * L.size * lh + L.size * 0.86; ln.words.forEach(w => { w.segs.forEach(([t, e]) => { ctx.font = L.f(e); ctx.fillStyle = e ? em : col; ctx.fillText(t, cx, b); cx += ctx.measureText(t).width; }); cx += L.sw; }); });
+    ctx.letterSpacing = "0px"; return L.lines.length * L.size * lh;
+  }
+  const pH = (L, lh) => L ? L.lines.length * L.size * lh : 0;
+  function pFoot(ctx, i, n, col, o) {
+    setFont(ctx, LABEL, 22, 500); spacing(ctx, 3); ctx.fillStyle = col;
+    ctx.fillText((o.handle || "@honglemakeupartist").toUpperCase(), 96, 1288);
+    const r = i === 0 ? "SWIPE  →" : pad2(i + 1) + " / " + pad2(n); ctx.fillText(r, W - 96 - ctx.measureText(r).width, 1288); spacing(ctx, 0);
+  }
+  function pPhoto(ctx, img, s, x, y, w, h) {
+    if (img) cover(ctx, img, x, y, w, h, s.fy == null ? 0.3 : s.fy, s.zoom, s.fx);
+    else { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#C7B9B2"); g.addColorStop(1, "#8D7A71"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); }
+  }
+  // fields shared by every template: list items become numbered lines of body text
+  function tf(s, o) {
+    const label = sub(s.kicker || "", o).trim();
+    const title = sub(s.title || "", o);
+    let body = sub(s.body || "", o);
+    if (s.type === "list" && s.items && s.items.length) body = s.items.filter(Boolean).map((t, k) => (k + 1) + "   " + sub(t, o)).join("\n");
+    return { label, title, body, cover: s.type === "cover", cta: s.type === "cta" };
+  }
+  const T = {
+    // Editorial caption: bright photo, text bottom-left beside a thin rule
+    editorial(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.42, 0, H); g.addColorStop(0, "rgba(20,12,12,0)"); g.addColorStop(1, "rgba(20,12,12,.78)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.42, W, H * 0.58);
+      ctx.fillStyle = "rgba(20,12,12,.08)"; ctx.fillRect(0, 0, W, H);
+      const x = 140, mw = 800;
+      const Tt = pFit(ctx, f.title, f.cover ? 112 : 88, 52, mw, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 38, 28, mw - 20, 7, BODY, 0.2, BODY, 300) : null;
+      const th = pH(Tt, 1.08), bh = pH(B, 1.5), total = (f.label ? 64 : 0) + th + (B ? 30 + bh : 0);
+      let y = Math.max(120, 1160 - total);
+      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(96, y, 3, total);
+      if (f.label) { setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = BLUSH; ctx.fillText(f.label.toUpperCase(), x, y + 24); spacing(ctx, 0); y += 64; }
+      pBlock(ctx, Tt, x, y, 1.08, "#fff", BLUSH, "left", mw, 0); y += th;
+      if (B) { y += 30; pBlock(ctx, B, x, y, 1.5, "#F3EBE6", BLUSH, "left", mw, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    },
+    // Sticky note: a cream card taped over a bright photo
+    note(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H); ctx.fillStyle = "rgba(30,18,16,.16)"; ctx.fillRect(0, 0, W, H);
+      const cw = 800, pad = 64;
+      const Tt = pFit(ctx, f.title, f.cover ? 96 : 74, 44, cw - pad * 2, 5, SERIF, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 38, 28, cw - pad * 2, 8, BODY, 0.1, BODY, 300) : null;
+      const th = pH(Tt, 1.1), bh = pH(B, 1.5);
+      const ch = pad * 2 + (f.label ? 54 : 0) + th + (B ? 28 + bh : 0) + (f.cta ? 70 : 0);
+      const cx = (W - cw) / 2, cy = Math.max(110, 1150 - ch), tilt = s.tilt != null ? s.tilt : (i % 2 ? 1.2 : -1.2);
+      ctx.save(); ctx.translate(W / 2, cy + ch / 2); ctx.rotate(tilt * Math.PI / 180); ctx.translate(-W / 2, -(cy + ch / 2));
+      ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; ctx.fillStyle = "rgba(249,242,229,.96)"; ctx.fillRect(cx, cy, cw, ch); ctx.shadowColor = "transparent";
+      ctx.fillStyle = "rgba(166,137,121,.55)"; ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-2 * Math.PI / 180); ctx.fillRect(-90, -22, 180, 44); ctx.restore();
+      let y = cy + pad;
+      if (f.label) { setFont(ctx, LABEL, 22, 500); spacing(ctx, 5); ctx.fillStyle = "#8A6E5F"; ctx.fillText(f.label.toUpperCase(), cx + pad, y + 18); spacing(ctx, 0); y += 54; }
+      pBlock(ctx, Tt, cx + pad, y, 1.1, INK, OX, "left", cw - pad * 2, 0); y += th;
+      if (B) { y += 28; pBlock(ctx, B, cx + pad, y, 1.5, CHAR, OX, "left", cw - pad * 2, 0.1); y += bh; }
+      if (f.cta) { setFont(ctx, ITALIC, 40, 400, "italic"); ctx.fillStyle = OX; ctx.fillText("Hong x", cx + pad, y + 56); }
+      ctx.restore(); pFoot(ctx, i, n, "rgba(255,255,255,.85)", o);
+    },
+    // Poster: giant stacked uppercase lines over a maroon-washed photo
+    poster(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      ctx.fillStyle = "rgba(61,13,13," + (s.wash == null ? 0.55 : s.wash) + ")"; ctx.fillRect(0, 0, W, H);
+      const toks = []; runs(f.title).forEach(r => r.t.split(/\s+/).filter(Boolean).forEach(w => toks.push({ w, em: r.em })));
+      const lines = []; let cur = null;
+      toks.forEach(t => { if (t.em) { lines.push({ t: t.w, i: true }); cur = null; } else if (cur && (cur.t + " " + t.w).length <= 13) { cur.t += " " + t.w; } else { cur = { t: t.w }; lines.push(cur); } });
+      const x = 96, mw = W - 192; let size = f.cover ? 190 : 150;
+      const meas = () => lines.some(l => { ctx.font = (l.i ? "italic 400 " + size + "px " + ITALIC : "400 " + size + "px " + BELL); spacing(ctx, l.i ? 0 : 2); return ctx.measureText(l.i ? l.t : l.t.toUpperCase()).width > mw; });
+      while (size > 48 && (meas() || lines.length * size * 1.02 > 640)) size -= 4;
+      const lh = size * 1.02;
+      const B = f.body ? pFit(ctx, f.body, 40, 28, mw - 80, 6, BODY, 0.2, BODY, 300) : null;
+      const total = lines.length * lh + (f.label ? 70 : 0) + (B ? 40 + pH(B, 1.5) : 0) + (f.cta ? 116 : 0);
+      let y = Math.max(130, (1236 - total) / 2 + 30);
+      if (f.label) { setFont(ctx, LABEL, 26, 500); spacing(ctx, 7); ctx.fillStyle = BLUSH; ctx.fillText(f.label.toUpperCase(), x, y + 20); y += 70; }
+      lines.forEach(l => { ctx.font = (l.i ? "italic 400 " + size + "px " + ITALIC : "400 " + size + "px " + BELL); spacing(ctx, l.i ? 0 : 2); ctx.fillStyle = l.i ? BLUSH : "#F6F3ED"; ctx.fillText(l.i ? l.t : l.t.toUpperCase(), x, y + size * 0.86); y += lh; });
+      spacing(ctx, 0);
+      if (B) { y += 40; y += pBlock(ctx, B, x, y, 1.5, "#F1E6DF", BLUSH, "left", mw, 0.2); }
+      if (f.cta) { y += 40; const t = (o.handle || "@honglemakeupartist").toUpperCase(); setFont(ctx, LABEL, 30, 500); spacing(ctx, 3); const w = ctx.measureText(t).width + 88; ctx.fillStyle = "#F9F2E5"; ctx.beginPath(); ctx.roundRect(x, y, w, 78, 39); ctx.fill(); ctx.fillStyle = OX; ctx.fillText(t, x + 44, y + 50); spacing(ctx, 0); }
+      pFoot(ctx, i, n, "rgba(246,243,237,.8)", o);
+    },
+    // Caption bar: the photo on top, a cream bar with the words underneath
+    bar(ctx, s, i, n, o, img) {
+      const f = tf(s, o); const ph = 760;
+      ctx.fillStyle = "#F9F2E5"; ctx.fillRect(0, 0, W, H); pPhoto(ctx, img, s, 0, 0, W, ph);
+      const x = 96, mw = W - 192; let y = ph + 54;
+      if (f.label) { setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = "#8A6E5F"; ctx.fillText(f.label.toUpperCase(), x, y + 22); spacing(ctx, 0); y += 50; }
+      const Tt = pFit(ctx, f.title, f.cover ? 84 : 70, 44, mw, 3, SERIF, 0, ITALIC);
+      y += pBlock(ctx, Tt, x, y, 1.06, INK, OX, "left", mw, 0);
+      if (f.body) { const B = pFit(ctx, f.body, 34, 26, mw, Math.max(2, Math.floor((1240 - y - 20) / 46)), BODY, 0.1, BODY, 300); y += 16; pBlock(ctx, B, x, y, 1.4, CHAR, OX, "left", mw, 0.1); }
+      setFont(ctx, LABEL, 22, 500); spacing(ctx, 3); ctx.fillStyle = "#8A6E5F"; ctx.fillText((o.handle || "@honglemakeupartist").toUpperCase(), 96, 1300);
+      const r = i === 0 ? "SWIPE  →" : pad2(i + 1) + " / " + pad2(n); ctx.fillText(r, W - 96 - ctx.measureText(r).width, 1300); spacing(ctx, 0);
+    },
+    // Big quote: one line of italic serif, centred over a softly darkened photo
+    quote(ctx, s, i, n, o, img) {
+      const f = tf(s, o); pPhoto(ctx, img, s, 0, 0, W, H);
+      ctx.fillStyle = "rgba(24,14,14," + (s.wash == null ? 0.46 : s.wash) + ")"; ctx.fillRect(0, 0, W, H);
+      const mw = 840, x = (W - mw) / 2;
+      const Tt = pFit(ctx, f.title, f.cover ? 124 : 104, 52, mw, 6, ITALIC, 0, ITALIC);
+      const B = f.body ? pFit(ctx, f.body, 36, 28, mw - 40, 6, BODY, 0.2, BODY, 300) : null;
+      const total = 120 + pH(Tt, 1.12) + (B ? 44 + pH(B, 1.5) : 0) + (f.label ? 70 : 0);
+      let y = Math.max(110, (1236 - total) / 2);
+      setFont(ctx, SERIF, 190, 400); ctx.fillStyle = BLUSH; const q = "“"; ctx.fillText(q, (W - ctx.measureText(q).width) / 2, y + 120); y += 120;
+      y += pBlock(ctx, Tt, x, y, 1.12, "#FFFFFF", BLUSH, "center", mw, 0);
+      if (f.label) { y += 26; setFont(ctx, LABEL, 24, 500); spacing(ctx, 6); ctx.fillStyle = "#F1E6DF"; const t = f.label.toUpperCase(), w = ctx.measureText(t).width; ctx.fillText(t, (W - w) / 2, y + 22); spacing(ctx, 0); y += 44; }
+      if (B) { y += 26; pBlock(ctx, B, x + 20, y, 1.5, "#F4ECE7", BLUSH, "center", mw - 40, 0.2); }
+      pFoot(ctx, i, n, "rgba(255,255,255,.8)", o);
+    }
+  };
+
   function draw(ctx, lookId, slides, i, o) {
     o = o || {};
+    if (T[lookId]) { const s = slides[i]; const img = s.photo && o.photo ? o.photo(s.photo) : null; ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; T[lookId](ctx, s, i, slides.length, o, img); ctx.restore(); return; }
     if (lookId === "kit") return drawKit(ctx, slides, i, o);
     const s = slides[i], n = slides.length, sc = SCHEME[lookId] || SCHEME.linen;
     const photoLook = lookId === "studio" || lookId === "box" || lookId === "feed";
