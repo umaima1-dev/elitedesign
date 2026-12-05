@@ -11,12 +11,14 @@
     { id: "linen", name: "Linen", sub: "Light and editorial, one oxblood word" },
     { id: "oxblood", name: "Oxblood", sub: "Deep red, her signature colour" },
     { id: "studio", name: "Studio photo", sub: "Full-bleed photo, white serif text" },
-    { id: "box", name: "Photo and box", sub: "Black text box over your photo" }
+    { id: "box", name: "Photo and box", sub: "Black text box over your photo" },
+    { id: "feed", name: "Hong's feed", sub: "Her posted style: dark photo, white serif, blush accents" }
   ];
   const SCHEME = {
     linen: { bg: C.linen, ink: C.ink, body: C.charcoal, em: C.oxblood, label: "#7A6358", line: "rgba(20,16,16,.16)", foot: "#7A6358" },
     oxblood: { bg: C.oxblood, ink: "#F6F3ED", body: "#EBDCD6", em: "#F2C9C0", label: "#D9B8AD", line: "rgba(246,243,237,.28)", foot: "#D9B8AD" },
     studio: { ink: "#FFFFFF", body: "#F7F1EC", em: C.blush, label: "#F1E6DF", line: "rgba(255,255,255,.35)", foot: "rgba(255,255,255,.8)" },
+    feed: { ink: "#FFFFFF", body: "#F4ECE7", em: C.blush, label: "#F1E6DF", line: "rgba(255,255,255,.35)", foot: "rgba(255,255,255,.78)" },
     box: { ink: "#FFFFFF", body: "#F1EAE5", em: C.blush, label: "#E6D9D1", line: "rgba(255,255,255,.3)", foot: "rgba(255,255,255,.8)", box: "#0B0909" }
   };
 
@@ -70,28 +72,28 @@
       });
     });
   }
-  function cover(ctx, img, x, y, w, h, fy) {
+  function cover(ctx, img, x, y, w, h, fy, zoom, fx) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!iw || !ih) return;
-    const k = Math.max(w / iw, h / ih), dw = iw * k, dh = ih * k;
+    const k = Math.max(w / iw, h / ih) * (zoom || 1), dw = iw * k, dh = ih * k;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) * (fy == null ? 0.5 : fy), dw, dh); ctx.restore();
+    ctx.drawImage(img, x + (w - dw) * (fx == null ? 0.5 : fx), y + (h - dh) * (fy == null ? 0.5 : fy), dw, dh); ctx.restore();
   }
   const isNum = k => /^\d{1,2}$/.test(String(k || "").trim());
 
   function draw(ctx, lookId, slides, i, o) {
     o = o || {};
     const s = slides[i], n = slides.length, sc = SCHEME[lookId] || SCHEME.linen;
-    const photoLook = lookId === "studio" || lookId === "box";
+    const photoLook = lookId === "studio" || lookId === "box" || lookId === "feed";
     const img = s.photo && o.photo ? o.photo(s.photo) : null;
     ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
 
     // background
     let panel = 0;
     if (photoLook) {
-      if (img) cover(ctx, img, 0, 0, W, H, 0.3);
+      if (img) cover(ctx, img, 0, 0, W, H, s.fy == null ? 0.3 : s.fy, s.zoom, s.fx);
       else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C7B9B2"); g.addColorStop(1, "#8D7A71"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-      ctx.fillStyle = lookId === "box" ? "rgba(20,16,16,.12)" : "rgba(20,16,16,.34)"; ctx.fillRect(0, 0, W, H);
-      if (lookId === "studio") { const g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, "rgba(10,8,8,.62)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7); }
+      ctx.fillStyle = lookId === "box" ? "rgba(20,16,16,.12)" : lookId === "feed" ? "rgba(34,24,22," + (s.wash == null ? 0.38 : s.wash) + ")" : "rgba(20,16,16,.34)"; ctx.fillRect(0, 0, W, H);
+      if (lookId === "studio" || lookId === "feed") { const g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, "rgba(10,8,8,0)"); g.addColorStop(1, lookId === "feed" ? "rgba(10,8,8,.8)" : "rgba(10,8,8,.62)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7); }
     } else {
       ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
       if (img) { panel = 620; cover(ctx, img, 0, 0, W, panel, 0.28); if (lookId === "oxblood") { ctx.fillStyle = "rgba(61,13,13,.28)"; ctx.fillRect(0, 0, W, panel); } }
@@ -103,6 +105,7 @@
     const x0 = photoLook ? (W - tw) / 2 : 96;
     const parts = []; let total = 0;
     const gap = (a, b) => b;
+    if (s.quote) { parts.push({ kind: "quote", h: 96 }); total += 96; }
     const kick = sub(s.kicker, o);
     if (kick) {
       if (s.type === "point" && isNum(kick)) { parts.push({ kind: "num", h: 96, text: pad2(kick) }); total += 96 + 6; }
@@ -112,6 +115,7 @@
     const avail = photoLook ? 760 : (panel ? 420 : 780);
     const title = fit(ctx, sub(s.title, o), tcfg[0], tcfg[1], tw - (lookId === "box" ? 0 : 0), tcfg[2], avail * 0.62, HEAD, 400, 1.04);
     title.color = sc.ink; parts.push({ kind: "title", p: title, h: title.h }); total += title.h;
+    if (s.underline) { parts.push({ kind: "brush", h: 40 }); total += 40; }
     if (s.type === "list") {
       const items = (s.items || []).filter(Boolean).slice(0, 6);
       total += 36; parts.push({ kind: "gap", h: 36 });
@@ -121,9 +125,10 @@
       const body = fit(ctx, sub(s.body, o), bsize, 30, tw, 7, 420, BODY, 300, 1.5);
       body.color = sc.body; total += 34; parts.push({ kind: "gap", h: 34 }); parts.push({ kind: "body", p: body, h: body.h }); total += body.h;
     }
+    if (s.pill) { total += 30; parts.push({ kind: "gap", h: 30 }); parts.push({ kind: "pill", h: 76 }); total += 76; }
     const pad = lookId === "box" ? 56 : 0;
     let y;
-    if (photoLook) y = lookId === "box" ? (H - 150 - total - pad * 2) : (H - 190 - total);
+    if (photoLook) y = lookId === "box" ? (H - 150 - total - pad * 2) : lookId === "feed" ? (s.top ? 150 : H - 170 - total) : (H - 190 - total);
     else if (panel) y = panel + 64;
     else y = Math.max(170, (H - 90 - 170 - total) / 2 + 150);
     if (lookId === "box") {
@@ -140,6 +145,9 @@
       } else if (pt.kind === "title") { drawLines(ctx, pt.p, x0, y, tw, align, sc, HEAD, 400); y += pt.h; }
       else if (pt.kind === "body") { drawLines(ctx, pt.p, x0, y, tw, align, sc, BODY, 300); y += pt.h; }
       else if (pt.kind === "gap") { y += pt.h; }
+      else if (pt.kind === "quote") { setFont(ctx, HEAD, 170, 400, "normal"); ctx.fillStyle = sc.em; const w = ctx.measureText("\u201C").width; ctx.fillText("\u201C", align === "center" ? x0 + (tw - w) / 2 : x0, y + 130); y += pt.h; }
+      else if (pt.kind === "brush") { ctx.save(); ctx.strokeStyle = sc.em; ctx.lineCap = "round"; ctx.lineWidth = 9; ctx.globalAlpha = 0.9; const cx0 = x0 + tw * 0.28, cx1 = x0 + tw * 0.72, by = y + 20; ctx.beginPath(); ctx.moveTo(cx0, by + 4); ctx.quadraticCurveTo((cx0 + cx1) / 2, by - 8, cx1, by + 2); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx0 + 40, by + 12); ctx.quadraticCurveTo((cx0 + cx1) / 2, by + 4, cx1 - 30, by + 10); ctx.stroke(); ctx.restore(); y += pt.h; }
+      else if (pt.kind === "pill") { const t = o.handle || "@honglemakeupartist"; setFont(ctx, LABEL, 34, 500); spacing(ctx, 1); const w = ctx.measureText(t).width + 70; const px = x0 + (tw - w) / 2; ctx.fillStyle = sc.em; ctx.beginPath(); ctx.roundRect(px, y, w, 64, 32); ctx.fill(); ctx.fillStyle = "#2A1A1A"; ctx.fillText(t, px + 35, y + 43); spacing(ctx, 0); y += pt.h; }
       else if (pt.kind === "item") {
         const idx = parts.filter(q => q.kind === "item").indexOf(pt) + 1;
         ctx.strokeStyle = sc.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + tw, y); ctx.stroke();
