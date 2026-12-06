@@ -11,20 +11,26 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:28px 18px 80px}
-h1{font:400 40px/1.1 "Instrument Serif",serif;margin:0 0 6px}
+h1{font:400 46px/1.05 "Instrument Serif",serif;margin:0 0 6px}
 h2{font:700 13px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
 h3{margin:0 0 6px;font-size:16px}
 .sub{color:var(--mut);margin:0 0 22px;max-width:640px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(60,40,20,.04)}
 label{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
 input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--acc2);border-color:var(--acc)}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tab{flex:1 1 200px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit}
-.tab b{display:block;font-size:15px}.tab span{color:var(--mut);font-size:12.5px}
-.tab.on{border-color:var(--acc);background:var(--acc2)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.tab{position:relative;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px 14px 52px;cursor:pointer;font:inherit;line-height:1.35;transition:border-color .15s,background .15s,box-shadow .15s}
+.tab:hover{border-color:#d3c4b6}
+.tab .n{position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:#efe8dd;color:var(--mut);display:flex;align-items:center;justify-content:center;font:700 13px Inter}
+.tab b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.tab span.d{display:block;color:var(--mut);font-size:12.5px}
+.tab.on{border-color:var(--acc);background:#fff;box-shadow:0 0 0 3px var(--acc2)}
+.tab.on .n{background:var(--acc);color:#fff}
+.eyebrow{font:700 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+button,input,textarea,select{font-family:inherit}
 button.btn{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:600 14px Inter;cursor:pointer}
 button.btn:disabled{opacity:.5;cursor:default}
 button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
@@ -54,6 +60,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4efe8
 </head>
 <body>
 <div class="wrap">
+<div class="eyebrow">AI Savvy Founders</div>
 <h1>Viral Ideas Finder</h1>
 <p class="sub">Pull what is going viral on Instagram right now, then turn it into reel and carousel ideas written for your niche. Pick one of three sources, run it, and get the formats, layouts and step-by-step instructions to copy.</p>
 
@@ -74,9 +81,9 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4efe8
 </div>
 
 <div class="tabs" id="tabs">
-  <button class="tab on" data-t="comp"><b>1. Competitors</b><span>Your own list, or let Apify find them and Claude qualify them</span></button>
-  <button class="tab" data-t="tag"><b>2. Hashtags</b><span>Claude suggests them, or type your own</span></button>
-  <button class="tab" data-t="coach"><b>3. Coaches</b><span>An editable watch list of accounts that post viral formats</span></button>
+  <button class="tab on" data-t="comp"><i class="n" style="font-style:normal">1</i><b>Competitors</b><span class="d">Your own list, or let Apify find them and Claude qualify them</span></button>
+  <button class="tab" data-t="tag"><i class="n" style="font-style:normal">2</i><b>Hashtags</b><span class="d">Claude suggests them, or type your own</span></button>
+  <button class="tab" data-t="coach"><i class="n" style="font-style:normal">3</i><b>Coaches</b><span class="d">An editable watch list of accounts that post viral formats</span></button>
 </div>
 
 <div class="card" id="p-comp">
