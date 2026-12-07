@@ -68,6 +68,38 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ox);outline-offs
 .kw input{width:auto}
 dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialog::backdrop{background:rgba(20,16,16,.5)}
 @media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}.side{flex-direction:row;flex-wrap:wrap;padding:12px;align-items:center}.sub,.foot{display:none}.brand{font-size:20px;margin-right:8px}.main{padding:18px 14px 50px}.r2,.r3{grid-template-columns:1fr}.ed.on{grid-template-columns:1fr}.strip{flex-direction:row;max-height:none}.th{width:64px;flex:none}.page h2{font-size:30px}}
+
+/* ---- Find ideas ---- */
+#p-find .vrow{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#p-find .card{margin-bottom:16px}
+#p-find .vh{font-family:Jost,sans-serif;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--char);margin:0 0 10px}
+#p-find h3{font-size:24px;margin-bottom:4px}
+#p-find .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+#p-find .vtab{position:relative;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:14px 16px 14px 52px;cursor:pointer;line-height:1.35}
+#p-find .vtab .n{position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--champ);color:var(--char);display:flex;align-items:center;justify-content:center;font:500 13px Jost,sans-serif}
+#p-find .vtab b{display:block;font-family:Jost,sans-serif;font-weight:500;font-size:15px}
+#p-find .vtab .d{display:block;color:var(--char);font-size:12.5px}
+#p-find .vtab.on{border-color:var(--ox);box-shadow:0 0 0 3px #f1dcd6}
+#p-find .vtab.on .n{background:var(--ox);color:#fff}
+#p-find .inl{display:flex;gap:8px}#p-find .inl input{flex:1}
+#p-find .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#p-find .chip{display:inline-flex;align-items:center;gap:6px;background:#f1dcd6;border-radius:99px;padding:5px 6px 5px 12px;font-size:13px}
+#p-find .chip button{border:0;background:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1;color:var(--ox)}
+#p-find .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eee;color:#444}
+#p-find .ok{background:#dff1e6;color:#2f7a4f}#p-find .bad{background:#fbe0da;color:var(--ox)}#p-find .wn{background:#fbecd2;color:#a8650c}
+#p-find .status{font-size:14px;margin:10px 0;min-height:20px}
+#p-find .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+#p-find .post{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:14px}
+#p-find .post .h{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;align-items:center}
+#p-find .post .m{color:var(--char);font-size:12.5px;margin-top:6px}
+#p-find .post a{color:var(--ox);font-weight:700;text-decoration:none}
+#p-find .pat{border-left:4px solid var(--ox);padding-left:14px;margin:18px 0}
+#p-find .pat ol,#p-find .post ol,#p-find .post ul,#p-find .pat ul{margin:6px 0 10px 20px;padding:0}
+#p-find .k{font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--char);margin:10px 0 2px}
+#p-find .cand{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-family:inherit;font-size:14px;color:var(--ink)}
+#p-find .cand input{width:auto;margin-top:4px}
+#p-find .hide{display:none}
+#p-find pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--champ);padding:10px;border-radius:8px;max-height:220px;overflow:auto}
 </style>
 </head>
 <body>
@@ -75,7 +107,8 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
   <nav class="side">
     <div class="brand">Hong Le<br><i>Creative Studio</i></div>
     <div class="sub">for @honglemakeupartist</div>
-    <button class="tab on" data-tab="car">Carousels</button>
+    <button class="tab on" data-tab="find">Find ideas</button>
+    <button class="tab" data-tab="car">Carousels</button>
     <button class="tab" data-tab="cap">Captions</button>
     <button class="tab" data-tab="hook">Hooks and scripts</button>
     <button class="tab" data-tab="voice">Voice and rules</button>
@@ -84,8 +117,86 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
   <main class="main">
     <div id="gmsg" class="msg"></div>
 
+    <!-- FIND IDEAS -->
+<section class="page on" id="p-find">
+<h2>Find <i>viral ideas</i></h2>
+<p class="lead">Pull what is going viral on Instagram right now, then get three reel ideas and three carousel ideas for Asian makeup education, tagged reach (to grow) or sell (for the course). One click sends an idea into the carousel designer or the script writer.</p>
+
+<div class="card">
+  <h4 class="vh">Your niche</h4>
+  <label for="vf-niche">Business notes (already filled in for Hong, edit anytime)</label>
+  <textarea id="vf-niche" placeholder=""></textarea>
+  <div class="inl" style="margin-top:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn ghost sm" id="vf-readNiche">Refresh niche summary</button>
+    <span class="note" id="vf-nicheOut"></span>
+  </div>
+  <div class="vrow" style="margin-top:16px">
+    <div><label for="vf-limit">Posts per source (max 15)</label><input id="vf-limit" type="number" min="3" max="15" value="10"></div>
+    <div><label for="vf-days">Look back (days, max 7)</label><input id="vf-days" type="number" min="1" max="7" value="3"></div>
+    <div><label for="vf-ctype">Posts to scrape</label><select id="vf-ctype"><option value="both">Reels and carousels</option><option value="reel">Reels only</option><option value="carousel">Carousels only</option></select></div>
+  </div>
+  <div class="status" id="vf-conn"></div>
+</div>
+
+<div class="tabs" id="vf-tabs">
+  <button class="vtab on" data-t="comp"><i class="n" style="font-style:normal">1</i><b>Competitors</b><span class="d">Your own list, or let Apify find them and Claude qualify them</span></button>
+  <button class="vtab" data-t="tag"><i class="n" style="font-style:normal">2</i><b>Hashtags</b><span class="d">Claude suggests them, or type your own</span></button>
+  <button class="vtab" data-t="coach"><i class="n" style="font-style:normal">3</i><b>Coaches</b><span class="d">An editable watch list of accounts that post viral formats</span></button>
+</div>
+
+<div class="card" id="vf-p-comp">
+  <h3>Competitor accounts</h3>
+  <p class="note">Add accounts by hand, or find them automatically. Pre-loaded with the two creators Hong loves. Add more, or let Apify find similar Asian makeup educators.</p>
+  <div class="inl"><input id="vf-compIn" placeholder="@username or instagram link"><button class="btn ghost" id="vf-compAdd">Add</button></div>
+  <div class="chips" id="vf-compChips"></div>
+  <div class="inl" style="flex-wrap:wrap">
+    <button class="btn ghost" id="vf-compFind">Find competitors with Apify</button>
+    <span class="note">Uses your niche above. Roughly $0.05 to $0.10 per search.</span>
+  </div>
+  <div id="vf-cands"></div>
+</div>
+
+<div class="card hide" id="vf-p-tag">
+  <h3>Hashtags</h3>
+  <p class="note">One tag per chip. Single words or short tags work best. Keep it to 3 to 6 tags.</p>
+  <div class="inl"><input id="vf-tagIn" placeholder="#eyelidtape"><button class="btn ghost" id="vf-tagAdd">Add</button></div>
+  <div class="chips" id="vf-tagChips"></div>
+  <button class="btn ghost" id="vf-tagSuggest">Suggest hashtags with Claude</button>
+</div>
+
+<div class="card hide" id="vf-p-coach">
+  <h3>Coach watch list</h3>
+  <p class="note">Growth and content coaches whose posts show which formats are working right now. Their formats get adapted to Asian makeup. Edit freely, aim for 8 to 9 accounts.</p>
+  <div class="inl"><input id="vf-coachIn" placeholder="@username or instagram link"><button class="btn ghost" id="vf-coachAdd">Add</button></div>
+  <div class="chips" id="vf-coachChips"></div>
+</div>
+
+<div class="card">
+  <div class="inl" style="align-items:center;flex-wrap:wrap">
+    <button class="btn" id="vf-run">Run this source</button>
+    <span class="note" id="vf-cost"></span>
+  </div>
+  <div class="status" id="vf-status"></div>
+  <details id="vf-dbg" class="hide"><summary>Technical details</summary><pre id="vf-dbgout"></pre></details>
+</div>
+
+<div id="vf-results" class="hide">
+  <div class="card">
+    <h4 class="vh">Posts found</h4>
+    <p class="note" id="vf-resNote"></p>
+    <div class="grid" id="vf-postGrid"></div>
+    <div style="margin-top:14px"><button class="btn" id="vf-analyse">Turn these into reel and carousel ideas for Hong</button></div>
+    <div class="status" id="vf-aStatus"></div>
+  </div>
+</div>
+<div id="vf-report" class="hide card"></div>
+</div>
+
+
+</section>
+
     <!-- CAROUSELS -->
-    <section class="page on" id="p-car">
+    <section class="page" id="p-car">
       <h2>Carousels, <i>written and designed</i></h2>
       <p class="lead">Give it a topic. It writes the slides in your voice, lays them out in your colours, and you download the PNGs. Everything is editable.</p>
       <div class="card">
@@ -193,5 +304,6 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
 <script src="photos.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="finder.js"></script>
 </body>
 </html>
