@@ -111,6 +111,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
     <button class="tab" data-tab="car">Carousels</button>
     <button class="tab" data-tab="cap">Captions</button>
     <button class="tab" data-tab="hook">Hooks and scripts</button>
+    <button class="tab" data-tab="video">Video edit</button>
     <button class="tab" data-tab="voice">Voice and rules</button>
     <div class="foot">Built by AI Savvy Founders</div>
   </nav>
@@ -282,6 +283,27 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
       <div class="out" id="s-out"></div>
     </section>
 
+    <!-- VIDEO EDIT -->
+    <section class="page" id="p-video">
+      <h2>Video <i>edit plan</i></h2>
+      <p class="lead">Tell it what is in your raw clip. It writes the hook, cut points, captions, B-roll and sound, then gives you one prompt to paste into Claude Code or Cowork, where your video skill does the cutting and export.</p>
+      <div class="card">
+        <div class="row r2">
+          <div><label>What is in the raw clip</label><textarea id="ve-notes" style="min-height:140px" placeholder="e.g. 45s talking to camera, tape demo on a model's left eye from 0:12, I fumble the line at 0:30, good close-up at 0:38"></textarea></div>
+          <div><label>Reel idea or hook (optional)</label><textarea id="ve-idea" style="min-height:140px" placeholder="Paste an idea from Find ideas, or write your own"></textarea></div>
+        </div>
+        <div class="row r3" style="margin-top:14px">
+          <div><label>Edit style</label><select id="ve-style"><option>Clean and polished (short clips, almost no pitch)</option><option>Big sister talking to camera</option><option>POV with text on screen</option><option>Tape demo, before and after</option><option>Bridal goodbye</option></select></div>
+          <div><label>Versions for trial reels</label><select id="ve-ver"><option value="1">1 version</option><option value="3">3 versions</option><option value="5">5 versions</option><option value="10">10 versions</option></select></div>
+          <div><label>Captions</label><select id="ve-cap"><option>Bold, word by word</option><option>Two lines, clean</option><option>Highlighted keywords</option><option>No captions</option></select></div>
+        </div>
+        <div style="margin-top:14px"><label>Name of your video skill in Claude Code or Cowork</label><input id="ve-skill" placeholder="video-editor" value="video-editor"></div>
+        <div class="acts"><button class="btn" id="ve-go">Build the edit plan</button></div>
+        <div id="ve-msg" class="msg"></div>
+      </div>
+      <div class="out" id="ve-out"></div>
+    </section>
+
     <!-- VOICE -->
     <section class="page" id="p-voice">
       <h2>Your voice <i>and rules</i></h2>
@@ -305,5 +327,6 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="finder.js"></script>
+<script src="video.js"></script>
 </body>
 </html>
