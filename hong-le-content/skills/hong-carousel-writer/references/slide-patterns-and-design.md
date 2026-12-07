@@ -61,7 +61,7 @@ Note: one line of text can repeat across consecutive slides over different photo
 - She tags brands by @handle when naming a product she uses. Ask Hong which products to name. Never invent products.
 - Parentheses for a quiet aside: "(not going to lie I've done this too)", "(Please avoid the eye area otherwise you will get eyeliner transfer)".
 - The last slide always does three things: reassures ("you're not bad at makeup"), introduces her ("Hi I'm Hong"), and asks for a follow and a share ("with your hooded eye sister").
-- Hashtags and the comment keyword live in the caption, not on slides.
+- Hashtags and any comment keyword live in the caption, not on slides.
 
 ## Brand kit (draft, November 2026, waiting for Hong's approval)
 
@@ -101,7 +101,7 @@ Colour mix for a set: 50% linen, 18% greige, 14% ink, 10% oxblood, 8% mocha.
 
 1. Hook on linen, one italic word in oxblood: "For makeup artists. You don't need more looks. You need to understand the eyes in your chair."
 2. Authority: studio photo under a maroon wash: "17 years of Asian bridal. Every technique, built for our features."
-3. Offer on oxblood, ending with her keyword: "The Ultimate Asian Makeup Course. 85 lessons. Over 20 hours. Lifetime access. Comment ULTIMATE"
+3. Offer on oxblood, ending with a follow, save or share ask (add a comment keyword only if Hong gives the current one): "The Ultimate Asian Makeup Course. 85 lessons. Over 20 hours. Lifetime access."
 
 **Two looks exist, and Hong has not said which leads**
 

@@ -1,5 +1,7 @@
 # Hong Le: 14 more on-niche captions (batch 2)
 
+> Note: comment keywords in these examples are history, not a list to reuse. Keywords change, so only use one if Hong gives the current keyword.
+
 Second scrape, May to Nov 2026. Seven carousels and seven reels that fit the education niche. Off-niche posts (sale picks, travel, proposal, bridal reveal, product promo) were left out on purpose so they do not pull the voice away from teaching. Match the shape of these, never copy the words. Three lines had a banned phrase and were lightly reworded here.
 
 ### DYd61kZj4Ei (12 images)

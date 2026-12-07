@@ -1,5 +1,7 @@
 # Batch 2: transcripts and on-screen text for 10 more reels
 
+> Note: comment keywords in these examples are history, not a list to reuse. Keywords change, so only use one if Hong gives the current keyword.
+
 Scraped 5 Dec 2026 with tubetext/instagram-reels-transcript. Auto-transcripts of people talking over music or in busy rooms are rough, so treat wording as approximate. On-screen text is the more reliable signal for these reels. Full captions are in `captions.md`.
 
 ## DZBO8c1zuQB (3.88M plays, 52,089 likes, 29s)

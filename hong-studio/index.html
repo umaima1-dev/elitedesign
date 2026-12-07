@@ -210,7 +210,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
             </div>
             <div class="row r2">
               <div><label>Goal</label><select id="c-goal"><option>Followers</option><option>Saves and shares</option><option>Conversation</option><option>Sell</option></select></div>
-              <div><label>Comment keyword</label><select id="c-kw"></select></div>
+              <div><label>Comment keyword (optional, type the current one)</label><input id="c-kw" placeholder="leave empty for none" maxlength="24"></div>
             </div>
           </div>
         </div>
@@ -255,7 +255,7 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
         <div class="row r3">
           <div><label>Post format</label><select id="k-format"><option>Reel</option><option>Carousel</option><option>Photo post</option></select></div>
           <div><label>Caption type</label><select id="k-type"><option value="auto">Pick for me</option><option value="intro">New-follower intro</option><option value="teach">Reframe and teach</option><option value="story">Personal story</option><option value="proof">Proof reel</option><option value="offer">Offer or launch</option></select></div>
-          <div><label>Comment keyword</label><select id="k-kw"></select></div>
+          <div><label>Comment keyword (optional, type the current one)</label><input id="k-kw" placeholder="leave empty for none" maxlength="24"></div>
         </div>
         <div style="margin-top:14px"><label>Script, slide text or idea</label><textarea id="k-src" style="min-height:140px"></textarea></div>
         <div style="margin-top:14px"><label>Offer details (only if selling)</label><input id="k-offer" placeholder="price, deadline, what is included"></div>
@@ -288,7 +288,6 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:620px;width:92vw}dialo
       <p class="lead">Every tool here writes from this. Read it, fix anything that is wrong, and the changes apply to everything you generate in this browser.</p>
       <div class="card"><label>Voice and rules</label><textarea id="v-voice" style="min-height:420px"></textarea></div>
       <div class="card" style="margin-top:16px"><label>Facts we are allowed to use</label><textarea id="v-facts" style="min-height:190px"></textarea></div>
-      <div class="card" style="margin-top:16px"><label>Comment keywords: turn on only the ones with a live link</label><div id="v-kws"></div><div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><input id="v-newkw" type="text" placeholder="Type your own keyword, e.g. GLOW" maxlength="24" style="flex:1;min-width:180px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input id="v-newlive" type="checkbox" checked style="width:auto">Link is live</label><button class="btn sm" id="v-addkw">Add keyword</button></div></div>
       <div class="acts"><button class="btn ghost" id="v-reset">Reset to original</button></div>
     </section>
   </main>

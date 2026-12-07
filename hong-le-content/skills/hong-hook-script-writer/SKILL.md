@@ -53,4 +53,4 @@ Script rules:
 
 ## Rules
 
-Australian English. No em dashes. Never use the phrase "most people". Never frame Asian features as a defect: the problem was never her audience's eyes, it was their education. Eyelid tape is a choice and a balance tool, not only for Asian eyes. Bridal bookings are closed, so do not point anyone to them. State no prices or results unless Hong has confirmed them.
+Australian English. No em dashes. Never include a comment keyword unless Hong gives the current one (keywords change). Never use the phrase "most people". Never frame Asian features as a defect: the problem was never her audience's eyes, it was their education. Eyelid tape is a choice and a balance tool, not only for Asian eyes. Bridal bookings are closed, so do not point anyone to them. State no prices or results unless Hong has confirmed them.

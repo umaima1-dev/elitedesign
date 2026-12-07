@@ -1,5 +1,7 @@
 # Hong Le: captions for the 12 top posts
 
+> Note: comment keywords in these examples are history, not a list to reuse. Keywords change, so only use one if Hong gives the current keyword.
+
 ## Dffrs5sk-Yz  (CAROUSEL, 12 slides)
 
 URL: https://www.instagram.com/p/Dffrs5sk-Yz/

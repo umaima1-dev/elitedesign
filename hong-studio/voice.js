@@ -1,4 +1,4 @@
-/* Hong Le's voice, facts and keywords. Built from her 12 top posts and her draft brand kit. */
+/* Hong Le's voice and facts. Built from her 12 top posts and her draft brand kit. */
 window.HONG = {
   voice: `Hong Le is an Australian makeup artist (Brisbane) with 17+ years of experience, a mum of two daughters, and the founder of the Ultimate Asian Makeup Course. She teaches Asian makeup techniques for hooded and monolid eyes to two audiences: Asian women who have struggled with makeup on their own features, and makeup artists who were never taught to work on Asian features.
 
@@ -33,18 +33,6 @@ NEVER
 - Course resources: Mastering Asian Eyes eBook, Bridal Prep Guide, bridal pricing guide.
 - The course covers lifting and defining monolid and hooded eyes, contouring for softer bone structures, colour matching Asian skin tones, breaking into photoshoot work, pricing services, and content creation from lighting to posting.
 - Her thesis: "It's not about changing someone's features. It's about understanding them." Cover line: "Your features were never the problem."`,
-
-  keywords: [
-    { word: "ULTIMATE", sends: "the Ultimate Asian Makeup Course link", live: true },
-    { word: "TAPE", sends: "her favourite eyelid tape links", live: true },
-    { word: "OVAL", sends: "eyelid tape links", live: true },
-    { word: "HOODED", sends: "free training", live: true },
-    { word: "CONTENT", sends: "the $37 content masterclass", live: true },
-    { word: "PANDA", sends: "eyelid tape links (her biggest comment driver)", live: false },
-    { word: "PARTIAL", sends: "the tape and tweezer link from one reel", live: false },
-    { word: "UNNY", sends: "one specific tape from @wcosmetics", live: false },
-    { word: "REPLAY", sends: "the January Bridal Masterclass replay", live: false }
-  ],
 
   covers: [
     "This is why makeup looks good on others but not on you (Asian features edition)",

@@ -58,25 +58,14 @@ Longer educational posts can end "With Love and Beauty, Hong x". Use it occasion
 - Ultimate Asian Makeup Course: 85 educational videos, over 20 hours of training, advanced Asian makeup techniques, business and content creation education, lifetime access. Regular price $799 AUD. Black Friday 2026 price was $297 AUD. Check the current price with Hong before quoting any price.
 - Course resources: Mastering Asian Eyes eBook, Bridal Prep Guide, bridal pricing guide.
 - Course covers: lifting and defining monolid and hooded eyes, contouring for softer bone structures, colour matching Asian skin tones, breaking into photoshoot work, pricing services, content creation from lighting to posting, using AI for captions.
-- Her comment keywords and what each sends:
-  - ULTIMATE: the Ultimate Asian Makeup Course link.
-  - TAPE or OVAL: eyelid tape links.
-  - HOODED: free training.
-  - CONTENT: the $37 content masterclass.
-  - PANDA: eyelid tape link (her biggest comment driver, 1,833 comments on one reel).
-  - PARTIAL: the tape and tweezer link used in one reel.
-  - UNNY: one specific tape from @wcosmetics (used on one post).
-  - GLOW: a D'Alba spray serum affiliate link from a Prime Day promo. Do not reuse, it is off-niche.
-  - REPLAY: the January Bridal Masterclass replay link (used on one reel).
-  - NANCY: one specific eyelid tape (used on one reel only, do not reuse).
-  Only offer a keyword whose link Hong has set up. Ask if unsure.
+- Comment keywords: Comment keywords change from time to time. Never invent one, never reuse one from her past posts or the example files (they are history, not a list), and use one only if Hong gives you the current keyword in the request. Otherwise end with a follow, save or share.
 - Her thesis, in her words: "It's not about changing someone's features. It's about understanding them." Cover line: "Your features were never the problem."
 
 ## Content patterns from her newest 20 posts
 
 - Top carousel by far (2,892 likes): a personal story. "I genuinely thought makeup just didn't suit me", the symptoms, growing up Vietnamese in Australia with no representation, "different does NOT mean less beautiful", ending "You were never the problem." Two other top carousels follow the same story to permission shape.
 - Top reel (3.88M plays): a POV with licensed music and almost no talking, "What I see as a makeup artist vs what my Asian client sees". The tape reels build on the model's first reaction ("Wow", "It's magic", "I love it").
-- Comment keywords drive her reel engagement, so most reels end with one keyword and what it sends.
+- Comment keywords have driven her reel engagement, but the keywords change, so take the current one from Hong each time.
 - She sometimes posts off-niche (sale picks, travel, a proposal, a bridal reveal, a product promo). Do not write in those voices for the studio.
 
 ## From her draft brand kit (not yet approved by Hong, treat as likely but confirm)
@@ -101,4 +90,4 @@ Source: `brand-kit.md`, Instagram Creative Studio, November 2026.
 1. Does it name one specific frustration the reader will recognise?
 2. Does it hand the blame to the lack of education, not to the reader's eyes?
 3. Are paragraphs short, in Australian English, with no invented facts?
-4. Is there one clear next step (follow, save, share, or comment a keyword)?
+4. Is there one clear next step (follow, save, share, or the comment keyword Hong gave you)?

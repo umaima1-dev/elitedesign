@@ -37,7 +37,7 @@
   };
 
   const plain = s => String(s == null ? "" : s).replace(/\*/g, "");
-  const sub = (s, o) => String(s == null ? "" : s).replace(/KEYWORD/g, (o && o.keyword) || "ULTIMATE");
+  const sub = (s, o) => String(s == null ? "" : s).replace(/KEYWORD/g, (o && o.keyword) || "");
 
   function runs(s) {
     const out = []; const re = /\*([^*]+)\*/g; let last = 0, m;

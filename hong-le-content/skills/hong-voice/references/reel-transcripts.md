@@ -1,5 +1,7 @@
 # Hong Le: reel transcripts (4 reels)
 
+> Note: comment keywords in these examples are history, not a list to reuse. Keywords change, so only use one if Hong gives the current keyword.
+
 Source: Apify Instagram reel transcript scrape, 4 December 2026. Spoken words are machine transcribed and may contain small errors. On-screen text is read off the video frames.
 
 ---

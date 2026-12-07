@@ -3,11 +3,10 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const E = window.Engine, H = window.HONG;
 const KEY = "hong-studio-v1";
-const st = { look: "maxxing", slides: [], sel: 0, keyword: "ULTIMATE", handle: "@honglemakeupartist", photos: {}, lastCarouselText: "", hooks: [] };
+const st = { look: "maxxing", slides: [], sel: 0, keyword: "", handle: "@honglemakeupartist", photos: {}, lastCarouselText: "", hooks: [] };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
-const defKws = () => H.keywords.map(k => ({ word: k.word, live: !!k.live }));
-const cfg = { voice: saved.voice || H.voice, facts: saved.facts || H.facts, kws: Array.isArray(saved.kws) ? saved.kws : (saved.live ? H.keywords.map(k => ({ word: k.word, live: !!saved.live[k.word] })) : defKws()) };
+const cfg = { voice: saved.voice || H.voice, facts: saved.facts || H.facts };
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
 
 /* ---------- Claude access (same pattern as the reference page) ---------- */
@@ -37,14 +36,13 @@ async function run(btn, msgId, fn) {
 }
 
 /* ---------- Prompts ---------- */
-const liveKw = () => cfg.kws.filter(k => k.live);
 const RULES = `HARD RULES
 - Write as Hong, first person, in the voice below. Australian English. Prices in AUD.
 - Never invent client stories, results, statistics, prices, dates, product names or testimonials. Where a fact is needed and was not given, write [CONFIRM: what is needed].
 - Never use the phrase "most people". Never use em dashes. No corporate marketing words.
 - Never frame Asian eyes or features as a defect. Eyelid tape is a choice.
 - Never sell bridal bookings. Do not quote a price unless it was typed in the request.
-- Only use these comment keywords (links are live): ${liveKw().map(k => k.word).join(", ") || "none"}. Use one keyword at most per piece.`;
+- Comment keywords change from time to time. Never invent one and never reuse one from her past posts. Use a comment keyword only if the request below gives one, otherwise end with a follow, save or share.`;
 const base = () => `${cfg.voice}\n\nFACTS YOU MAY USE\n${cfg.facts}\n\n${RULES}`;
 const COVERS = H.covers.map(c => "- " + c).join("\n");
 
@@ -153,7 +151,7 @@ Hook: ${o.hook}
 Idea: ${o.topic}
 Audience: ${o.aud}
 Format: ${fmt}
-Beats: 5 to 8, total 20 to 40 seconds. Beat one is the hook. The last beat is one CTA (follow, save, share or a keyword: ${liveKw().map(k => k.word).join(", ") || "none"}). For any shot that would need a real client or result, say [CONFIRM: ...] instead of inventing it.
+Beats: 5 to 8, total 20 to 40 seconds. Beat one is the hook. The last beat is one CTA (follow, save or share, no comment keyword). For any shot that would need a real client or result, say [CONFIRM: ...] instead of inventing it.
 
 Return JSON only: {"title":"","beats":[{"time":"0-3s","on_screen":"","say":"","shot":""}],"caption_starter":"the first two lines of the caption"}`;
 }
@@ -188,7 +186,7 @@ function addOther(sel) {
   inp.style.display = sel.value === OTHER ? "block" : "none";
 }
 const val = id => { const s = $("#" + id); return s.value === OTHER ? ($("#" + id + "-o").value.trim() || "") : s.value; };
-const kwVal = id => { const v = val(id); return v === "none" || !v ? "none" : (isOther(id) ? v.replace(/[^A-Za-z0-9]/g, "").toUpperCase() || "none" : v); };
+const kwVal = id => { const v = ($("#" + id).value || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); return v || "none"; };
 const isOther = id => $("#" + id).value === OTHER;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const noBan = s => String(s || "").replace(/most people/gi, "most makeup artists").replace(/—/g, ",");
@@ -200,10 +198,6 @@ function cleanSlides(arr, count) {
   }));
 }
 const slidesAsText = () => st.slides.map((s, i) => `Slide ${i + 1} (${s.type}): ${E.plain(s.title)}${s.body ? "\n" + E.plain(s.body) : ""}${s.items && s.items.length ? "\n" + s.items.join("\n") : ""}`).join("\n\n");
-function kwOptions(sel, withNone) {
-  sel.innerHTML = (withNone ? '<option value="none">No keyword (follow or save)</option>' : "") + liveKw().map(k => `<option value="${esc(k.word)}">${esc(k.word)}</option>`).join("");
-  addOther(sel);
-}
 
 /* ---------- Tabs ---------- */
 $$(".tab").forEach(b => b.onclick = () => {
@@ -211,8 +205,6 @@ $$(".tab").forEach(b => b.onclick = () => {
   $$(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.tab));
 });
 { const c = $("#c-count"); for (let n = 5; n <= 12; n++) c.add(new Option(n + " slides", n, false, n === 9)); }
-function refreshKw() { kwOptions($("#c-kw"), true); kwOptions($("#k-kw"), true); const k = $("#c-kw"); if (liveKw()[0] && !k.dataset.set) { k.value = "none"; } }
-refreshKw();
 { ["c-count", "c-type", "c-goal", "k-format", "k-type", "h-aud", "h-fmt"].forEach(id => addOther($("#" + id))); }
 $("#c-type").onchange = () => { $("#c-offerwrap").style.display = $("#c-type").value === "offer" ? "block" : "none"; };
 
@@ -279,7 +271,7 @@ $("#f-askgo").onclick = () => run($("#f-askgo"), "c-msg", async () => {
   const n = cleanSlides([r], 1)[0]; n.photo = st.slides[st.sel].photo; n._auto = st.slides[st.sel]._auto; st.slides[st.sel] = n; $("#f-ask").value = ""; renderAll();
 });
 
-function loadSlides(arr) { st.slides = cleanSlides(arr); autoPhotos(); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "ULTIMATE" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function loadSlides(arr) { st.slides = cleanSlides(arr); autoPhotos(); st.sel = 0; st.keyword = kwVal("c-kw") === "none" ? "" : kwVal("c-kw"); renderAll(); $("#ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
 $("#c-demo").onclick = async () => { await loadFonts(); loadSlides((E.LOOKS.find(l => l.id === st.look) || {}).group === "design" ? H.demo9 : H.demo); };
 $("#c-go").onclick = () => run($("#c-go"), "c-msg", async () => {
   await loadFonts();
@@ -352,30 +344,10 @@ async function writeScript(hook, btn) {
 /* ---------- Voice tab ---------- */
 function renderVoice() {
   $("#v-voice").value = cfg.voice; $("#v-facts").value = cfg.facts;
-  const w = $("#v-kws"); w.innerHTML = "";
-  cfg.kws.forEach((k, idx) => {
-    const r = el("div", { class: "kw" }, `<b>${esc(k.word)}</b>`);
-    const l = el("label", { style: "margin:0 0 0 auto;display:flex;gap:6px;align-items:center" });
-    const c = el("input", { type: "checkbox" }); c.checked = !!k.live;
-    c.onchange = () => { k.live = c.checked; persist(); refreshKw(); };
-    l.appendChild(c); l.appendChild(document.createTextNode("Link is live")); r.appendChild(l);
-    const x = el("button", { class: "btn ghost sm", title: "Remove" }, "Remove");
-    x.onclick = () => { cfg.kws.splice(idx, 1); persist(); renderVoice(); refreshKw(); };
-    r.appendChild(x); w.appendChild(r);
-  });
-  if (!cfg.kws.length) w.appendChild(el("div", { class: "note" }, "No keywords yet. Add one below."));
 }
 $("#v-voice").oninput = e => { cfg.voice = e.target.value; persist(); };
 $("#v-facts").oninput = e => { cfg.facts = e.target.value; persist(); };
-$("#v-reset").onclick = () => { cfg.voice = H.voice; cfg.facts = H.facts; cfg.kws = defKws(); persist(); renderVoice(); refreshKw(); };
-function addKw() {
-  const inp = $("#v-newkw"); const w = inp.value.trim().replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  if (!w) return;
-  if (!cfg.kws.some(k => k.word === w)) cfg.kws.push({ word: w, live: $("#v-newlive").checked });
-  inp.value = ""; persist(); renderVoice(); refreshKw();
-}
-$("#v-addkw").onclick = addKw;
-$("#v-newkw").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addKw(); } };
+$("#v-reset").onclick = () => { cfg.voice = H.voice; cfg.facts = H.facts; persist(); renderVoice(); };
 renderVoice();
 
 /* ---------- Template picker (design templates and text templates) ---------- */
