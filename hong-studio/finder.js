@@ -40,9 +40,17 @@ async function call(tool,input){
 }
 function find(obj,keys){var out=null;(function w(o,d){if(out||!o||d>6)return;if(typeof o==="string"){return}if(typeof o!=="object")return;for(var k in o){if(keys.indexOf(k)>=0&&typeof o[k]==="string"&&o[k]){out=o[k];return}}for(var k2 in o)w(o[k2],d+1)})(obj,0);return out}
 function textIds(t){var o={};var m=String(t).match(/run[_ ]?Id["':=\s]+([A-Za-z0-9]{12,})/i);if(m)o.runId=m[1];var d=String(t).match(/(?:default)?dataset[_ ]?Id["':=\s]+([A-Za-z0-9]{12,})/i);if(d)o.datasetId=d[1];var s=String(t).match(/\b(SUCCEEDED|FAILED|ABORTED|TIMED-OUT|RUNNING|READY)\b/);if(s)o.status=s[1];return o}
-function runInfo(p){var o={};if(p&&typeof p==="object"){o.runId=find(p,["runId","id"]);o.datasetId=find(p,["defaultDatasetId","datasetId","dataset"]);o.status=find(p,["status"])}else if(p){o=textIds(p)}
+function runInfo(p){var o={};if(p&&typeof p==="object"){o.runId=find(p,["runId","id"]);o.datasetId=find(p,["defaultDatasetId","datasetId"]);o.status=find(p,["status"])}else if(p){o=textIds(p)}
   if(!o.datasetId&&typeof p==="object"){var t=JSON.stringify(p);var x=textIds(t);o.datasetId=x.datasetId||o.datasetId;o.runId=o.runId||x.runId;o.status=o.status||x.status}
+  o.datasetId=cleanId(o.datasetId,p);
   return o}
+function cleanId(id,p){var ok=/^[A-Za-z0-9_.~-]+$/;
+  if(id&&ok.test(id))return id;
+  var t=(id||"")+" "+(typeof p==="string"?p:JSON.stringify(p||""));
+  var m=t.match(/datasets\/([A-Za-z0-9_.~-]+)/);
+  if(m)return m[1];
+  m=t.match(/defaultDatasetId["':=\s]+([A-Za-z0-9]{10,})/);
+  return m?m[1]:null}
 async function runActor(actor,input,msgId){
   status(msgId,"Starting "+actor+" ...");
   var p=await call("call-actor",{actor:actor,input:input,waitSecs:45});
@@ -59,7 +67,7 @@ async function runActor(actor,input,msgId){
   return i.datasetId;
 }
 async function getItems(datasetId,fields,lim){
-  var inp={datasetId:datasetId,limit:lim||100,clean:true};if(fields)inp.fields=fields;
+  datasetId=cleanId(datasetId,"")||datasetId;var inp={datasetId:datasetId,limit:lim||100,clean:true};if(fields)inp.fields=fields;
   var p=await call("get-dataset-items",inp);
   if(Array.isArray(p))return p;
   if(p&&Array.isArray(p.items))return p.items;
