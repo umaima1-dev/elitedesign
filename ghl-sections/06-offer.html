@@ -1,0 +1,131 @@
+<!-- ========== SECTION 6: POST MORE. DESIGN NOTHING. (paste into one GHL Custom Code / Custom HTML element) ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@900&family=Inter:wght@600;700&family=Instrument+Serif:ital@1&family=Manrope:wght@700&display=swap" rel="stylesheet">
+
+<div class="cs-offer" id="buy">
+<style>
+.cs-offer{
+  --ink:#1c1412;--maroon:#7a1f2b;--muted:#7b6659;--warm:#584940;--cream:#fdf6ee;--peach:#ffb285;--button:#d97757;--deep:#2a0e12;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  position:relative;isolation:isolate;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;padding:0 0 96px;
+  color:rgba(255,248,242,.86);font:400 16px/1.7 'Inter',sans-serif;-webkit-font-smoothing:antialiased;
+  background-color:var(--deep);
+  background-image:linear-gradient(rgba(253,246,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(253,246,238,.035) 1px,transparent 1px),radial-gradient(120% 120% at 26% 30%,#6a1a26 0%,#50131d 45%,#2a0e12 100%);
+  background-size:64px 64px,64px 64px,cover;
+}
+.cs-offer::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;mix-blend-mode:soft-light;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.7'/%3E%3C/svg%3E") repeat}
+.cs-offer *,.cs-offer *::before,.cs-offer *::after{box-sizing:border-box}
+.cs-offer h2,.cs-offer p,.cs-offer ul,.cs-offer li{margin:0;padding:0}
+.cs-offer a{text-decoration:none;color:inherit}
+.cs-offer .wrap{width:100%;max-width:1336px;margin-inline:auto;padding-inline:48px}
+
+/* 3D ring of covers + loose covers drifting at different depths */
+.cs-offer .collage{position:relative;height:clamp(420px,52vw,640px);perspective:1400px;perspective-origin:50% 40%}
+.cs-offer .ring-scene{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d}
+.cs-offer .ring{--w:clamp(110px,11vw,168px);--r:calc(var(--w) * var(--n) * .175);position:relative;width:var(--w);aspect-ratio:4/5;transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(var(--spin,0deg));will-change:transform}
+.cs-offer .slot{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r))}
+.cs-offer .ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 24px #12050866}
+.cs-offer .ring img.back{transform:rotateY(180deg);filter:brightness(.42) saturate(.7) blur(1px)}
+.cs-offer .float{position:absolute;width:clamp(70px,8vw,120px);aspect-ratio:4/5;object-fit:cover;border-radius:6px;box-shadow:0 16px 30px #12050880;animation:cs-drift 9s ease-in-out infinite alternate}
+.cs-offer .f1{left:6%;top:14%;--r0:-14deg;animation-duration:10s}
+.cs-offer .f2{left:16%;bottom:10%;--r0:9deg;width:clamp(56px,6vw,92px);filter:blur(1.5px);opacity:.85;animation-duration:12s}
+.cs-offer .f3{right:8%;top:10%;--r0:12deg;animation-duration:11s}
+.cs-offer .f4{right:17%;bottom:8%;--r0:-8deg;width:clamp(56px,6vw,92px);filter:blur(2px);opacity:.8;animation-duration:13s}
+.cs-offer .f5{left:28%;top:4%;--r0:6deg;width:clamp(44px,4.5vw,70px);filter:blur(3px);opacity:.6;animation-duration:14s}
+.cs-offer .f6{right:30%;bottom:2%;--r0:-11deg;width:clamp(44px,4.5vw,70px);filter:blur(3px);opacity:.6;animation-duration:15s}
+@keyframes cs-drift{from{transform:translate3d(0,0,0) rotate(var(--r0))}to{transform:translate3d(14px,-22px,0) rotate(calc(var(--r0) * -.6))}}
+
+.cs-offer .title{position:relative;margin-top:-30px;text-align:center;font-family:'Inter Tight',sans-serif;font-weight:900;font-size:clamp(40px,5.4vw,78px);line-height:1.03;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance;color:var(--cream)}
+.cs-offer .title em{display:block;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;font-size:1.22em;line-height:1.02;padding-right:.06em;color:var(--peach)}
+
+.cs-offer .layout{display:flex;justify-content:center;margin-top:48px}
+.cs-offer .price-card{position:relative;width:min(100%,460px);padding:32px 32px 28px;border-radius:14px;background:var(--cream);color:var(--ink);transform:rotate(-1.5deg);box-shadow:0 24px 50px #12050880}
+.cs-offer .window-bar{display:flex;align-items:center;justify-content:space-between;margin:-32px -32px 26px;padding:15px 20px;border-radius:14px 14px 0 0;background:#eaded4;color:#745d54;font:700 9px 'Manrope',sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.cs-offer .window-bar .icon{width:16px;height:16px}
+.cs-offer .window-dots{display:flex;gap:5px}
+.cs-offer .window-dots i{width:6px;height:6px;border-radius:50%;background:#b8a399}
+.cs-offer .icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cs-offer .price-row{display:flex;align-items:baseline;gap:12px}
+.cs-offer .price-row b{font:900 74px/1 'Inter Tight',sans-serif;letter-spacing:-.035em;color:var(--maroon)}
+.cs-offer .price-row span{font:700 14px 'Inter',sans-serif;color:var(--warm)}
+.cs-offer .price-list{list-style:none;margin:20px 0 24px;display:grid;gap:9px}
+.cs-offer .price-list li{display:flex;gap:10px;font:600 14.5px/1.45 'Inter',sans-serif}
+.cs-offer .price-list .icon{width:18px;height:18px;color:var(--maroon);margin-top:1px}
+.cs-offer .button{display:flex;justify-content:center;align-items:center;gap:18px;width:100%;min-height:58px;padding:16px 26px;border-radius:6px;background:var(--button);color:var(--ink);font:700 16px/1.3 'Inter',sans-serif;text-align:center;cursor:pointer;transition:background-color .18s ease,transform .12s var(--ease-out)}
+.cs-offer .button:active{transform:scale(.97)}
+.cs-offer .button .icon{transition:transform .18s var(--ease-out)}
+.cs-offer small{display:block;margin-top:12px;text-align:center;font:600 12px/1.5 'Inter',sans-serif;color:var(--muted)}
+.cs-offer :focus-visible{outline:3px solid var(--peach);outline-offset:4px}
+@media(hover:hover) and (pointer:fine){.cs-offer .button:hover{background:#e78b6c}.cs-offer .button:hover .icon{transform:translateX(3px)}}
+
+/* price card rises in when it scrolls into view */
+.cs-offer .price-card.pre{opacity:0;transform:rotate(0) translateY(24px) scale(.97)}
+.cs-offer .price-card.reveal{transition:opacity .55s var(--ease-out),transform .7s var(--ease-out)}
+
+@media(max-width:1100px){.cs-offer .wrap{padding-inline:32px}}
+@media(max-width:1000px){.cs-offer .price-card{transform:none;max-width:520px}}
+@media(max-width:860px){.cs-offer .wrap{padding-inline:24px}}
+@media(max-width:640px){
+  .cs-offer .wrap{padding-inline:16px}
+  .cs-offer .ring{--w:84px}
+  .cs-offer .collage{height:380px}
+  .cs-offer .title{margin-top:0}
+  .cs-offer .f5,.cs-offer .f6{display:none}
+  .cs-offer .f1{left:-2%}.cs-offer .f3{right:-2%}
+  .cs-offer .price-card{padding:26px 20px 22px}
+  .cs-offer .window-bar{margin:-26px -20px 22px}
+  .cs-offer .price-row b{font-size:60px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cs-offer .float{animation:none}
+  .cs-offer .price-card.pre{opacity:1!important;transform:rotate(-1.5deg)!important}
+  .cs-offer *{transition:none!important}
+}
+</style>
+
+<div class="collage" aria-hidden="true">
+  <div class="ring-scene"><div class="ring" style="--n:16"><span class="slot" style="--i:0"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:1"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:2"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_10" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_10" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:3"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:4"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:5"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:6"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:7"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_9" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_9" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:8"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:9"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_11" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_11" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:10"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_13" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_13" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:11"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_14" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_14" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:12"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:13"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:14"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_10" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_10" alt="" loading="lazy" decoding="async"></span><span class="slot" style="--i:15"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" loading="lazy" decoding="async"><img class="back" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" loading="lazy" decoding="async"></span></div></div>
+  <img class="float f1" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" loading="lazy" decoding="async"><img class="float f2" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_13" alt="" loading="lazy" decoding="async"><img class="float f3" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" loading="lazy" decoding="async"><img class="float f4" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_14" alt="" loading="lazy" decoding="async"><img class="float f5" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" loading="lazy" decoding="async"><img class="float f6" src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" loading="lazy" decoding="async">
+</div>
+
+<h2 class="title wrap">Post more. <em>Design nothing.</em></h2>
+
+<div class="wrap layout">
+  <div class="price-card">
+    <div class="window-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Carousel Studio</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M19 7v10M22 9v6"/></svg></div>
+    <div class="price-row"><b>$27</b><span>one time</span></div>
+    <ul class="price-list"><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Claude writes your carousels in your voice</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>17 templates, change the look in one click</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Brand kit: logo, colours, fonts</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Every slide as PNG and 6-second MP4</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>New templates when I add them</li></ul>
+    <!-- CHECKOUT LINK: replace href="#checkout" with your real GHL checkout / order form URL -->
+    <a class="button" href="#checkout" id="checkout">Get Carousel Studio for $27 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <small>Works on Mac, Windows and the web. You need a Claude account.</small>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.currentScript.closest('.cs-offer');if(!root)return;
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // ring: turns on its own, and scrolling gives it a push
+  var ring=root.querySelector('.ring');
+  if(ring&&!reduce){
+    var a=0,v=10,last=performance.now(),lastY=scrollY,visible=false;
+    new IntersectionObserver(function(e){visible=e[0].isIntersecting;last=performance.now()}).observe(root.querySelector('.collage'));
+    addEventListener('scroll',function(){var dy=scrollY-lastY;lastY=scrollY;if(visible)v+=dy*.9},{passive:true});
+    (function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;v=10+(v-10)*Math.pow(.04,dt);v=Math.max(-240,Math.min(240,v));
+      if(visible){a+=v*dt;ring.style.setProperty('--spin',a.toFixed(2)+'deg')}requestAnimationFrame(loop)})(last);
+  }
+  // price card rises in when it scrolls into view (never hidden without JS)
+  var card=root.querySelector('.price-card');
+  if(card&&!reduce&&'IntersectionObserver' in window&&card.getBoundingClientRect().top>innerHeight){
+    card.classList.add('pre');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      card.classList.add('reveal');requestAnimationFrame(function(){card.classList.remove('pre')});
+      setTimeout(function(){card.classList.remove('reveal')},1400);io.disconnect();
+    }})},{rootMargin:'0px 0px -12% 0px'});
+    io.observe(card);
+  }
+})();
+</script>
+</div>
