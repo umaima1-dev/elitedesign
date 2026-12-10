@@ -1,0 +1,171 @@
+<!-- ========== SECTION 4: NO CANVA. NO DESIGNER. (paste into one GHL Custom Code / Custom HTML element) ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Inter:wght@700;800&family=Instrument+Serif:ital@1&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+<div class="cs-main" id="inside">
+<style>
+.cs-main{
+  --ink:#1c1412;--maroon:#7a1f2b;--muted:#7b6659;--warm:#584940;--cream:#fdf6ee;--line:#e6d8cd;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
+  --sticky-top:120px;
+  position:relative;width:100%;max-width:100%;box-sizing:border-box;padding:92px 0 104px;
+  background:var(--cream);color:var(--warm);
+  font:400 16px/1.7 'Open Sans',sans-serif;-webkit-font-smoothing:antialiased;
+}
+.cs-main *,.cs-main *::before,.cs-main *::after{box-sizing:border-box}
+.cs-main h2,.cs-main h3,.cs-main p,.cs-main ol,.cs-main ul,.cs-main li{margin:0;padding:0}
+.cs-main img{display:block;max-width:100%}
+
+.cs-main .wrap{width:100%;max-width:1336px;margin-inline:auto;padding-inline:48px}
+.cs-main .layout{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:84px;align-items:start}
+.cs-main .intro{position:sticky;top:var(--sticky-top)}
+
+.cs-main .title{font-family:'Inter Tight',sans-serif;font-weight:900;font-size:clamp(36px,3.75vw,54px);line-height:1.03;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance;color:var(--ink)}
+.cs-main .title em{display:block;margin-top:.06em;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;font-size:1.04em;line-height:1.02;padding-right:.06em;color:var(--maroon)}
+.cs-main .lead{font-size:18px;font-weight:600;line-height:1.6;color:var(--ink);margin-top:26px;max-width:470px}
+
+.cs-main .how{margin-top:42px}
+.cs-main .how-title{font:800 16px/1.3 'Inter',sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.cs-main .steps{list-style:none;margin-top:14px}
+.cs-main .steps li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:17px 0;border-top:1px solid var(--line)}
+.cs-main .steps li:last-child{border-bottom:1px solid var(--line)}
+.cs-main .step-num{font:900 38px/1 'Inter Tight',sans-serif;letter-spacing:-.045em;color:var(--maroon)}
+.cs-main .steps p{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink)}
+.cs-main .side-note{font-size:14px;line-height:1.65;color:var(--muted);margin-top:20px;max-width:470px}
+.cs-main .side-note b{color:var(--ink);font-weight:700}
+
+.cs-main .list{list-style:none;display:grid;gap:18px}
+.cs-main .feat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px;box-shadow:0 1px 0 rgba(42,14,18,.03),0 14px 34px -22px rgba(42,14,18,.22)}
+.cs-main .feat-head{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.cs-main .name{font:800 22px/1.15 'Inter Tight',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.cs-main .kind{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;background:#f6ece4;color:var(--ink);font:800 12.5px/1 'Inter',sans-serif;white-space:nowrap}
+.cs-main .kind.habit{background:var(--maroon);color:#fff}
+.cs-main .tagline{margin-top:14px;font:800 12px/1 'Inter',sans-serif;letter-spacing:.02em;color:var(--maroon)}
+.cs-main .what{font-size:15.5px;line-height:1.65;color:var(--warm);margin-top:8px}
+.cs-main .what b{color:var(--ink);font-weight:700}
+.cs-main .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cs-main .chips span{padding:5px 10px;border-radius:999px;background:#f6ece4;font:700 12px/1.3 'Inter',sans-serif;color:var(--ink)}
+.cs-main .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.cs-main .shots img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;clip-path:inset(0)}
+.cs-main .where{list-style:none;margin-top:14px;display:grid;gap:8px}
+.cs-main .where li{position:relative;padding-left:22px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.cs-main .where li::before{content:"→";position:absolute;left:0;color:var(--maroon);font-weight:700}
+.cs-main .where b{font-weight:700}
+
+/* scroll reveals: JS adds .pre only to things that start below the fold, so nothing is hidden without JS */
+.cs-main .pre{opacity:0;transform:translateY(16px)}
+.cs-main .shots img.pre{opacity:1;transform:none;clip-path:inset(100% 0 0 0)}
+.cs-main .reveal{transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);transition-delay:var(--d,0ms)}
+.cs-main .shots img.reveal{transition:clip-path .7s var(--ease-in-out);transition-delay:var(--d,0ms)}
+
+@media(hover:hover) and (pointer:fine){
+  .cs-main .feat{transition:transform .2s var(--ease-out),box-shadow .2s ease}
+  .cs-main .feat:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(42,14,18,.03),0 22px 40px -22px rgba(42,14,18,.3)}
+  .cs-main .shots img{transition:transform .25s var(--ease-out),clip-path .7s var(--ease-in-out)}
+  .cs-main .shots img:hover{transform:translateY(-4px) rotate(-1deg)}
+}
+
+@media(max-width:1100px){.cs-main{padding:76px 0 88px}.cs-main .layout{gap:52px}.cs-main .wrap{padding-inline:32px}}
+@media(max-width:860px){
+  .cs-main{padding:54px 0 70px}
+  .cs-main .wrap{padding-inline:24px}
+  .cs-main .layout{grid-template-columns:1fr;gap:38px}
+  .cs-main .intro{position:static}
+  .cs-main .title{font-size:clamp(32px,8.6vw,50px);text-wrap:wrap}
+  .cs-main .lead{font-size:17px;margin-top:20px;max-width:none}
+  .cs-main .how{margin-top:34px}
+}
+@media(max-width:540px){
+  .cs-main{padding:44px 0 60px}
+  .cs-main .wrap{padding-inline:16px}
+  .cs-main .steps li{grid-template-columns:42px 1fr;gap:10px;padding:15px 0}
+  .cs-main .step-num{font-size:33px}
+  .cs-main .steps p{font-size:15.5px}
+  .cs-main .feat{padding:20px 18px}
+  .cs-main .name{font-size:20px}
+  .cs-main .shots{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cs-main .pre,.cs-main .shots img.pre{opacity:1!important;transform:none!important;clip-path:none!important}
+  .cs-main *{transition:none!important}
+}
+</style>
+
+<div class="wrap layout">
+  <div class="intro">
+    <h2 class="title">No Canva. No designer. <em>Just your topic.</em></h2>
+    <p class="lead">You bring the idea. Claude writes the slides, the studio designs them, and you download them ready to post.</p>
+    <div class="how">
+      <h3 class="how-title">How it works</h3>
+      <ol class="steps">
+        <li><span class="step-num" aria-hidden="true">1</span><p>Type what you want to post about, and pick how many slides.</p></li>
+        <li><span class="step-num" aria-hidden="true">2</span><p>Claude writes it in your voice, with a hook on the cover and your call to action at the end.</p></li>
+        <li><span class="step-num" aria-hidden="true">3</span><p>Pick a look, tweak any word, and download every slide.</p></li>
+      </ol>
+    </div>
+    <p class="side-note"><b>It lives in your Claude.</b> You get a link, make your own copy, and it's yours. Claude's writing runs on your own Claude account.</p>
+  </div>
+
+  <div class="list">
+    <div class="feat">
+      <div class="feat-head"><h3 class="name">Claude writes it for you</h3><span class="kind habit">The words</span></div>
+      <p class="tagline">From one line to a full carousel</p>
+      <p class="what">Type your topic and click <b>Write it with Claude</b>. Choose the number of slides, your goal (comments, saves, sales) and your voice. Already have the words? <b>Paste your own text</b> and it designs them.</p>
+    </div>
+
+    <div class="feat">
+      <div class="feat-head"><h3 class="name">17 templates</h3><span class="kind">The looks</span></div>
+      <p class="tagline">Change the look any time, in one click</p>
+      <p class="what">Real photos and strong type, not the same tired slide everyone's posting.</p>
+      <div class="chips"><span>Chapter noir</span><span>Maxxing</span><span>Glass horizon</span><span>Swiss</span><span>Retro TV</span><span>Aura soft</span><span>Workflow club</span><span>Studio bold</span><span>iPhone notes</span><span>Chat bold</span><span>Editorial</span><span>Founders collage</span><span>This vs That</span><span>Roasted</span><span>Whitewash</span><span>Matcha</span><span>Shade</span></div>
+      <div class="shots">
+        <img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" width="240" height="300" loading="lazy" decoding="async">
+        <img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" width="240" height="300" loading="lazy" decoding="async">
+        <img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" width="240" height="300" loading="lazy" decoding="async">
+        <img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" width="240" height="300" loading="lazy" decoding="async">
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="feat-head"><h3 class="name">Your brand kit</h3><span class="kind">On every slide</span></div>
+      <p class="tagline">Set it once</p>
+      <p class="what">Add your <b>logo, colours and fonts</b>, plus your handle and photo. Every template picks them up, so it looks like you made it.</p>
+    </div>
+
+    <div class="feat">
+      <div class="feat-head"><h3 class="name">Your style</h3><span class="kind">Sounds like you</span></div>
+      <p class="tagline">Your voice, and a look you love</p>
+      <p class="what">Paste a few of your captions and Claude learns <b>how you talk.</b> Upload a carousel you love and the studio finds the closest look and matches its colours and fonts.</p>
+    </div>
+
+    <div class="feat">
+      <div class="feat-head"><h3 class="name">Download everything</h3><span class="kind habit">Ready to post</span></div>
+      <p class="tagline">PNG and video, in one ZIP</p>
+      <p class="what">Every slide comes as a <b>1080 x 1350 PNG</b> and a <b>6-second animated MP4</b>, so you can post a regular carousel or one that moves.</p>
+      <ul class="where">
+        <li><b>Back up:</b> save your work and restore it any time.</li>
+        <li><b>Updates:</b> when I add new templates, there's a "Get the latest version" link right inside the app.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.currentScript.closest('.cs-main');if(!root)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+  var groups=[['.intro',0],['.feat',70],['.shots img',60]];
+  var vh=innerHeight,io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    var el=e.target;el.classList.add('reveal');
+    requestAnimationFrame(function(){el.classList.remove('pre')});
+    setTimeout(function(){el.classList.remove('reveal');el.style.removeProperty('--d')},1400);
+    io.unobserve(el);
+  }})},{rootMargin:'0px 0px -12% 0px'});
+  groups.forEach(function(g){root.querySelectorAll(g[0]).forEach(function(el,i){
+    if(el.getBoundingClientRect().top<vh)return; // already on screen: leave it alone
+    el.style.setProperty('--d',(i*g[1])+'ms');el.classList.add('pre');io.observe(el);
+  })});
+})();
+</script>
+</div>
