@@ -1,0 +1,84 @@
+<!-- ========== SECTION 8: CLOSING CTA + FOOTER (paste into one GHL Custom Code / Custom HTML element) ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@900&family=Inter:wght@700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+
+<div class="cs-close">
+<style>
+.cs-close{
+  --cream:#fdf6ee;--peach:#ffb285;--button:#d97757;--ink:#1c1412;--deep:#2a0e12;--ease-out:cubic-bezier(.23,1,.32,1);
+  position:relative;isolation:isolate;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;
+  color:rgba(255,248,242,.86);font:400 16px/1.7 'Inter',sans-serif;-webkit-font-smoothing:antialiased;
+  background-color:var(--deep);
+  background-image:linear-gradient(rgba(253,246,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(253,246,238,.035) 1px,transparent 1px),radial-gradient(120% 120% at 26% 30%,#6a1a26 0%,#50131d 45%,#2a0e12 100%);
+  background-size:64px 64px,64px 64px,cover;
+}
+.cs-close::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;mix-blend-mode:soft-light;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.7'/%3E%3C/svg%3E") repeat}
+.cs-close *,.cs-close *::before,.cs-close *::after{box-sizing:border-box}
+.cs-close h2,.cs-close p{margin:0;padding:0}
+.cs-close a{text-decoration:none;color:inherit}
+.cs-close .wrap{width:100%;max-width:1336px;margin-inline:auto;padding-inline:48px}
+
+.cs-close .closing{padding:86px 0;text-align:left}
+.cs-close .layout{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:40px}
+.cs-close .title{max-width:760px;font-family:'Inter Tight',sans-serif;font-weight:900;font-size:clamp(32px,3.6vw,52px);line-height:1.03;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance;color:var(--cream)}
+.cs-close .title em{display:inline-block;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;font-size:1.22em;line-height:1.02;padding-right:.06em;color:var(--peach)}
+
+.cs-close .button{display:inline-flex;justify-content:center;align-items:center;gap:18px;flex:none;min-height:58px;padding:16px 26px;border-radius:6px;background:var(--button);color:var(--ink);font:700 16px/1.3 'Inter',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,transform .12s var(--ease-out)}
+.cs-close .button:active{transform:scale(.97)}
+.cs-close .icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .18s var(--ease-out)}
+.cs-close :focus-visible{outline:3px solid var(--peach);outline-offset:4px}
+@media(hover:hover) and (pointer:fine){.cs-close .button:hover{background:#e78b6c}.cs-close .button:hover .icon{transform:translateX(3px)}}
+
+.cs-close .footer{border-top:1px solid #ffffff18;padding:30px 0}
+.cs-close .footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:12px}
+/* optional logo: paste your logo's GHL media URL into the <img> in the footer below */
+.cs-close .footer img{width:147px;height:auto;display:block}
+
+.cs-close .pre{opacity:0;transform:translateY(16px)}
+.cs-close .reveal{transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+
+@media(max-width:1100px){.cs-close .wrap{padding-inline:32px}}
+@media(max-width:860px){.cs-close .closing{padding:60px 0}.cs-close .wrap{padding-inline:24px}}
+@media(max-width:540px){
+  .cs-close .wrap{padding-inline:16px}
+  .cs-close .layout{flex-direction:column;align-items:flex-start;gap:28px}
+  .cs-close .button{width:100%}
+  .cs-close .footer .wrap{flex-direction:column;align-items:flex-start;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cs-close .pre{opacity:1!important;transform:none!important}
+  .cs-close *{transition:none!important}
+}
+</style>
+
+<section class="closing">
+  <div class="wrap layout">
+    <h2 class="title">Your next carousel is <em>one topic away.</em></h2>
+    <a class="button" href="#buy">Get it for $27 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <!-- optional: <img src="YOUR-LOGO-URL" alt="AI Savvy Founders" width="147" height="32" loading="lazy"> -->
+    <span>AI Savvy Founders</span>
+    <span>© 2026 AI Savvy Founders</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.currentScript.closest('.cs-close');if(!root)return;
+  var el=root.querySelector('.layout');
+  if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window)||el.getBoundingClientRect().top<innerHeight)return;
+  el.classList.add('pre');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    el.classList.add('reveal');requestAnimationFrame(function(){el.classList.remove('pre')});
+    setTimeout(function(){el.classList.remove('reveal')},1400);io.disconnect();
+  }})},{rootMargin:'0px 0px -12% 0px'});
+  io.observe(el);
+})();
+</script>
+</div>
