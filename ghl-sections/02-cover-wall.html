@@ -1,0 +1,79 @@
+<!-- ========== SECTION 2: COVER WALL (paste into one GHL Custom Code / Custom HTML element) ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@900&family=Instrument+Serif:ital@1&family=Open+Sans:wght@400&display=swap" rel="stylesheet">
+
+<div class="cs-wall" aria-label="Carousel covers made with the studio's templates">
+<style>
+.cs-wall{
+  --cream:#fdf6ee;--peach:#ffb285;--deep:#2a0e12;--ease:cubic-bezier(.23,1,.32,1);
+  position:relative;isolation:isolate;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;
+  padding:64px 0 70px;border-top:1px solid #ffffff14;
+  color:rgba(255,248,242,.86);font:400 16px/1.7 'Open Sans',sans-serif;-webkit-font-smoothing:antialiased;
+  background-color:var(--deep);
+  background-image:linear-gradient(rgba(253,246,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(253,246,238,.035) 1px,transparent 1px),radial-gradient(120% 120% at 26% 30%,#6a1a26 0%,#50131d 45%,#2a0e12 100%);
+  background-size:64px 64px,64px 64px,cover;
+}
+.cs-wall::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;mix-blend-mode:soft-light;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.7'/%3E%3C/svg%3E") repeat}
+.cs-wall *,.cs-wall *::before,.cs-wall *::after{box-sizing:border-box}
+.cs-wall h2,.cs-wall p{margin:0;padding:0}
+
+.cs-wall .head{width:100%;max-width:1336px;margin:0 auto 30px;padding-inline:48px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.cs-wall .head.pre{opacity:0;transform:translateY(16px)}
+.cs-wall .title{font-family:'Inter Tight',sans-serif;font-weight:900;font-size:clamp(28px,3vw,42px);line-height:1.03;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance;color:var(--cream);max-width:760px}
+.cs-wall .title em{display:inline-block;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;font-size:1.22em;line-height:1.02;padding-right:.06em;color:var(--peach)}
+.cs-wall .copy{font:400 15px/1.7 'Open Sans',sans-serif;max-width:380px;color:rgba(255,248,242,.86)}
+
+.cs-wall .marquee{display:flex;gap:16px;width:max-content;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
+.cs-wall .marquee.dragging{cursor:grabbing}
+.cs-wall .marquee img{display:block;flex:none;width:216px;height:270px;object-fit:cover;border-radius:10px;box-shadow:0 14px 30px #12050870;-webkit-user-drag:none;pointer-events:none}
+.cs-wall .marquee img:nth-child(odd){transform:rotate(-1.5deg)}
+.cs-wall .marquee img:nth-child(even){transform:rotate(1.5deg) translateY(8px)}
+
+@media(max-width:860px){.cs-wall .head{flex-direction:column;align-items:flex-start}}
+@media(max-width:768px){.cs-wall{padding:55px 0 50px}.cs-wall .head{padding-inline:16px;margin-bottom:28px}.cs-wall .copy{max-width:100%}}
+@media(max-width:540px){.cs-wall .marquee img{width:160px;height:200px}}
+</style>
+
+<div class="head pre"><h2 class="title">A month of posts. <em>Not one template.</em></h2><p class="copy">Switch the look every few days so your feed never looks copy and paste. Any niche: skincare, coffee, travel, coaching, your thing.</p></div>
+<div class="marquee" aria-hidden="true"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_9" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_3" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_12" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_6" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_8" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_2" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_5" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_9" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_4" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"><img src="https://storage.googleapis.com/funnel-ai-production/cloned/IiSXch83IYlkPmL9M2en/aSK5ibb7TgfDVGJWvwpX/img_7" alt="" width="216" height="270" loading="lazy" decoding="async" draggable="false"></div>
+
+<script>
+(function(){
+  var root=document.currentScript.closest('.cs-wall');if(!root)return;
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var head=root.querySelector('.head'),m=root.querySelector('.marquee');
+  // heading rises in when it scrolls into view (stays visible if JS or IntersectionObserver is missing)
+  if(head){
+    if(reduce||!('IntersectionObserver' in window)||head.getBoundingClientRect().top<innerHeight){head.classList.remove('pre')}
+    else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){head.classList.remove('pre');io.disconnect()}})},{rootMargin:'0px 0px -12% 0px'});io.observe(head)}
+  }
+  if(!m)return;
+  // wall drifts on its own, tracks 1:1 when grabbed, keeps the fling's momentum
+  var x=0,v=0,drift=reduce?0:-28,dragging=false,hist=[],grabX=0,startX=0,last=performance.now(),half=0,visible=true;
+  function measure(){half=m.scrollWidth/2}
+  measure();addEventListener('resize',measure);addEventListener('load',measure);
+  function wrap(){if(half){while(x<=-half)x+=half;while(x>0)x-=half}}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;last=performance.now()}).observe(root);
+  function loop(now){
+    var dt=Math.min(48,now-last);last=now;
+    if(visible){
+      if(!dragging){v=drift+(v-drift)*Math.pow(.998,dt);x+=v*dt/1000}
+      wrap();m.style.transform='translate3d('+x.toFixed(2)+'px,0,0)';
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  m.addEventListener('pointerdown',function(e){dragging=true;m.setPointerCapture(e.pointerId);m.classList.add('dragging');grabX=e.clientX;startX=x;hist=[{x:e.clientX,t:e.timeStamp}];v=0});
+  m.addEventListener('pointermove',function(e){if(!dragging)return;x=startX+(e.clientX-grabX);hist.push({x:e.clientX,t:e.timeStamp});if(hist.length>6)hist.shift()});
+  function release(e){
+    if(!dragging)return;dragging=false;m.classList.remove('dragging');
+    var a=hist[0],b=hist[hist.length-1],dt=(b.t-a.t)||1;
+    v=Math.max(-4000,Math.min(4000,(b.x-a.x)/dt*1000));
+    if(e.timeStamp-b.t>80)v=drift;
+  }
+  m.addEventListener('pointerup',release);m.addEventListener('pointercancel',release);
+})();
+</script>
+</div>
