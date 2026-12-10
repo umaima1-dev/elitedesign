@@ -1,0 +1,76 @@
+<!-- ========== SECTION 5: STOP RENTING YOUR DESIGN TOOL (paste into one GHL Custom Code / Custom HTML element) ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@900&family=Inter:wght@800&family=Instrument+Serif:ital@1&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+<div class="cs-vs" id="compare">
+<style>
+.cs-vs{
+  --ink:#1c1412;--deep:#2a0e12;--maroon:#7a1f2b;--muted:#7b6659;--warm:#584940;--cream:#fdf6ee;--line:#e6d8cd;
+  position:relative;width:100%;max-width:100%;box-sizing:border-box;padding:96px 0 100px;
+  background:var(--cream);color:var(--warm);border-top:1px solid var(--line);
+  font:400 16px/1.7 'Open Sans',sans-serif;-webkit-font-smoothing:antialiased;
+}
+.cs-vs *,.cs-vs *::before,.cs-vs *::after{box-sizing:border-box}
+.cs-vs h2,.cs-vs p{margin:0;padding:0}
+.cs-vs .wrap{width:100%;max-width:1336px;margin-inline:auto;padding-inline:48px}
+
+.cs-vs .title{font-family:'Inter Tight',sans-serif;font-weight:900;font-size:clamp(34px,3.8vw,56px);line-height:1.03;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance;color:var(--ink)}
+.cs-vs .title em{display:block;margin-top:.04em;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;font-size:1.22em;line-height:1.02;padding-right:.06em;color:var(--maroon)}
+
+.cs-vs table{width:100%;margin-top:48px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.cs-vs th,.cs-vs td{padding:20px 24px;text-align:left;vertical-align:top;font-size:15.5px;line-height:1.55;border-top:1px solid var(--line)}
+.cs-vs col.c1{width:24%}
+.cs-vs thead th{border-top:0;padding-top:22px;padding-bottom:22px;font:900 20px/1.15 'Inter Tight',sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:var(--warm)}
+.cs-vs tbody th{padding-left:0;font:800 14px/1.5 'Inter',sans-serif;color:var(--ink)}
+.cs-vs td{color:var(--muted)}
+.cs-vs .cs{background:var(--deep);color:rgba(255,248,242,.9);border-top-color:rgba(255,255,255,.1)}
+.cs-vs thead .cs{color:var(--cream);border-radius:14px 14px 0 0}
+.cs-vs tbody tr:last-child th,.cs-vs tbody tr:last-child td{border-bottom:1px solid var(--line)}
+.cs-vs tbody tr:last-child .cs{border-radius:0 0 14px 14px;border-bottom-color:var(--deep)}
+.cs-vs .cs b{color:#fff;font-weight:700}
+.cs-vs .note{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:20px;max-width:640px}
+
+@media(max-width:1100px){.cs-vs .wrap{padding-inline:32px}}
+@media(max-width:860px){
+  .cs-vs{padding:64px 0 70px}
+  .cs-vs .wrap{padding-inline:24px}
+  .cs-vs .title{font-size:clamp(32px,8.6vw,48px)}
+  .cs-vs table{margin-top:36px}
+}
+/* phones: label on its own line, the two options side by side underneath */
+@media(max-width:640px){
+  .cs-vs .wrap{padding-inline:16px}
+  .cs-vs col.c1{width:0}
+  .cs-vs thead th:first-child{display:none}
+  .cs-vs table,.cs-vs tbody,.cs-vs thead{display:block}
+  .cs-vs tr{display:grid;grid-template-columns:1fr 1fr}
+  .cs-vs tbody th{grid-column:1/-1;padding:16px 0 8px;text-align:center}
+  .cs-vs th,.cs-vs td{padding:10px 12px 14px;font-size:14px}
+  .cs-vs thead th{font-size:16px;padding:14px 12px}
+  .cs-vs td:not(.cs),.cs-vs thead th:not(.cs){padding-left:0}
+  .cs-vs td{border-top:0}
+  .cs-vs .cs,.cs-vs tbody tr:last-child .cs{border-radius:0}
+  .cs-vs thead .cs{border-radius:12px 12px 0 0}
+  .cs-vs tbody tr:last-child .cs{border-radius:0 0 12px 12px}
+  .cs-vs tbody tr:last-child th,.cs-vs tbody tr:last-child td:not(.cs){border-bottom:0}
+}
+</style>
+
+<div class="wrap">
+  <h2 class="title" id="vs-title">Stop renting <em>your design tool.</em></h2>
+  <table aria-labelledby="vs-title">
+    <colgroup><col class="c1"><col><col></colgroup>
+    <thead><tr><th scope="col"></th><th scope="col">DIY with a subscription</th><th scope="col" class="cs">Carousel Studio</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What you pay</th><td>$144 a year on Canva Pro, every year you post</td><td class="cs"><b>$27 once.</b> No subscription.</td></tr>
+      <tr><th scope="row">Time per carousel</th><td>Hours, hunched over your laptop</td><td class="cs"><b>Minutes.</b> Type a topic, pick a look.</td></tr>
+      <tr><th scope="row">The words</th><td>You, staring at a blank slide</td><td class="cs">Claude writes it <b>in your voice</b></td></tr>
+      <tr><th scope="row">The design</th><td>Nudging text boxes until it looks right</td><td class="cs"><b>17 finished looks</b> with your logo, colours and fonts</td></tr>
+      <tr><th scope="row">How it looks</th><td>DIY, and it often shows</td><td class="cs"><b>Polished and on brand,</b> every post</td></tr>
+      <tr><th scope="row">Video</th><td>Extra steps, slide by slide</td><td class="cs">Every slide as a <b style="white-space:nowrap">6-second MP4</b></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Canva Pro for one person in the US: $18 a month, or $144 a year billed yearly, as of December 2026. Prices vary by country. Carousel Studio runs on your own Claude account.</p>
+</div>
+</div>
