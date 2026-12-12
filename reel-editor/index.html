@@ -304,8 +304,8 @@ body:not(.loaded) .tlwrap{display:none}
    <p class="note">Use an .srt, .vtt or .txt file from YouTube, CapCut, Descript or any transcription tool. Files with timings land exactly where they were spoken.</p>
    <button class="btn" id="capUpload"><i data-ic="plus"></i>Upload subtitle file</button>
    <input type="file" id="capFile" accept=".srt,.vtt,.txt,text/plain" hidden>
-   <div class="lbl" style="margin:6px 0 0">Option 2: paste what you say</div>
-   <p class="note">One line per caption. They are spread evenly across your video by word count.</p>
+   <div class="lbl" style="margin:6px 0 0">Option 2: paste your script, we time it for you</div>
+<p class="note">Paste your script. Each phrase is placed on the parts of the video where you are speaking, and skips the silent gaps.</p>
    <textarea id="capScript" rows="4" placeholder="First line of your script&#10;Second line&#10;Third line"></textarea>
    <label class="chk"><input type="checkbox" id="capHl" checked> Light up each word as it is said</label>
    <button class="btn primary" id="capGen">Create captions from pasted text</button>
@@ -918,16 +918,28 @@ function renderTextList(){
   renderStyles();
 }
 function renderStyles(){$('#savedStyles').innerHTML=TPL.length?TPL.map((t,i)=>`<span class="saved"><button class="chip" data-tpl="${i}">${esc(t.name)}</button><button class="x" data-tpldel="${i}" aria-label="Delete style ${esc(t.name)}">×</button></span>`).join(''):'<span class="note">None yet. Style a text, name it and save.</span>'}
+function voicedSpans(){if(!A)return[];const thr=Math.pow(10,S.silence.db/20),out=[];
+  S.segs.forEach(g=>{const f0=Math.floor(g.a*100),f1=Math.min(A.n,Math.ceil(g.b*100));let st=-1,cur=[];
+    for(let i=f0;i<=f1;i++){const on=i<f1&&A.rms[i]>=thr;if(on&&st<0)st=i;if(!on&&st>=0){cur.push([Math.max(g.a,st/100),Math.min(g.b,i/100)]);st=-1}}
+    cur.forEach(x=>{const p=out[out.length-1];if(p&&p.g===g&&x[0]-p[1]<.25)p[1]=x[1];else{const y=[x[0],x[1]];y.g=g;out.push(y)}})});
+  return out.filter(x=>x[1]-x[0]>=.08)}
 function genCaptions(){if(needVideo())return;const lines=$('#capScript').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){toast('Paste a script first, one line per caption.');return}
   const phrases=[];
   lines.forEach(l=>{(l.match(/[^.!?…]+[.!?…]*/g)||[l]).forEach(sen=>{const w=sen.trim().split(/\s+/).filter(Boolean);if(!w.length)return;
     const n=Math.ceil(w.length/6),sz=Math.ceil(w.length/n);for(let k=0;k<w.length;k+=sz)phrases.push(w.slice(k,k+sz).join(' '))})});
   if(phrases.length>1&&phrases[phrases.length-1].split(' ').length<2)phrases.splice(-2,2,phrases[phrases.length-2]+' '+phrases[phrases.length-1]);
-  const hl=$('#capHl').checked,od=outDur(),wc=phrases.map(l=>Math.max(1,l.split(/\s+/).length)),tot=wc.reduce((a,b)=>a+b,0);let acc=0,last=null;
-  phrases.forEach((l,i)=>{const oa=acc/tot*od;acc+=wc[i];const ob=acc/tot*od;
-    const tx=newText(Object.assign({},hl?STYLES.Karaoke:STYLES.Caption,{text:l,start:outToSrc(oa),end:outToSrc(ob)}));S.texts.push(tx);loadFont(tx);last=tx});
-  selectClip(last.id,false);commit();afterStructure();toast(phrases.length+' short captions added, one after another. Click one to adjust it.')}
+  const hl=$('#capHl').checked,od=outDur(),syl=w=>Math.max(1,(w.toLowerCase().match(/[aeiouy]+/g)||[]).length)+(w.length>8?1:0),
+    wc=phrases.map(l=>l.split(/\s+/).reduce((n,w)=>n+syl(w),0)),tot=wc.reduce((a,b)=>a+b,0);let acc=0,last=null;
+  const sp=voicedSpans(),V=sp.reduce((n,x)=>n+x[1]-x[0],0),smart=sp.length&&V>.5;
+  const pos=(v,isEnd)=>{for(const x of sp){const L=x[1]-x[0];if(isEnd?v<=L+1e-9:v<L-1e-9)return x[0]+Math.min(v,L);v-=L}return sp[sp.length-1][1]};
+  const rng=[];
+  phrases.forEach((l,i)=>{const f0=acc/tot;acc+=wc[i];const f1=acc/tot;
+    rng.push(smart?[pos(f0*V,false),pos(f1*V,true)]:[outToSrc(f0*od),outToSrc(f1*od)])});
+  phrases.forEach((l,i)=>{let st=rng[i][0],en=rng[i][1];if(smart){st=Math.max(0,st-.05);en=en+.12;const nx=rng[i+1];if(nx&&nx[0]-en<.5)en=nx[0];else if(nx)en=Math.min(en,nx[0])}
+    en=Math.max(en,st+.3);
+    const tx=newText(Object.assign({},hl?STYLES.Karaoke:STYLES.Caption,{text:l,start:st,end:Math.min(en,S.dur)}));S.texts.push(tx);loadFont(tx);last=tx});
+  selectClip(last.id,false);commit();afterStructure();toast(phrases.length+' captions placed on the parts where you are speaking. Click one to adjust it.')}
 function parseCues(txt){const cues=[],ts=x=>{const p=x.replace(',','.').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]};
   txt.replace(/\r/g,'').split(/\n\s*\n/).forEach(bl=>{const L=bl.split('\n'),i=L.findIndex(l=>/-->/.test(l));if(i<0)return;
     const m=L[i].match(/((?:\d+:)?\d+:\d+[.,]\d+)\s*-->\s*((?:\d+:)?\d+:\d+[.,]\d+)/);if(!m)return;
