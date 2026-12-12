@@ -298,11 +298,17 @@ body:not(.loaded) .tlwrap{display:none}
    </div>
   </div>
   <div class="card">
-   <div class="ct">Captions from my script</div>
-   <p class="note">Paste what you say, one line per caption. They are spread across your video automatically.</p>
+   <div class="ct">Add captions</div>
+   <p class="note">Captions can't be written automatically from speech here, so give it the words. Choose one way:</p>
+   <div class="lbl" style="margin:2px 0 0">Option 1: upload a subtitle file</div>
+   <p class="note">Use an .srt, .vtt or .txt file from YouTube, CapCut, Descript or any transcription tool. Files with timings land exactly where they were spoken.</p>
+   <button class="btn" id="capUpload"><i data-ic="plus"></i>Upload subtitle file</button>
+   <input type="file" id="capFile" accept=".srt,.vtt,.txt,text/plain" hidden>
+   <div class="lbl" style="margin:6px 0 0">Option 2: paste what you say</div>
+   <p class="note">One line per caption. They are spread evenly across your video by word count.</p>
    <textarea id="capScript" rows="4" placeholder="First line of your script&#10;Second line&#10;Third line"></textarea>
    <label class="chk"><input type="checkbox" id="capHl" checked> Light up each word as it is said</label>
-   <button class="btn" id="capGen">Create captions</button>
+   <button class="btn primary" id="capGen">Create captions from pasted text</button>
   </div>
  </div>
 </section>
@@ -576,7 +582,7 @@ const needVideo=()=>{if(!S.loaded){toast('Open a video first.');return true}retu
 
 /* ============ audio graph ============ */
 let actx=null,master=null,bus=null,recDest=null,musicGain=null,musicSrc=null;
-function attachAudio(c){if(!actx||c.src)return;try{c.src=actx.createMediaElementSource(c.el);c.src.connect(master)}catch(e){}}
+function attachAudio(c){if(!actx)return;[c.el,c.alt].forEach(e=>{if(e&&!e._src){try{e._src=actx.createMediaElementSource(e);e._src.connect(master)}catch(x){}}})}
 function attachMusic(){if(!actx||!MUS.el||musicSrc)return;try{musicSrc=actx.createMediaElementSource(MUS.el);musicSrc.connect(musicGain)}catch(e){}}
 function initAudio(){if(actx)return;try{const C=window.AudioContext||window.webkitAudioContext;actx=new C();
   master=actx.createGain();bus=actx.createGain();musicGain=actx.createGain();recDest=actx.createMediaStreamDestination();
@@ -589,12 +595,13 @@ function makeClipEl(){const e=document.createElement('video');e.playsInline=true
   e.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(e);
   e.addEventListener('seeked',rq);e.addEventListener('loadeddata',rq);
   e.addEventListener('ended',()=>{if(UI.playing&&e===v)playbackStep(gt())});return e}
+function preseek(el,t){try{el.currentTime=t}catch(e){}}
 function loadMeta(el,url){return new Promise((res,rej)=>{
   el.onerror=()=>rej(new Error('This file could not be read as a video.'));
   el.onloadedmetadata=()=>{if(el.duration===Infinity||isNaN(el.duration)){el.ontimeupdate=()=>{el.ontimeupdate=null;el.currentTime=0;res()};el.currentTime=1e7}else res()};
   el.src=url})}
 function resetProject(){
-  CL.forEach(c=>{try{c.el.pause()}catch(e){}URL.revokeObjectURL(c.url);c.el.remove()});CL.length=0;curC=null;v=null;
+  CL.forEach(c=>{try{c.el.pause();c.alt&&c.alt.pause()}catch(e){}URL.revokeObjectURL(c.url);c.el.remove();c.alt&&c.alt.remove()});CL.length=0;curC=null;v=null;
   OVM.forEach(m=>{try{m.el.pause&&m.el.pause()}catch(e){}if(m.url)URL.revokeObjectURL(m.url);m.el.remove&&m.el.remove()});OVM.clear();
   removeMusic(true);
   S.dur=0;S.segs=[];S.texts=[];S.overlays=[];S.look={...DEF_LOOK};S.audio={...DEF_AUDIO};S.music={...DEF_MUSIC};S.key={...DEF_KEY};S.trans={...DEF_TRANS};S.over={...DEF_OVER};
@@ -611,6 +618,7 @@ async function loadFile(file,append){
     if(!append){discardExports();resetProject()}
     initAudio();
     const c={id:nid(),name:file.name,url,el,dur:el.duration,vw:el.videoWidth,vh:el.videoHeight,off:S.dur,an:null,src:null};
+    c.alt=makeClipEl();c.alt.src=url;c.altT=null;
     CL.push(c);attachAudio(c);makeStrip(c);
     S.segs.push({id:nid(),a:c.off,b:c.off+c.dur,speed:1,c:c.id});S.dur+=c.dur;
     if(!append){
@@ -663,6 +671,7 @@ function filterStr(W,LL){if(!FILTERS)return'';const L=LL||S.look,p=[];
   if(L.blur>0)p.push(`blur(${(L.blur*W/720).toFixed(2)}px)`);return p.join(' ')}
 function rrect(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
+const lastVid=document.createElement('canvas'),lvx=lastVid.getContext('2d');
 const kcv=document.createElement('canvas'),kctx=kcv.getContext('2d',{willReadFrequently:true});
 function keyFrame(W,H,drawFn,filt){
   if(kcv.width!==W||kcv.height!==H){kcv.width=W;kcv.height=H}
@@ -682,7 +691,7 @@ function render(){
   let age=999,cut=false;
   if(seg&&si>0){const pv=S.segs[si-1];cut=(seg.a-pv.b>0.001)||pv.c!==seg.c;age=(t-seg.a)/seg.speed}
   const el=cc.el;
-  if(el.readyState>=2){
+  if(el.readyState>=2&&!el.seeking){
     const filt=filterStr(W),sw=F.rot%180!==0,vw=sw?cc.vh:cc.vw,vh=sw?cc.vw:cc.vh;
     const fillS=Math.max(W/vw,H/vh),fitS=Math.min(W/vw,H/vh);
     let z=(F.zoom/100)*(1+F.kb/100*(od>0?o/od:0));
@@ -695,7 +704,8 @@ function render(){
     else{
       if(F.fit==='blur'){g.filter=(filt+' blur('+(26*W/720).toFixed(1)+'px) brightness(0.6)').trim();draw(g,fillS*1.2,false)}
       g.filter=filt||'none';draw(g,s,true);g.filter='none'}
-  }
+    if(lastVid.width!==W||lastVid.height!==H){lastVid.width=W;lastVid.height=H}lvx.drawImage(cv,0,0)
+  }else if(lastVid.width===W&&lastVid.height===H){g.drawImage(lastVid,0,0)}
   if(L.vignette>0){const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)/2);
     gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${L.vignette/100*.85})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
   if(cut&&age<S.trans.dur){const p=age/S.trans.dur;
@@ -792,7 +802,7 @@ function drawOverlay(g,o,W,H,t){
 
 /* ============ playback ============ */
 function jump(t){const c=clipAt(t);if(!c)return;const sw=c!==curC;if(sw){if(v)v.pause();curC=c;v=c.el}
-  v.currentTime=clamp(t-c.off,0,c.dur);UI.t=t;
+  UI.prepId=null;const tl0=clamp(t-c.off,0,c.dur);if(Math.abs(v.currentTime-tl0)>0.03||!sw)v.currentTime=tl0;UI.t=t;
   if(sw&&UI.playing){const s=segAt(t);v.playbackRate=s?s.speed:1;v.play().catch(()=>{})}rq()}
 function seek(t){jump(clamp(t,0,S.dur))}
 function startPlayback(){const s=segAt(UI.t);v.playbackRate=s?s.speed:1;v.play().catch(()=>toast('The browser blocked playback. Press play again.'));UI.playing=true;updPlay()}
@@ -807,6 +817,11 @@ async function play(){
 }
 function updPlay(){$('#playIco').innerHTML=UI.playing?'<path d="M2.5 1.5h4v13h-4zM9.5 1.5h4v13h-4z"/>':'<path d="M3 1.5v13l11-6.5z"/>';$('#btnPlay').setAttribute('aria-label',UI.playing?'Pause':'Play')}
 function endPlayback(){pause();if(UI.exporting&&UI.exportResolve){const r=UI.exportResolve;UI.exportResolve=null;r()}}
+function prepNext(n){const c=CL.find(x=>x.id===n.c);if(!c||UI.prepId===n.id)return;UI.prepId=n.id;
+  if(c===curC){if(c.alt){c.altT=n.a;preseek(c.alt,n.a-c.off)}}else preseek(c.el,n.a-c.off)}
+function advance(n){const c=CL.find(x=>x.id===n.c);
+  if(c&&c===curC&&c.alt&&c.altT===n.a&&c.alt.readyState>=2&&!c.alt.seeking){const old=c.el;old.pause();c.el=c.alt;c.alt=old;c.altT=null;v=c.el;UI.prepId=null;UI.t=n.a;v.playbackRate=n.speed;v.play().catch(()=>{});rq()}
+  else{jump(n.a);v.playbackRate=n.speed}}
 function playbackStep(t){
   const B=S.segs;
   for(let i=0;i<B.length;i++){const s=B[i];
@@ -814,7 +829,7 @@ function playbackStep(t){
     if(t<s.b-0.001){
       if(v.playbackRate!==s.speed)v.playbackRate=s.speed;
       const n=B[i+1];
-      if(n&&(n.a-s.b>0.0005||n.c!==s.c)&&t>=s.b-0.03){jump(n.a);v.playbackRate=n.speed}
+      if(n&&(n.a-s.b>0.0005||n.c!==s.c)){if(t>=s.b-0.03)advance(n);else if(t>=s.b-1.5)prepNext(n)}
       else if(!n&&t>=s.b-0.03)endPlayback();
       return}}
   endPlayback();
@@ -905,10 +920,24 @@ function renderTextList(){
 function renderStyles(){$('#savedStyles').innerHTML=TPL.length?TPL.map((t,i)=>`<span class="saved"><button class="chip" data-tpl="${i}">${esc(t.name)}</button><button class="x" data-tpldel="${i}" aria-label="Delete style ${esc(t.name)}">×</button></span>`).join(''):'<span class="note">None yet. Style a text, name it and save.</span>'}
 function genCaptions(){if(needVideo())return;const lines=$('#capScript').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){toast('Paste a script first, one line per caption.');return}
-  const hl=$('#capHl').checked,od=outDur(),wc=lines.map(l=>Math.max(1,l.split(/\s+/).length)),tot=wc.reduce((a,b)=>a+b,0);let acc=0,last=null;
-  lines.forEach((l,i)=>{const oa=acc/tot*od;acc+=wc[i];const ob=acc/tot*od;
+  const phrases=[];
+  lines.forEach(l=>{(l.match(/[^.!?…]+[.!?…]*/g)||[l]).forEach(sen=>{const w=sen.trim().split(/\s+/).filter(Boolean);if(!w.length)return;
+    const n=Math.ceil(w.length/6),sz=Math.ceil(w.length/n);for(let k=0;k<w.length;k+=sz)phrases.push(w.slice(k,k+sz).join(' '))})});
+  if(phrases.length>1&&phrases[phrases.length-1].split(' ').length<2)phrases.splice(-2,2,phrases[phrases.length-2]+' '+phrases[phrases.length-1]);
+  const hl=$('#capHl').checked,od=outDur(),wc=phrases.map(l=>Math.max(1,l.split(/\s+/).length)),tot=wc.reduce((a,b)=>a+b,0);let acc=0,last=null;
+  phrases.forEach((l,i)=>{const oa=acc/tot*od;acc+=wc[i];const ob=acc/tot*od;
     const tx=newText(Object.assign({},hl?STYLES.Karaoke:STYLES.Caption,{text:l,start:outToSrc(oa),end:outToSrc(ob)}));S.texts.push(tx);loadFont(tx);last=tx});
-  selectClip(last.id,false);commit();afterStructure();toast(lines.length+' captions added. Click one to adjust it.')}
+  selectClip(last.id,false);commit();afterStructure();toast(phrases.length+' short captions added, one after another. Click one to adjust it.')}
+function parseCues(txt){const cues=[],ts=x=>{const p=x.replace(',','.').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]};
+  txt.replace(/\r/g,'').split(/\n\s*\n/).forEach(bl=>{const L=bl.split('\n'),i=L.findIndex(l=>/-->/.test(l));if(i<0)return;
+    const m=L[i].match(/((?:\d+:)?\d+:\d+[.,]\d+)\s*-->\s*((?:\d+:)?\d+:\d+[.,]\d+)/);if(!m)return;
+    const t=L.slice(i+1).join(' ').replace(/<[^>]+>/g,'').trim();if(t)cues.push({a:ts(m[1]),b:ts(m[2]),t})});return cues}
+async function loadCaptionFile(file){if(needVideo()||!file)return;const txt=await file.text(),cues=parseCues(txt);
+  if(!cues.length){$('#capScript').value=txt.trim();toast('No timings found in that file, so I put its text in the box. Press the button to spread it across the video.',8000);return}
+  const hl=$('#capHl').checked;let last=null,n=0;
+  cues.forEach(c=>{if(c.a>=S.dur)return;const tx=newText(Object.assign({},hl?STYLES.Karaoke:STYLES.Caption,{text:c.t,start:clamp(c.a,0,S.dur),end:clamp(Math.max(c.b,c.a+.3),0,S.dur)}));S.texts.push(tx);loadFont(tx);last=tx;n++});
+  if(!last){toast('The timings in that file are longer than your video.',6000);return}
+  selectClip(last.id,false);commit();afterStructure();toast(n+' captions added from your file, timed to your original video. Click one to adjust it.',8000)}
 function saveTemplate(){const t=selTxt();if(!t)return;const name=$('#tplName').value.trim()||t.font;const p={};TPL_KEYS.forEach(k=>p[k]=t[k]);TPL.push({name,p});saveTpls();$('#tplName').value='';renderStyles();toast('Style saved.')}
 
 /* ============ media overlays, music ============ */
@@ -1248,6 +1277,8 @@ $('#tlDel').onclick=()=>{if(UI.lastSel==='text'&&selTxt())act('delText');else if
 $('#addText').onclick=()=>addText();
 $('#silApply').onclick=applySilence;
 $('#capGen').onclick=genCaptions;
+$('#capUpload').onclick=()=>{if(needVideo())return;$('#capFile').click()};
+$('#capFile').onchange=e=>{const f=e.target.files[0];e.target.value='';loadCaptionFile(f)};
 $('#rampGo').onclick=speedRamp;
 $('#tplSave').onclick=saveTemplate;
 $('#keyPick').onclick=()=>{if(needVideo())return;UI.pickingKey=true;document.body.classList.add('picking');toast('Click the color to remove in the preview.',8000)};
