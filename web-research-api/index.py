@@ -15,12 +15,31 @@ import os
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 
-try:
-    from _page import FetchError, fetch_html, parse_page
-except ImportError:  # running from the project root
-    from api._page import FetchError, fetch_html, parse_page
+from _page import FetchError, fetch_html, parse_page
 
 app = FastAPI(title="web-research-api", version="0.1.0")
+
+
+class StripPrefix:
+    """If the host forwards /api/index/health, serve it as /health."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope["path"]
+            for pre in ("/api/index", "/api"):
+                if path == pre or path.startswith(pre + "/"):
+                    scope = dict(scope)
+                    scope["path"] = path[len(pre):] or "/"
+                    if "raw_path" in scope:
+                        scope["raw_path"] = scope["path"].encode()
+                    break
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StripPrefix)
 
 GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 UA = "WebResearchTrial/0.1 (+contact: set-your-own)"
