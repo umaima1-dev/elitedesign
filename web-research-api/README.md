@@ -15,7 +15,14 @@ vercel --prod
 ```bash
 curl -H "X-API-Key: $KEY" "https://<your-app>.vercel.app/search?q=%22ADNOC%22+supplier+contract&max=10"
 curl -H "X-API-Key: $KEY" "https://<your-app>.vercel.app/gdelt?q=%22ADNOC%22+awarded&timespan=1m"
+curl -H "X-API-Key: $KEY" "https://<your-app>.vercel.app/fetch?url=https://example.com/clients&find=ADNOC"
 ```
+
+`/fetch` reads one public page: title, description, headings, text (capped by `max_chars`), links,
+social links, shared mailboxes (info@, sales@ ... never personal), and with `find=` it returns
+160-character extracts around each term, ready to use as evidence. It respects robots.txt, blocks
+private/internal addresses, follows at most 3 redirects, reads at most 2 MB, and handles HTML only
+(no PDFs, no JavaScript-rendered pages).
 
 ## Status codes
 200 results · 401 bad key · 429 rate limited · 502 blocked or empty (ddgs cannot tell) · 504 timeout.

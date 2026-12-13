@@ -4,6 +4,7 @@ Endpoints (all but /health need header  X-API-Key: <API_KEY env var>):
   GET /health
   GET /search?q=...&max=10&backend=auto   -> ddgs (metasearch library)
   GET /gdelt?q=...&timespan=7d&max=25     -> GDELT DOC 2.0 news search
+  GET /fetch?url=...&find=ADNOC&find=EPC  -> read + parse one web page
 
 Errors are honest: a blocked or rate-limited engine is NOT returned as an
 empty 200, so the caller can fall back to manual input.
@@ -13,6 +14,11 @@ import os
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+
+try:
+    from _page import FetchError, fetch_html, parse_page
+except ImportError:  # running from the project root
+    from api._page import FetchError, fetch_html, parse_page
 
 app = FastAPI(title="web-research-api", version="0.1.0")
 
@@ -111,3 +117,27 @@ def gdelt(
         "count": len(arts),
         "results": arts,
     }
+
+
+@app.get("/fetch", dependencies=[Depends(require_key)])
+def fetch(
+    url: str = Query(min_length=8, max_length=2000),
+    find: list[str] = Query(default=[], max_length=5),
+    max_chars: int = Query(8000, ge=500, le=30000),
+):
+    """Read one public page: title, headings, text, links, socials, shared mailboxes.
+
+    `find` returns +-160 character extracts around each term (evidence snippets).
+    Respects robots.txt, blocks private addresses, never works around blocks.
+    """
+    try:
+        final, status, html = fetch_html(url)
+    except FetchError as e:
+        raise HTTPException(e.status, {"error": e.code, "detail": e.detail})
+    except httpx.TimeoutException:
+        raise HTTPException(504, {"error": "timeout"})
+    except httpx.HTTPError as e:
+        raise HTTPException(502, {"error": "network", "detail": str(e)[:200]})
+    data = parse_page(html, final, find=[f for f in find if f.strip()], max_chars=max_chars)
+    data["status"] = status
+    return data
