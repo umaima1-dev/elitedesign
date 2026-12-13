@@ -1,0 +1,25 @@
+# Runs the pipeline every 2 hours (free on GitHub Actions). If this folder is part of a larger repo,
+# copy this file to the repo's root .github/workflows/ folder.
+name: pipeline
+on:
+  schedule: [{ cron: "7 */2 * * *" }]
+  workflow_dispatch:
+concurrency: { group: pipeline, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Collect, then process in small batches
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          call() { curl -sS --fail-with-body -m 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/pipeline?stage=$1"; }
+          echo "collect:"; call collect; echo
+          for i in $(seq 1 12); do
+            out=$(call process); echo "process $i: $out"
+            rem=$(echo "$out" | sed -n 's/.*"remaining":\([0-9]*\).*/\1/p')
+            [ "${rem:-0}" -eq 0 ] && break
+          done
