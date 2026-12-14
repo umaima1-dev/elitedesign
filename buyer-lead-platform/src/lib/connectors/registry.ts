@@ -14,6 +14,7 @@ export const CONNECTORS: Connector[] = [{ domain: PC, indexUrl: INDEX_URL, links
 /** Domains this system must never collect from automatically, whatever an admin flags (terms prohibit it). */
 export const NEVER_AUTOMATE: Record<string, string> = {
   "buyerslist.com.au": "End User Agreement clause 13(d) prohibits scraping; agents-only platform",
+  "buyerscout.com": "Terms section 11 prohibits scraping or harvesting user data",
   "facebook.com": "Terms prohibit automated collection",
   "instagram.com": "Terms prohibit automated collection",
   "linkedin.com": "Terms prohibit automated collection",

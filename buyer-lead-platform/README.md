@@ -85,7 +85,7 @@ They are **not leads**: no name, phone or email is stored, nothing is exported, 
 |---|---|---|
 | PropertyConnect (propertyconnect.ae) | Public "live buyer requirements" pages, robots.txt allows them, but they are anonymous. Contact only through verified membership. | Connector included. Signals only. Needs your terms review before you tick "Allow automated reading". |
 | BuyersList (buyerslist.com.au) | Agents-only. Terms clause 13(d) prohibits scraping and harvesting; buyer profiles are anonymised. | **Blocked in code** (`NEVER_AUTOMATE`). Use a partnership or an agent account. |
-| BuyerScout (buyerscout.com) | California only. Lists investor companies, contact gated behind pricing. | No connector. Business profiles, not individual buyers. |
+| BuyerScout (buyerscout.com) | California only. Terms section 11: users must not "scrape or harvest user data". Contact is gated. | **Blocked in code** (`NEVER_AUTOMATE`). |
 | EarlyDoors, BuyBox | The domains in the research doc point to a door shop and a Polish affiliate platform. | Confirm the correct names and URLs with the client. |
 | HomeSignal, PropApp, POBA, Your Property Guide, Get Listings, PropLoop, Property Tribes | Not reachable or not reviewed from this build environment. | Review terms first; add a connector only if the terms and robots.txt allow it. |
 

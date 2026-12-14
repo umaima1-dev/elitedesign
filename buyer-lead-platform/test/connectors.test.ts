@@ -107,6 +107,7 @@ describe("gating", () => {
     expect(blockedReason("www.buyerslist.com.au")).toMatch(/13\(d\)/);
     expect(runnable(src({ domain: "buyerslist.com.au" }))).toBeNull();
     expect(blockedReason("m.facebook.com")).not.toBeNull();
+    expect(blockedReason("buyerscout.com")).toMatch(/section 11/);
   });
   it("collectSignals does nothing for an unapproved source", async () => {
     const store = seeded();
