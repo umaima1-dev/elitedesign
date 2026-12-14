@@ -1,0 +1,4 @@
+requests
+beautifulsoup4
+lxml
+playwright   # optional: only for mode=browser sites (then: playwright install chromium)

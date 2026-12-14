@@ -1,0 +1,407 @@
+[
+  {
+    "id": 1,
+    "slug": "propertyconnect",
+    "name": "PropertyConnect",
+    "url": "https://propertyconnect.ae/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 2,
+    "slug": "property-demand",
+    "name": "Property Demand",
+    "url": "https://propertydemand.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 3,
+    "slug": "findyway",
+    "name": "FindyWay",
+    "url": "https://findyway.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 4,
+    "slug": "getyourprop",
+    "name": "GetYourProp",
+    "url": "https://getyourprop.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 5,
+    "slug": "brokeriano",
+    "name": "Brokeriano",
+    "url": "https://brokeriano.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 6,
+    "slug": "distress-ae",
+    "name": "Distress.ae",
+    "url": "https://distress.ae/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 7,
+    "slug": "dealdeed",
+    "name": "DealDeed",
+    "url": "https://dealdeed.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 8,
+    "slug": "bayut-uae",
+    "name": "Bayut UAE",
+    "url": "https://www.bayut.com/",
+    "country": "AE",
+    "mode": "browser",
+    "notes": "Heavily protected; robots.txt is enforced by scraper"
+  },
+  {
+    "id": 9,
+    "slug": "property-finder-uae",
+    "name": "Property Finder UAE",
+    "url": "https://www.propertyfinder.ae/",
+    "country": "AE",
+    "mode": "browser",
+    "notes": "Heavily protected; robots.txt is enforced by scraper"
+  },
+  {
+    "id": 10,
+    "slug": "aqarcity",
+    "name": "Aqarcity",
+    "url": "https://www.aqarcity.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 11,
+    "slug": "thibrh",
+    "name": "Thibrh",
+    "url": "https://thibrh.com/",
+    "country": "SA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 12,
+    "slug": "forsa-saei",
+    "name": "Forsa Saei",
+    "url": "https://forsasaei.com/",
+    "country": "SA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 13,
+    "slug": "deal-app-saudi",
+    "name": "Deal App Saudi",
+    "url": "https://dealapp.sa/",
+    "country": "SA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 14,
+    "slug": "sakan",
+    "name": "Sakan",
+    "url": "https://sakan.co/",
+    "country": "SA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 15,
+    "slug": "aqar-saudi-arabia",
+    "name": "Aqar Saudi Arabia",
+    "url": "https://sa.aqar.fm/",
+    "country": "SA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 16,
+    "slug": "opensooq",
+    "name": "OpenSooq",
+    "url": "https://www.opensooq.com/",
+    "country": "SA",
+    "mode": "browser",
+    "notes": ""
+  },
+  {
+    "id": 17,
+    "slug": "haraj",
+    "name": "Haraj",
+    "url": "https://haraj.com.sa/",
+    "country": "SA",
+    "mode": "browser",
+    "notes": ""
+  },
+  {
+    "id": 18,
+    "slug": "qatar-living",
+    "name": "Qatar Living",
+    "url": "https://www.qatarliving.com/",
+    "country": "QA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 19,
+    "slug": "property-finder-qatar",
+    "name": "Property Finder Qatar",
+    "url": "https://www.propertyfinder.qa/",
+    "country": "QA",
+    "mode": "browser",
+    "notes": ""
+  },
+  {
+    "id": 20,
+    "slug": "propertyhub-qatar",
+    "name": "PropertyHub Qatar",
+    "url": "https://propertyhub.qa/",
+    "country": "QA",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 21,
+    "slug": "noagent-properties",
+    "name": "NoAgent Properties",
+    "url": "https://www.noagentproperties.co.uk/",
+    "country": "UK",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 22,
+    "slug": "rural-property-roundup",
+    "name": "Rural Property Roundup",
+    "url": "https://ruralpropertyroundup.com/",
+    "country": "UK",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 23,
+    "slug": "cunningham-country",
+    "name": "Cunningham & Country",
+    "url": "https://www.cunninghamandcountry.co.uk/",
+    "country": "UK",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 24,
+    "slug": "property-tribes",
+    "name": "Property Tribes",
+    "url": "https://www.propertytribes.com/",
+    "country": "UK",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 25,
+    "slug": "gumtree-uk",
+    "name": "Gumtree UK",
+    "url": "https://www.gumtree.com/",
+    "country": "UK",
+    "mode": "browser",
+    "notes": ""
+  },
+  {
+    "id": 26,
+    "slug": "preloved",
+    "name": "Preloved",
+    "url": "https://www.preloved.co.uk/",
+    "country": "UK",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 27,
+    "slug": "zoopla",
+    "name": "Zoopla",
+    "url": "https://www.zoopla.co.uk/",
+    "country": "UK",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; Zoopla/Alto partner API exists"
+  },
+  {
+    "id": 28,
+    "slug": "rightmove",
+    "name": "Rightmove",
+    "url": "https://www.rightmove.co.uk/",
+    "country": "UK",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; use licensed feeds"
+  },
+  {
+    "id": 29,
+    "slug": "buybox",
+    "name": "BuyBox",
+    "url": "https://buybox.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 30,
+    "slug": "hommits",
+    "name": "Hommits",
+    "url": "https://hommits.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 31,
+    "slug": "goswap",
+    "name": "GoSwap",
+    "url": "https://goswap.org/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 32,
+    "slug": "iciworld",
+    "name": "ICIWorld",
+    "url": "https://www.iciworld.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 33,
+    "slug": "dealstream",
+    "name": "DealStream",
+    "url": "https://dealstream.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 34,
+    "slug": "biggerpockets",
+    "name": "BiggerPockets",
+    "url": "https://www.biggerpockets.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 35,
+    "slug": "craigslist",
+    "name": "Craigslist",
+    "url": "https://www.craigslist.org/",
+    "country": "US",
+    "mode": "browser",
+    "notes": "ToS prohibits automated access"
+  },
+  {
+    "id": 36,
+    "slug": "reddit-real-estate",
+    "name": "Reddit Real Estate",
+    "url": "https://www.reddit.com/r/RealEstate/",
+    "country": "US",
+    "mode": "http",
+    "notes": "Use the official Reddit API (or append .json); HTML scraping is blocked"
+  },
+  {
+    "id": 37,
+    "slug": "zillow",
+    "name": "Zillow",
+    "url": "https://www.zillow.com/",
+    "country": "US",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; use Bridge/Zillow API or licensed data"
+  },
+  {
+    "id": 38,
+    "slug": "realtor-com",
+    "name": "Realtor.com",
+    "url": "https://www.realtor.com/",
+    "country": "US",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; use licensed data"
+  },
+  {
+    "id": 39,
+    "slug": "poba",
+    "name": "POBA",
+    "url": "https://poba.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 40,
+    "slug": "title-sales",
+    "name": "Title Sales",
+    "url": "https://titlesales.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 41,
+    "slug": "buyerslist",
+    "name": "BuyersList",
+    "url": "https://buyerslist.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 42,
+    "slug": "buyers-brief",
+    "name": "Buyers Brief",
+    "url": "https://buyersbrief.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 43,
+    "slug": "the-buyers-place",
+    "name": "The Buyers Place",
+    "url": "https://thebuyersplace.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": ""
+  },
+  {
+    "id": 44,
+    "slug": "realestate-com-au",
+    "name": "Realestate.com.au",
+    "url": "https://www.realestate.com.au/",
+    "country": "AU",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; use official partner API"
+  },
+  {
+    "id": 45,
+    "slug": "domain-australia",
+    "name": "Domain Australia",
+    "url": "https://www.domain.com.au/",
+    "country": "AU",
+    "mode": "browser",
+    "notes": "Official Domain API available (developer.domain.com.au)"
+  }
+]

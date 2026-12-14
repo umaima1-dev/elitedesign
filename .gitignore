@@ -10,3 +10,5 @@ Thumbs.db
 # deploy / tooling
 .netlify/
 node_modules/
+scrapers/node/node_modules/
+scrapers/*.jsonl
