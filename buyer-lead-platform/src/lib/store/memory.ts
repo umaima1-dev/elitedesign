@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
+import type { Signal, NewSignal, Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
 import type { LeadQuery, Store } from "./types";
 
 /** In-memory store used by tests and for trying the pipeline without a database. */
@@ -18,6 +18,20 @@ export class MemoryStore implements Store {
     const t = this.targets.find((x) => x.id === id);
     if (t) t.last_collected_at = iso;
   }
+  signals: Signal[] = [];
+  async knownSignalUrls(urls: string[]) { return new Set(this.signals.filter((s) => urls.includes(s.url)).map((s) => s.url)); }
+  async touchSignals(urls: string[], iso: string) { this.signals.forEach((s) => { if (urls.includes(s.url)) s.last_seen_at = iso; }); }
+  async insertSignals(rows: NewSignal[]) {
+    let n = 0;
+    for (const r of rows) {
+      if (this.signals.some((s) => s.url === r.url)) continue;
+      const now = new Date().toISOString();
+      this.signals.push({ ...r, id: randomUUID(), first_seen_at: now, last_seen_at: now });
+      n++;
+    }
+    return n;
+  }
+  async listSignals(limit: number) { return this.signals.slice(0, limit); }
   async listSources() { return this.sources; }
   async insertRawPosts(posts: NewRawPost[]) {
     let n = 0;

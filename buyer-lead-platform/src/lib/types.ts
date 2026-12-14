@@ -24,6 +24,8 @@ export interface Source {
   terms_url: string | null;
   export_reference: boolean;
   active: boolean;
+  scrape_allowed: boolean;
+  scrape_note?: string | null;
 }
 
 export interface RawPost {
@@ -130,3 +132,19 @@ export interface Candidate {
   consent: Consent;
   rawPostId?: string | null;
 }
+
+/** Anonymous demand read from a public page. No personal data; never a lead. */
+export interface NewSignal {
+  url: string;
+  source_domain: string;
+  market_country: string | null;
+  area: string | null;
+  property_type: string | null;
+  bedrooms: number | null;
+  budget_min: number | null;
+  budget_max: number | null;
+  currency: string | null;
+  timeline: string | null;
+  title: string | null;
+}
+export interface Signal extends NewSignal { id: string; first_seen_at: string; last_seen_at: string }

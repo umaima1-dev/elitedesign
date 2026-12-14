@@ -34,6 +34,9 @@ export function getConfig(env: Env = process.env) {
     aiMaxPerRun: num(env.AI_MAX_PER_RUN, 40),
     timeBudgetMs: num(env.TIME_BUDGET_MS, 45000),
     dedupeDays: num(env.DEDUPE_DAYS, 30),
+    signalDelayMs: num(env.SIGNAL_DELAY_MS, 2000),
+    signalMaxRequests: num(env.SIGNAL_MAX_REQUESTS, 30),
+    botContact: env.BOT_CONTACT_URL || "",
     freshDays: num(env.COLLECT_DAYS, 30),
   };
 }

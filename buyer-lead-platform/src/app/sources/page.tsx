@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import { api } from "@/lib/client";
 
-interface S { id: string; name: string; domain: string; kind: string; approved: boolean; approved_by: string | null; approved_at: string | null; approval_note: string | null; active: boolean; export_reference: boolean }
+interface S { id: string; name: string; domain: string; kind: string; approved: boolean; approved_by: string | null; approved_at: string | null; approval_note: string | null; active: boolean; export_reference: boolean; scrape_allowed?: boolean; scrape_note?: string | null }
 
 function Page() {
   const [rows, setRows] = useState<S[]>([]);
@@ -41,6 +41,9 @@ function Page() {
             <td>{s.approved ? <><span className="badge qualified">approved</span><br /><span className="muted">{s.approved_by} · {s.approved_at?.slice(0, 10)}<br />{s.approval_note}</span></> : <span className="badge review">not approved</span>}</td>
             <td className="row">
               {!s.approved ? <button className="good" onClick={() => approve(s)}>Approve</button> : <button className="alt" onClick={() => patch(s, { approved: false })}>Withdraw</button>}
+              {s.approved && (s.scrape_allowed
+                ? <button className="alt" onClick={() => patch(s, { scrape_allowed: false })}>Stop automated reading</button>
+                : <button className="alt" onClick={() => { const n = window.prompt("Which terms/robots.txt review allows automated reading of public pages?"); if (n) patch(s, { scrape_allowed: true, scrape_note: n }); }}>Allow automated reading</button>)}
               <button className="alt" onClick={() => patch(s, { active: !s.active })}>{s.active ? "Pause" : "Resume"}</button>
               <button className="alt" onClick={() => patch(s, { export_reference: !s.export_reference })}>{s.export_reference ? "Hide post link in export" : "Show post link in export"}</button>
             </td>

@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Config } from "../config";
-import type { Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
+import type { Signal, NewSignal, Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
 import type { LeadQuery, Store } from "./types";
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }, what: string): T {
@@ -24,6 +24,22 @@ export class SupabaseStore implements Store {
   async touchTarget(id: string, iso: string) { ok(await this.db.from("targets").update({ last_collected_at: iso }).eq("id", id), "touch target"); }
   async listSources() { return ok(await this.db.from("sources").select("*").order("created_at"), "sources") as Source[]; }
 
+  async knownSignalUrls(urls: string[]) {
+    if (!urls.length) return new Set<string>();
+    const rows = ok(await this.db.from("demand_signals").select("url").in("url", urls), "known signals") as Array<{ url: string }>;
+    return new Set(rows.map((r) => r.url));
+  }
+  async touchSignals(urls: string[], iso: string) {
+    if (urls.length) ok(await this.db.from("demand_signals").update({ last_seen_at: iso }).in("url", urls), "touch signals");
+  }
+  async insertSignals(rows: NewSignal[]) {
+    if (!rows.length) return 0;
+    const r = await this.db.from("demand_signals").upsert(rows, { onConflict: "url", ignoreDuplicates: true }).select("id");
+    return (ok(r, "insert signals") as unknown[]).length;
+  }
+  async listSignals(limit: number) {
+    return ok(await this.db.from("demand_signals").select("*").order("last_seen_at", { ascending: false }).limit(limit), "signals") as Signal[];
+  }
   async insertRawPosts(posts: NewRawPost[]) {
     if (!posts.length) return 0;
     const r = await this.db.from("raw_posts").upsert(posts, { onConflict: "url", ignoreDuplicates: true }).select("id");

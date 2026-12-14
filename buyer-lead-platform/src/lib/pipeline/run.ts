@@ -2,12 +2,14 @@ import type { Config } from "../config";
 import type { SearchChain } from "../search/chain";
 import type { Store } from "../store/types";
 import type { Region } from "../types";
+import { collectSignals, type SignalResult } from "../connectors/signals";
 import { collect, type CollectResult } from "./collect";
 import { ingest } from "./ingest";
 import type { Classifier } from "./llm";
 
 export interface RunStats {
   collect?: CollectResult;
+  signals?: SignalResult;
   processed: number;
   inserted: number;
   qualified: number;
@@ -18,7 +20,7 @@ export interface RunStats {
 }
 
 export async function runPipeline(opts: {
-  stage: "collect" | "process" | "all";
+  stage: "collect" | "process" | "signals" | "all";
   store: Store;
   cfg: Config;
   chain: SearchChain;
@@ -31,6 +33,8 @@ export async function runPipeline(opts: {
   const stats: RunStats = { processed: 0, inserted: 0, qualified: 0, review: 0, rejected: 0, dropped: {}, remaining: 0 };
 
   if (stage === "collect" || stage === "all") stats.collect = await collect(store, cfg, opts.chain, clock());
+
+  if (stage === "signals" || stage === "all") stats.signals = await collectSignals(store, cfg);
 
   if (stage === "process" || stage === "all") {
     const regions = [...new Set((await store.listTargets()).filter((t) => t.active).map((t) => t.region))] as Region[];

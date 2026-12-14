@@ -1,4 +1,4 @@
-import type { Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target, Decision } from "../types";
+import type { Signal, NewSignal, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target, Decision } from "../types";
 
 export interface LeadQuery {
   status?: string;
@@ -29,5 +29,9 @@ export interface Store {
   createExport(by: string, format: string, count: number): Promise<string>;
   anonymiseByHash(hashes: string[]): Promise<number>;
   stats(): Promise<Record<string, number>>;
+  knownSignalUrls(urls: string[]): Promise<Set<string>>;
+  touchSignals(urls: string[], iso: string): Promise<void>;
+  insertSignals(rows: NewSignal[]): Promise<number>;
+  listSignals(limit: number): Promise<Signal[]>;
   audit(actor: string, action: string, entity: string, entityId: string | null, meta?: unknown): Promise<void>;
 }
