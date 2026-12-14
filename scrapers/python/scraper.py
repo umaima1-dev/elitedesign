@@ -96,6 +96,7 @@ class Fetcher:
         if not self.allowed(url):
             return None, "blocked_by_robots"
         host = urlparse(url).netloc
+        err = "failed"
         for i in range(retries):
             self._wait(host)
             try:
@@ -108,18 +109,32 @@ class Fetcher:
                         pg.close()
                 r = self.sess.get(url, timeout=25)
                 if r.status_code in (429, 503):
-                    time.sleep(2 ** (i + 2)); continue
+                    err = f"http_{r.status_code}"; time.sleep(2 ** (i + 2)); continue
                 if r.status_code >= 400:
                     return None, f"http_{r.status_code}"  # 401/403 = access denied; we do not try to evade
                 return r.text, None
             except Exception as e:  # noqa
                 err = type(e).__name__
                 time.sleep(2 ** i)
-        return None, err if 'err' in dir() else "failed"
+        return None, err
 
     def close(self):
         if self.browser: self.browser.close()
         if self.pw: self.pw.stop()
+
+
+def sitemap_links(f, base, limit=50):
+    """Fallback discovery via sitemap.xml (follows the first child of a sitemap index)."""
+    xml, err = f.get(base.rstrip("/") + "/sitemap.xml")
+    if not xml:
+        return []
+    locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml)
+    if "<sitemapindex" in xml and locs:
+        xml, err = f.get(locs[0])
+        locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml or "")
+    host = urlparse(base).netloc
+    hits = [u for u in locs if urlparse(u).netloc == host and LISTING_HINT.search(urlparse(u).path) and not SKIP.search(u)]
+    return [{"url": u, "text": ""} for u in (hits or [u for u in locs if urlparse(u).netloc == host])[:limit]]
 
 
 def run(args):
@@ -138,6 +153,12 @@ def run(args):
                 print(f"[{s['id']:>2}] {s['name']}: {err}")
             else:
                 page = extract(html, s["url"])
+                if not page["listing_links"] and s["mode"] == "http" and f.browser:
+                    h3, _ = f.get(s["url"], "browser")  # JS-rendered? retry in a real browser
+                    if h3:
+                        page = extract(h3, s["url"])
+                if not page["listing_links"]:
+                    page["listing_links"] = sitemap_links(f, s["url"])
                 rec["page"] = {k: v for k, v in page.items() if k != "listing_links"}
                 rec["listings"] = []
                 for l in page["listing_links"][: args.max_listings]:

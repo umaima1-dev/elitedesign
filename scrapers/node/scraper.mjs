@@ -76,7 +76,7 @@ class Fetcher {
           finally { await pg.close(); }
         }
         const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(25000) });
-        if (r.status === 429 || r.status === 503) { await sleep(2 ** (i + 2) * 1000); continue; }
+        if (r.status === 429 || r.status === 503) { err = `http_${r.status}`; await sleep(2 ** (i + 2) * 1000); continue; }
         if (r.status >= 400) return [null, `http_${r.status}`]; // 401/403 = access denied; we do not try to evade
         return [await r.text(), null];
       } catch (e) { err = e.name; await sleep(2 ** i * 1000); }
@@ -84,6 +84,17 @@ class Fetcher {
     return [null, err];
   }
   async close() { if (this.browser) await this.browser.close(); }
+}
+
+export async function sitemapLinks(f, base, limit = 50) {
+  const locs = (x) => [...(x || '').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  let [xml] = await f.get(base.replace(/\/$/, '') + '/sitemap.xml');
+  if (!xml) return [];
+  let l = locs(xml);
+  if (xml.includes('<sitemapindex') && l.length) { [xml] = await f.get(l[0]); l = locs(xml); }
+  const host = new URL(base).host, same = l.filter((u) => { try { return new URL(u).host === host; } catch { return false; } });
+  const hits = same.filter((u) => LISTING_HINT.test(new URL(u).pathname) && !SKIP.test(u));
+  return (hits.length ? hits : same).slice(0, limit).map((u) => ({ url: u, text: '' }));
 }
 
 function parseArgs(argv) {
@@ -103,7 +114,10 @@ async function main() {
       const rec = { site: s.slug, site_id: s.id, country: s.country, ts: Date.now() / 1000 };
       if (err || !html) { rec.error = err; console.log(`[${String(s.id).padStart(2)}] ${s.name}: ${err}`); }
       else {
-        const page = extract(html, s.url); const { listing_links, ...rest } = page;
+        let page = extract(html, s.url);
+        if (!page.listing_links.length && s.mode === 'http' && f.browser) { const [h3] = await f.get(s.url, 'browser'); if (h3) page = extract(h3, s.url); }
+        if (!page.listing_links.length) page.listing_links = await sitemapLinks(f, s.url);
+        const { listing_links, ...rest } = page;
         rec.page = rest; rec.listings = [];
         for (const l of listing_links.slice(0, Number(args['max-listings']))) {
           const [h2, e2] = await f.get(l.url, s.mode);
