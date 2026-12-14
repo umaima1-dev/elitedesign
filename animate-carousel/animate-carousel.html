@@ -146,7 +146,7 @@
 
   /* ---- animate carousel ---- */
   .c1 .photo{ inset:0; }
-  .c1 .photo img{ left:0px; top:230px; width:1080px; transform-origin:45% 30%; }
+  .c1 .photo img{ left:0px; top:-45px; width:1080px; transform-origin:59% 60%; }
   .c1 .photo .wash{ opacity:.3; }
   .c1 .copy{ top:160px; gap:28px; }
   .c1 h1{ font-size:92px; letter-spacing:-3px; }
@@ -224,6 +224,12 @@
   .cin .caret{ display:inline-block; width:3px; height:34px; background:var(--rust); vertical-align:middle; margin-left:3px; }
   .cpost{ font:800 28px 'Inter'; color:var(--rust); }
   .cta .heart{ left:860px; top:965px; bottom:auto; width:64px; height:64px; }
+
+  .c1 .photo .wash{ opacity:.12; }
+  .c1 .chips{ right:auto; left:70px; top:600px; align-items:flex-start; }
+  .c1 .botcopy{ top:560px; left:84px; }
+  .c1 .botcopy p{ font:600 34px/1.25 'Inter'; margin:0; max-width:520px; }
+  .c1 .chips{ top:760px; }
 </style>
 </head>
 <body>
@@ -232,8 +238,8 @@
 <!-- ============ 01 · COVER ============ -->
 <section class="slide dark c1" data-dur="6">
   <div class="ground"></div>
-  <div class="photo"><img src="assets/photos/IMG_0734.jpg" alt="" /><div class="wash"></div></div>
-  <div class="scrim top" style="height:760px"></div><div class="scrim bot" style="height:520px"></div>
+  <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
+  <div class="scrim top" style="height:820px"></div><div class="scrim bot" style="height:260px"></div>
   <img class="logo" src="assets/logo.png" alt="" />
   <div class="bar"><span class="num"></span></div>
   <div class="copy">
@@ -241,7 +247,7 @@
     <div class="sub1">for insane website animations</div>
   </div>
   <div class="chips"><div class="ch" data-in="0.5" data-a="rise" data-d="0.5" style="margin-left:0px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>GSAP</div><div class="ch" data-in="0.6799999999999999" data-a="rise" data-d="0.5" style="margin-left:-14px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Lenis</div><div class="ch" data-in="0.86" data-a="rise" data-d="0.5" style="margin-left:10px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Vanta</div><div class="ch" data-in="1.04" data-a="rise" data-d="0.5" style="margin-left:-20px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>React Bits</div></div>
-  <div class="botcopy"><h2>Let them <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">move</em><br>your site<span class="stop" data-loop="fall" data-amp="120" data-period="6" style="display:inline-block">.</span></h2><p>Paste them into Claude. Rebuild your landing page.</p></div>
+  <div class="botcopy"><p>Paste them into Claude. <b>Rebuild your landing page.</b></p></div>
   <div class="foot"></div>
 </section>
 
