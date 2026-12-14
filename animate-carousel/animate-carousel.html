@@ -237,24 +237,51 @@
   .c1 .sub1{ font-size:44px; }
   .c1 .scrim.top{ height:700px !important; }
   .c1 .tile:nth-child(4) img{ object-position:50% 0; }
+  .c0 .photo{ inset:0; }
+  .c0 .photo img{ left:0; top:-45px; width:1080px; transform-origin:59% 60%; }
+  .c0 .photo .wash{ opacity:.3; }
+  .c0 .copy{ top:160px; gap:28px; }
+  .c0 h1{ font-size:92px; letter-spacing:-3px; }
+  .c0 .tagline{ font:400 34px/1.4 'Open Sans'; color:var(--body); max-width:800px; }
+  .c0 .tagline b{ color:#fff; font-weight:600; }
+  .c0 .pill{ position:absolute; z-index:10; right:64px; bottom:110px; background:var(--cream); color:var(--ink); font:800 20px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:18px 26px; border-radius:40px; display:flex; align-items:center; gap:12px; }
+  .c0 .pill svg{ width:30px; height:14px; }
+  .c0 .foot .swipe{ display:none; }
+  .rcard{ width:310px; }
+  .rcard .cap{ font-size:17px; padding:10px 14px; }
+  .cta2 .copy{ top:170px; }
+  .cta2 h2{ font-size:84px; letter-spacing:-2.6px; line-height:1.02; }
+  .cbig2{ position:absolute; z-index:8; left:64px; right:64px; top:620px; font:800 70px/1.1 'Inter'; letter-spacing:-2.4px; color:var(--ink); }
+  .kw2{ display:inline-block; background:var(--peach); padding:0 .2em; border-radius:12px; }
+  .cbox2{ position:absolute; z-index:8; left:64px; right:64px; top:960px; height:96px; border-radius:48px; background:var(--ink); display:flex; align-items:center; gap:20px; padding:0 34px 0 18px; box-shadow:0 20px 44px rgba(28,20,18,.25); }
+  .cbox2 .cav{ flex:none; width:60px; height:60px; border-radius:50%; background:var(--rust); color:#fff; font:800 30px 'Inter'; display:flex; align-items:center; justify-content:center; }
+  .cbox2 .cin{ flex:1; font:600 34px 'Inter'; color:#fff; position:relative; }
+  .cbox2 .cin .ph{ position:absolute; left:0; color:#9a8a82; font-weight:500; }
+  .cbox2 .cin .caret{ display:inline-block; width:3px; height:34px; background:var(--peach); vertical-align:middle; margin-left:3px; }
+  .cbox2 .cpost{ font:800 28px 'Inter'; color:var(--peach); }
+  .cta2 .heart{ left:860px; top:1070px; bottom:auto; width:64px; height:64px; }
 </style>
 </head>
 <body>
 
 
 <!-- ============ 01 · COVER ============ -->
-<section class="slide dark c1" data-dur="6">
+<section class="slide dark c0" data-dur="6">
   <div class="ground"></div>
   <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
-  <div class="scrim top" style="height:820px"></div><div class="scrim bot" style="height:260px"></div>
-  <img class="logo" src="assets/logo.png" alt="" />
+  <div class="scrim top" style="height:760px"></div><div class="scrim bot" style="height:300px"></div>
+  <div class="objects">
+    <div class="rcard float-obj" style="left:24px; top:640px; transform:rotate(-4deg)" data-loop="bob" data-amp="12" data-rot="-4" data-period="6" data-phase="0"><img src="assets/gh/gsap-tile.jpg" alt="" /><div class="cap">GSAP</div></div>
+    <div class="rcard float-obj" style="left:24px; top:930px; transform:rotate(4deg)" data-loop="bob" data-amp="12" data-rot="4" data-period="6" data-phase="1.5"><img src="assets/gh/lenis-tile.jpg" alt="" /><div class="cap">Lenis</div></div>
+    <div class="rcard float-obj" style="left:746px; top:650px; transform:rotate(4deg)" data-loop="bob" data-amp="12" data-rot="4" data-period="6" data-phase="3"><img src="assets/gh/vanta-tile.jpg" alt="" /><div class="cap">Vanta</div></div>
+    <div class="rcard float-obj" style="left:746px; top:930px; transform:rotate(-4deg)" data-loop="bob" data-amp="12" data-rot="-4" data-period="6" data-phase="4.5"><img src="assets/gh/reactbits-tile.jpg" alt="" /><div class="cap">React Bits</div></div>
+  </div>
   <div class="bar"><span class="num"></span></div>
   <div class="copy">
-    <h1>4 free<br>GitHub tools</h1>
-    <div class="sub1">for insane website animations</div>
+    <h1>4 free GitHub tools for <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">insane</em> website animations<span class="stop" data-loop="fall" data-amp="120" data-period="6" style="display:inline-block">.</span></h1>
+    <p class="tagline">Paste them into Claude. <b>Rebuild your landing page.</b></p>
   </div>
-  <div class="tiles"><div class="tile" data-loop="bob" data-amp="5" data-rot="0.001" data-period="6" data-phase="0"><img src="assets/gh/gsap-tile.jpg" alt="" /><div class="lab"><b>1</b>GSAP</div></div><div class="tile" data-loop="bob" data-amp="5" data-rot="0.001" data-period="6" data-phase="1.5"><img src="assets/gh/lenis-tile.jpg" alt="" /><div class="lab"><b>2</b>Lenis</div></div><div class="tile" data-loop="bob" data-amp="5" data-rot="0.001" data-period="6" data-phase="3"><img src="assets/gh/vanta-tile.jpg" alt="" /><div class="lab"><b>3</b>Vanta</div></div><div class="tile" data-loop="bob" data-amp="5" data-rot="0.001" data-period="6" data-phase="4.5"><img src="assets/gh/reactbits-tile.jpg" alt="" /><div class="lab"><b>4</b>React Bits</div></div></div>
-  <div class="botcopy"><p>Paste them into Claude. <b>Rebuild your landing page.</b></p></div>
+  <div class="pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="7" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="foot"></div>
 </section>
 
@@ -367,15 +394,18 @@
 </section>
 
 <!-- ============ 07 · CTA ============ -->
-<section class="slide dark cta" data-dur="6">
+<section class="slide cream cta2" data-dur="6">
   <div class="ground"></div>
   <div class="bar"><span class="num"></span></div>
-  <img class="logo" src="assets/logo.png" alt="" />
-  <div class="cbig">Comment <span class="kw">ANIMATE</span> and I'll send you all four links and the exact prompt.</div>
-  <div class="cbox">
+  <div class="copy">
+    <div class="kicker">Free links + prompt</div>
+    <h2>Rebuild your landing page in <em>one prompt</em>.</h2>
+  </div>
+  <div class="cbig2">Comment <span class="kw2">ANIMATE</span> and I'll send you all four links and the exact prompt.</div>
+  <div class="cbox2">
     <div class="cav">U</div>
     <div class="cin"><span class="ph" data-in="0" data-a="fade" data-d="1" data-out="0.9">Add a comment…</span><span class="typed" data-in="0.9" data-a="type" data-d="800">ANIMATE</span><span class="caret" data-loop="pulse" data-period="1"></span></div>
-    <span class="cpost" data-loop="pulse" data-period="1.2">Post</span>
+    <span class="cpost">Post</span>
   </div>
   <svg class="heart" viewBox="0 0 24 24" data-in="2.4" data-a="stamp"><path d="M12 21s-7.5-4.6-9.6-9C.7 8.3 3 4.6 6.7 4.6c2.1 0 3.6 1.1 4.3 2.5.7-1.4 2.2-2.5 4.3-2.5 3.7 0 6 3.7 4.3 7.4C19.5 16.4 12 21 12 21z" fill="#D36B48"/></svg>
   <div class="foot"></div>
