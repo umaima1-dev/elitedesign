@@ -1,0 +1,118 @@
+/* =====================================================================
+   AI Savvy Founders · Animated Carousel System v1
+   One slide = one <section class="slide">, 1080x1350 (IG 4:5).
+   Themes: .dark (ink + maroon grid, photo slides) · .cream (paper + maroon grid)
+   Motion is declared in HTML with data-* attributes (see carousel.js).
+   ===================================================================== */
+:root{
+  --ink:#1C1412; --deep:#120508; --maroon:#7A1F2B; --wine:#4C111A; --rust:#D36B48; --btn:#D97757;
+  --peach:#FFB285; --cream:#FDF6EE; --paper:#F7ECDF; --line:#E6D4CB; --body:#DED3CC; --mute:#9B8D85;
+  --text:#4A3A35; --win:#1E1113; --winbar:#140A0C; --winline:rgba(255,178,133,.14);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{ background:#0d0708; }
+body{ font-family:'Open Sans',sans-serif; -webkit-font-smoothing:antialiased; }
+.slide{ position:relative; width:1080px; height:1350px; overflow:hidden; display:none; }
+body.all .slide{ display:block; margin:0 0 40px; }
+.slide.on{ display:block; }
+
+/* ---------- grounds ---------- */
+.slide.dark{ background:var(--ink); color:#fff; }
+.slide.dark .ground{ position:absolute; inset:0; background:url(../assets/site-bg.png) 30% 50%/cover; }
+.slide.dark .ground::after{ content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 20%, rgba(0,0,0,0) 30%, rgba(12,5,6,.6) 100%); }
+.slide.cream{ background:var(--cream); color:var(--ink); }
+.slide.cream .ground{ position:absolute; inset:0; background:var(--cream);
+  background-image:linear-gradient(rgba(122,31,43,.065) 1px, transparent 1px), linear-gradient(90deg, rgba(122,31,43,.065) 1px, transparent 1px);
+  background-size:120px 120px; background-position:-1px -1px; }
+/* RULE: no gradients on light grounds. Cream slides are flat cream + grid only. */
+
+/* ---------- photo treatment (as shot, maroon wash, scrims) ---------- */
+.photo{ position:absolute; z-index:1; overflow:hidden; }
+.photo img{ position:absolute; display:block; filter:contrast(1.04) saturate(.85); }
+.photo .wash{ position:absolute; inset:0; background:var(--wine); mix-blend-mode:multiply; opacity:.42; }
+.scrim{ position:absolute; z-index:2; left:0; right:0; pointer-events:none; }
+.scrim.top{ top:0; background:linear-gradient(180deg, rgba(28,20,18,.96) 0%, rgba(28,20,18,.88) 38%, rgba(28,20,18,.45) 70%, rgba(28,20,18,0) 100%); }
+.scrim.bot{ bottom:0; background:linear-gradient(0deg, rgba(28,20,18,.96) 0%, rgba(28,20,18,.75) 45%, rgba(28,20,18,0) 100%); }
+.scrim.left{ top:0; bottom:0; left:0; right:auto; background:linear-gradient(90deg, rgba(28,20,18,.92) 0%, rgba(28,20,18,.55) 60%, rgba(28,20,18,0) 100%); }
+
+/* ---------- chrome: top bar + progress footer ---------- */
+/* RULE: no logo on carousel slides (IG trend). The bar only carries the slide number. */
+.bar{ position:absolute; z-index:10; left:64px; right:64px; top:44px; height:64px; display:flex; align-items:center; justify-content:flex-end; }
+.bar .logo{ height:38px; display:block; }
+.slide.cream .bar .logo{ filter:brightness(0) saturate(100%) invert(9%) sepia(12%) saturate(1800%) hue-rotate(330deg) brightness(95%); }
+.bar .num{ font:700 18px 'Manrope',sans-serif; letter-spacing:2.4px; color:var(--rust); }
+.bar .num i{ font-style:normal; color:var(--mute); }
+.foot{ position:absolute; z-index:10; left:64px; right:64px; bottom:48px; height:30px; display:flex; align-items:center; gap:22px; }
+.foot .track{ flex:1; display:flex; gap:8px; }
+.foot .track b{ flex:1; height:4px; border-radius:2px; background:rgba(122,31,43,.14); }
+.slide.dark .foot .track b{ background:rgba(255,255,255,.14); }
+.foot .track b.on{ background:var(--rust); }
+.foot .swipe{ font:700 16px 'Manrope',sans-serif; letter-spacing:2.6px; text-transform:uppercase; color:var(--mute); display:flex; align-items:center; gap:10px; }
+.foot .swipe svg{ width:30px; height:14px; }
+
+/* ---------- type ---------- */
+.kicker{ font:700 17px 'Manrope',sans-serif; letter-spacing:3px; text-transform:uppercase; color:var(--rust); }
+.slide.dark .kicker{ color:var(--peach); }
+h1,h2{ font-family:'Inter',sans-serif; font-weight:800; letter-spacing:-2.2px; line-height:1.02; }
+h1{ font-size:96px; letter-spacing:-3.4px; }
+h2{ font-size:66px; }
+h1 em,h2 em{ font-family:'Literata',serif; font-style:italic; font-weight:500; letter-spacing:-1px; color:var(--rust); padding-right:.04em; }
+.slide.dark h1 em,.slide.dark h2 em{ color:var(--peach); }
+.copy{ position:absolute; z-index:5; left:64px; right:64px; top:150px; display:flex; flex-direction:column; gap:26px; }
+.copy p{ font-size:28px; line-height:1.5; color:var(--text); max-width:900px; }
+.copy p b{ color:var(--ink); font-weight:600; }
+.slide.dark .copy p{ color:var(--body); }
+.slide.dark .copy p b{ color:#fff; }
+.copy .lead{ color:var(--ink); font-weight:600; }
+.slide.dark .copy .lead{ color:#fff; }
+
+/* ---------- demo window (the "AI at work" panel) ---------- */
+.win{ position:absolute; z-index:6; left:64px; right:64px; border-radius:26px; background:var(--win); overflow:hidden;
+  box-shadow:0 40px 80px rgba(60,20,20,.28), 0 2px 0 rgba(255,255,255,.04) inset; border:1px solid rgba(255,178,133,.12); color:#fff; font-family:'Inter',sans-serif; }
+.win .wbar{ height:58px; display:flex; align-items:center; gap:9px; padding:0 22px; background:var(--winbar); border-bottom:1px solid var(--winline); }
+.win .wbar i{ width:12px; height:12px; border-radius:50%; background:#3b2326; display:block; }
+.win .wbar .t{ margin-left:12px; font:600 16px 'Manrope',sans-serif; letter-spacing:1.8px; text-transform:uppercase; color:var(--mute); }
+.win .wbody{ position:relative; padding:26px 28px; }
+/* status pill: "Working…" swaps to "Done" */
+.status{ margin-left:auto; position:relative; height:34px; min-width:190px; }
+.status span{ position:absolute; right:0; top:0; height:34px; display:flex; align-items:center; gap:10px; padding:0 16px; border-radius:17px; font:700 15px 'Manrope',sans-serif; letter-spacing:1.6px; text-transform:uppercase; white-space:nowrap; }
+.status .work{ background:rgba(255,178,133,.12); color:var(--peach); }
+.status .dot{ width:9px; height:9px; border-radius:50%; background:var(--peach); display:block; }
+.status .done{ background:var(--rust); color:#fff; }
+/* rows, tags, bars used inside windows */
+.row{ display:flex; align-items:center; gap:18px; padding:16px 0; border-top:1px solid rgba(255,255,255,.07); }
+.row:first-child{ border-top:0; }
+.av{ flex:none; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 19px 'Inter'; color:#fff; }
+.nm{ font:700 22px 'Inter'; letter-spacing:-.3px; color:#fff; }
+.sm{ font:400 18px/1.4 'Open Sans'; color:#B9A8A0; }
+.why{ font:600 16px/1.35 'Open Sans'; color:var(--peach); margin-top:6px; }
+.tag{ flex:none; display:inline-flex; align-items:center; height:36px; padding:0 16px; border-radius:6px; font:700 15px 'Manrope'; letter-spacing:1.8px; text-transform:uppercase; white-space:nowrap; }
+.tag.fit{ background:var(--rust); color:#fff; }
+.tag.chk{ border:2px solid var(--peach); color:var(--peach); }
+.tag.no{ background:rgba(255,255,255,.08); color:#9d8c86; }
+.tag.cream{ background:var(--peach); color:var(--ink); }
+.skel{ height:12px; border-radius:6px; background:rgba(255,255,255,.1); transform-origin:0 50%; }
+.lbl{ font:700 14px 'Manrope'; letter-spacing:2.2px; text-transform:uppercase; color:var(--mute); }
+
+/* ---------- handwritten sticky note pinned to a window corner ---------- */
+.note{ position:absolute; z-index:9; font:700 38px/1 'Caveat',cursive; color:var(--rust); white-space:nowrap; background:var(--cream);
+  padding:10px 20px 12px; border-radius:8px; box-shadow:0 14px 30px rgba(40,10,10,.28); transform:rotate(-4deg); }
+.note::before{ content:''; position:absolute; left:50%; top:-10px; width:70px; height:20px; margin-left:-35px; background:rgba(255,178,133,.75); transform:rotate(3deg); border-radius:2px; }
+
+/* ---------- cream paper card / sticker ---------- */
+.sheet{ background:var(--cream); color:var(--ink); border-radius:18px; box-shadow:0 30px 60px rgba(0,0,0,.35); }
+.sticker{ position:absolute; z-index:9; background:var(--peach); color:var(--ink); font:700 16px 'Manrope'; letter-spacing:2.4px; text-transform:uppercase; padding:13px 18px; border-radius:6px; transform:rotate(6deg); box-shadow:0 18px 40px rgba(0,0,0,.3); }
+
+/* ---------- floating objects layer (cover / CTA motion) ----------
+   .float-obj = anything that drifts: a work card, a PNG object, a spark.
+   Motion: data-loop="drift" data-dx data-dy data-rot data-period data-phase (see carousel.js). */
+.objects{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+.float-obj{ position:absolute; will-change:transform,opacity; }
+.wcard{ display:flex; align-items:center; gap:12px; background:var(--cream); color:var(--ink); font:700 21px 'Inter',sans-serif; letter-spacing:-.3px;
+  padding:13px 20px 13px 13px; border-radius:16px; box-shadow:0 22px 44px rgba(10,3,4,.5); white-space:nowrap; }
+.wcard .ok{ flex:none; width:32px; height:32px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+.wcard .ok svg{ width:16px; height:16px; } .wcard .ok path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.wcard small{ display:block; font:600 13px 'Manrope',sans-serif; letter-spacing:1.8px; text-transform:uppercase; color:var(--mute); margin-bottom:2px; }
+.spark{ width:8px; height:8px; border-radius:50%; background:var(--peach); box-shadow:0 0 14px 3px rgba(255,178,133,.55); }
+.obj-img{ filter:drop-shadow(0 24px 40px rgba(10,3,4,.55)); }

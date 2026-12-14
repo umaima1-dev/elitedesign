@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<title>AI beyond writing · animated carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Literata:ital,opsz,wght@1,7..72,500&family=Open+Sans:wght@400;600&family=Manrope:wght@600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="system/carousel.css" />
+<style>
+  /* ---- slide-specific layout only; everything reusable lives in system/carousel.css ---- */
+  /* 01 cover */
+  .s1 .photo{ inset:0; }
+  .s1 .photo img{ left:0; top:-45px; width:1080px; transform-origin:59% 60%; }
+  .s1 .glint{ position:absolute; z-index:1; top:-10%; bottom:-10%; left:0; width:38%; background:linear-gradient(90deg, rgba(255,190,140,0) 0%, rgba(255,190,140,.16) 50%, rgba(255,190,140,0) 100%); mix-blend-mode:screen; }
+  .s1 .copy{ top:170px; gap:30px; }
+  .s1 h1{ font-size:108px; }
+  .s1 .photo .wash{ opacity:.3; }
+  .s1 h1 .stop{ display:inline-block; }
+  .s1 h1 .q{ font-family:'Literata',serif; font-style:italic; font-weight:500; color:var(--rust); }
+  .s1 .tagline{ font:400 36px/1.4 'Open Sans'; color:var(--body); max-width:760px; }
+  .s1 .tagline b{ color:#fff; font-weight:600; }
+  .s1 .tagline .u{ position:relative; white-space:nowrap; }
+  .s1 .tagline .u svg{ position:absolute; left:-4px; right:-4px; bottom:-14px; width:calc(100% + 8px); height:20px; overflow:visible; }
+  .s1 .tagline .u path{ fill:none; stroke:var(--rust); stroke-width:4; stroke-linecap:round; }
+  .s1 .pill{ position:absolute; z-index:10; right:64px; bottom:110px; background:var(--cream); color:var(--ink); font:800 20px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:18px 26px; border-radius:40px; display:flex; align-items:center; gap:12px; box-shadow:0 18px 40px rgba(0,0,0,.4); }
+  .s1 .pill svg{ width:30px; height:14px; }
+  .s1 .foot .swipe{ display:none; }
+
+  /* 02 to-do */
+  .s2 .win{ top:600px; height:630px; }
+  .todo .row{ padding:15px 0; }
+  .box{ flex:none; width:30px; height:30px; border-radius:8px; border:2px solid rgba(255,178,133,.45); }
+  .todo .tx{ flex:1; font:600 23px 'Inter'; letter-spacing:-.2px; color:#fff; }
+  .todo .strike{ position:relative; color:#7d6a64; }
+  .todo .strike i{ position:absolute; left:0; right:0; top:52%; height:3px; background:var(--rust); transform-origin:0 50%; }
+
+  /* 03 leads */
+  .s3 .win{ top:640px; height:590px; }
+  .using{ display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+  .using .tag{ height:32px; font-size:13px; }
+  .s3 .row{ padding:14px 0; }
+
+  /* 04 brief */
+  .s4 .win{ top:640px; height:590px; }
+  .brief .who{ display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .brief .sec{ margin-top:18px; }
+  .brief .sec .lbl{ margin-bottom:10px; }
+  .brief .li{ display:table; font:400 19px/1.5 'Open Sans'; color:#E7DAD3; }
+  .brief .quote{ font:italic 500 22px/1.4 'Literata',serif; color:var(--peach); }
+  .brief .qs{ display:flex; flex-direction:column; gap:10px; }
+  .brief .qs div{ display:flex; gap:14px; align-items:center; font:600 20px 'Inter'; color:#fff; letter-spacing:-.2px; }
+  .brief .qs b{ flex:none; width:30px; height:30px; border-radius:7px; background:var(--rust); color:#fff; font:800 15px 'Inter'; display:flex; align-items:center; justify-content:center; }
+
+  /* 05 insights */
+  .s5 .win{ top:680px; height:550px; }
+  .ins{ display:flex; gap:26px; }
+  .ins .src{ width:260px; flex:none; display:flex; flex-direction:column; gap:16px; }
+  .ins .chip{ position:relative; overflow:hidden; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:24px 20px; }
+  .ins .chip .nm{ font-size:19px; }
+  .ins .chip .sm{ font-size:15px; }
+  .ins .chip .scanbar{ position:absolute; left:0; right:0; top:0; height:40%; background:linear-gradient(180deg, rgba(255,178,133,0), rgba(255,178,133,.16), rgba(255,178,133,0)); }
+  .ins .out{ flex:1; display:flex; flex-direction:column; gap:16px; }
+  .ins .card{ background:var(--cream); color:var(--ink); border-radius:14px; padding:22px 22px 24px; display:flex; align-items:center; gap:14px; }
+  .ins .card .k{ flex:1; }
+  .ins .card .lbl{ color:var(--rust); margin-bottom:6px; }
+  .ins .card q{ font:italic 500 27px/1.3 'Literata',serif; color:var(--ink); quotes:none; }
+  .ins .card .x{ flex:none; font:800 38px 'Inter'; color:var(--maroon); letter-spacing:-1px; }
+
+  /* 06 market */
+  .s6 .win{ top:640px; height:590px; }
+  .offers{ display:flex; gap:14px; }
+  .offer{ flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; }
+  .offer .nm{ font-size:20px; margin:8px 0 12px; }
+  .src-chip{ display:inline-flex; align-items:center; gap:6px; font:700 13px 'Manrope'; letter-spacing:1.6px; text-transform:uppercase; color:var(--peach); border-bottom:1px solid rgba(255,178,133,.5); padding-bottom:2px; }
+  .chart{ margin-top:22px; display:flex; align-items:flex-end; gap:16px; height:190px; padding:0 4px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .chart .c{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; }
+  .chart .b{ width:100%; border-radius:8px 8px 2px 2px; background:rgba(255,178,133,.28); transform-origin:50% 100%; }
+  .chart .b.top{ background:var(--rust); }
+  .chart .cl{ display:flex; gap:16px; padding:10px 4px 0; }
+  .chart-l{ display:flex; gap:16px; padding:10px 4px 0; }
+  .chart-l span{ flex:1; text-align:center; font:700 13px 'Manrope'; letter-spacing:1.4px; text-transform:uppercase; color:var(--mute); }
+  .chart-l span.top{ color:var(--peach); }
+
+  /* 07 report */
+  .s7 .win{ top:680px; height:550px; }
+  .kpis{ display:flex; gap:14px; }
+  .kpi{ flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px 18px; }
+  .kpi .v{ font:800 44px 'Inter'; letter-spacing:-1.6px; color:#fff; margin-top:6px; }
+  .kpi .v.up{ color:var(--peach); } .kpi .v.down{ color:#ff9b86; }
+  .kpi.flag{ border:2px solid var(--peach); }
+  .line{ margin-top:18px; height:150px; position:relative; }
+  .line svg{ width:100%; height:100%; overflow:visible; }
+  .changed{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .changed div{ display:flex; align-items:center; gap:12px; font:600 19px 'Inter'; color:#EADFD8; }
+  .changed div .tag{ margin-left:auto; height:30px; font-size:12px; }
+
+  /* 08 personal */
+  .s8 .me{ position:absolute; z-index:6; left:64px; top:690px; width:420px; height:540px; border-radius:26px; overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,.45); border:1px solid rgba(255,178,133,.18); }
+  .s8 .me img{ position:absolute; left:-190px; top:-150px; width:760px; }
+  .s8 .me .wash{ opacity:.28; }
+  .tool{ position:absolute; z-index:6; left:510px; right:64px; background:var(--win); border:1px solid rgba(255,178,133,.14); border-radius:22px; padding:22px 24px; box-shadow:0 30px 60px rgba(0,0,0,.4); }
+  .tool .hd{ display:flex; align-items:center; gap:14px; }
+  .tool .lg{ width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .tool .lg img{ width:28px; height:28px; }
+  .tool .job{ font:400 17px 'Open Sans'; color:#B9A8A0; }
+  .tl{ position:relative; margin-top:18px; height:76px; }
+  .tl .trk{ position:absolute; left:0; right:0; height:30px; display:flex; gap:6px; }
+  .tl .trk i{ display:block; height:100%; border-radius:6px; }
+  .tl .ph{ position:absolute; top:-6px; bottom:-6px; width:3px; background:var(--peach); border-radius:2px; }
+  .flow{ position:relative; margin-top:16px; height:92px; }
+  .flow svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .flow .n{ position:absolute; top:24px; height:44px; padding:0 14px; border-radius:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,178,133,.25); display:flex; align-items:center; font:700 14px 'Manrope'; letter-spacing:1.4px; text-transform:uppercase; color:#EADFD8; }
+  .flow .n.hot{ background:var(--rust); border-color:var(--rust); color:#fff; }
+
+  /* 09 setup */
+  .s9 .win{ top:680px; height:550px; }
+  .setup .row{ padding:14px 0; }
+  .ck{ flex:none; width:40px; height:40px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+  .ck svg{ width:20px; height:20px; }
+  .ck path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+  .setup .k{ width:190px; font:800 21px 'Inter'; color:#fff; letter-spacing:-.3px; }
+  .setup .v{ flex:1; font:400 18px 'Open Sans'; color:#B9A8A0; display:flex; align-items:center; gap:12px; }
+  .setup .v img{ width:26px; height:26px; opacity:.9; }
+  .cycle{ position:relative; margin-top:18px; height:150px; border-radius:16px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,178,133,.3); }
+  .cycle .st{ position:absolute; top:44px; height:58px; padding:0 20px; border-radius:12px; display:flex; align-items:center; font:700 18px 'Inter'; color:#fff; background:rgba(255,255,255,.08); }
+  .cycle .st.first{ background:var(--rust); }
+  .cycle svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .cycle .runner{ position:absolute; left:0; top:0; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--peach); box-shadow:0 0 18px rgba(255,178,133,.8);
+    offset-path:path('M 150 30 C 400 -14 520 -14 770 30 C 860 60 860 110 770 126 C 520 160 400 160 150 126 C 60 110 60 60 150 30 Z'); offset-rotate:0deg; }
+
+  /* 10 CTA */
+  .s10 .photo{ inset:0; }
+  .s10 .photo img{ left:-89px; top:-456px; width:1500px; transform-origin:60% 55%; }
+  .s10 .copy{ right:auto; width:620px; }
+  .s10 .copy p{ font-size:27px; }
+  .s10 .ask{ position:absolute; z-index:6; left:64px; bottom:120px; width:600px; }
+  .s10 .ask .big{ font:800 44px/1.12 'Inter'; letter-spacing:-1.4px; color:#fff; }
+  .s10 .ask .kw{ display:inline-block; background:var(--peach); color:var(--ink); padding:0 .22em; border-radius:10px; }
+  .composer{ margin-top:26px; height:78px; border-radius:40px; background:rgba(253,246,238,.96); display:flex; align-items:center; gap:16px; padding:0 14px 0 14px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+  .composer .av{ width:50px; height:50px; background:url(assets/photos/IMG_0773__1_.jpg) 50% 28%/cover; }
+  .composer .in{ flex:1; position:relative; font:700 26px 'Inter'; color:var(--ink); letter-spacing:.5px; }
+  .composer .in .ph{ position:absolute; left:0; top:0; color:#b3a39b; font-weight:400; font-family:'Open Sans'; font-size:22px; letter-spacing:0; line-height:34px; }
+  .composer .in .typed{ position:relative; display:inline-block; }
+  .composer .in .caret{ display:inline-block; width:3px; height:30px; background:var(--rust); vertical-align:-5px; margin-left:3px; }
+  .composer .post{ font:800 20px 'Inter'; color:#c9b9b1; padding:0 18px; }
+  .composer .post.go{ color:var(--rust); position:absolute; right:18px; }
+  .heart{ position:absolute; z-index:7; left:604px; bottom:214px; width:54px; height:54px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.4)); }
+</style>
+</head>
+<body>
+
+<!-- ============ 01 · COVER ============ -->
+<section class="slide dark s1" data-dur="6">
+  <div class="ground"></div>
+  <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
+  <div class="glint" data-loop="sweep" data-period="6"></div>
+  <div class="scrim top" style="height:700px"></div><div class="scrim bot" style="height:260px"></div>
+  <div class="objects">
+    <!-- her animated objects (Animated Objects/AI Beyond Writing), regenerated as 6 s / 30 fps frame sequences by make_objects.py -->
+    <img class="float-obj seq" alt="" src="assets/objects/report/f_000.png" style="left:0px; top:600px; width:400px" data-seq="assets/objects/report/f_" data-frames="180" data-period="6" data-phase="0" />
+    <img class="float-obj seq" alt="" src="assets/objects/research/f_000.png" style="left:690px; top:640px; width:400px" data-seq="assets/objects/research/f_" data-frames="180" data-period="6" data-phase="2" />
+    <img class="float-obj seq" alt="" src="assets/objects/tray/f_000.png" style="left:0px; top:930px; width:420px" data-seq="assets/objects/tray/f_" data-frames="180" data-period="6" data-phase="4" />
+  </div>
+
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <h1><span class="q">“</span>AI doesn’t sound like <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">me</em><span class="stop" data-loop="fall" data-amp="120" data-period="6">.</span><span class="q">”</span></h1>
+    <p class="tagline">There’s a <b>whole side of AI</b> you might be <span class="u">overlooking.<svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M3 12 C 50 4, 120 18, 197 7" data-in="0.5" data-a="draw" data-d="700"/></svg></span></p>
+  </div>
+  <div class="pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="7" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 02 · START HERE ============ -->
+<section class="slide cream s2" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Start here</div>
+    <h2>You don’t have to use it to write your <em>captions</em>.</h2>
+    <p>When someone tells me this, I want to show them how much AI can help with behind the scenes.</p>
+    <p class="lead">Starting with the work they keep putting off.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">This week · to-do</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.3"><b class="dot" data-loop="pulse" data-period="1"></b>Sorting</span><span class="done" data-in="3.3" data-a="pop">5 to hand over</span></div></div>
+    <div class="wbody demo todo">
+      <div class="row"><div class="box" style="border-color:#5a4540"></div><div class="tx strike">Write this week’s captions<i data-in="0.5" data-a="grow" data-d="450"></i></div></div>
+      <div class="row" data-in="1.0"><div class="box"></div><div class="tx">Qualify new enquiries</div><span class="tag cream" data-in="2.3" data-a="stamp">AI can help</span></div>
+      <div class="row" data-in="1.2"><div class="box"></div><div class="tx">Prep for Thursday’s sales call</div><span class="tag cream" data-in="2.5" data-a="stamp">AI can help</span></div>
+      <div class="row" data-in="1.4"><div class="box"></div><div class="tx">Go through customer feedback</div><span class="tag cream" data-in="2.7" data-a="stamp">AI can help</span></div>
+      <div class="row" data-in="1.6"><div class="box"></div><div class="tx">Check competitors’ new offers</div><span class="tag cream" data-in="2.9" data-a="stamp">AI can help</span></div>
+      <div class="row" data-in="1.8"><div class="box"></div><div class="tx">Make sense of last month’s numbers</div><span class="tag cream" data-in="3.1" data-a="stamp">AI can help</span></div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.5" data-a="pop" data-out="5.62">behind the scenes</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 03 · QUALIFY LEADS ============ -->
+<section class="slide cream s3" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Behind the scenes · 01</div>
+    <h2>Let it help you <em>qualify</em> your leads.</h2>
+    <p>Give it your offer and your criteria for a good-fit client.</p>
+    <p class="lead">It can review enquiries and flag who looks like a fit, with reasons for you to check.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Enquiries · 4 new</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.6"><b class="dot" data-loop="pulse" data-period="1"></b>Reviewing</span><span class="done" data-in="3.6" data-a="pop">Ready to check</span></div></div>
+    <div class="wbody demo">
+      <div class="using"><span class="lbl">Using</span><span class="tag chk" data-in="0.2" data-a="pop">Your offer ✓</span><span class="tag chk" data-in="0.4" data-a="pop">Good-fit criteria ✓</span></div>
+      <div class="row" data-in="0.7"><div class="av" style="background:#8F3A49">PS</div><div style="flex:1"><div class="nm">Priya S.</div><div class="sm">Coach, wants to start this month</div><div class="why" data-in="2.0" data-a="fade">Matches your offer and budget range</div></div><span class="tag fit" data-in="1.8" data-a="stamp">Good fit</span></div>
+      <div class="row" data-in="0.85"><div class="av" style="background:#5B3A6B">HM</div><div style="flex:1"><div class="nm">Hannah M.</div><div class="sm">Consultant, asking about pricing</div><div class="why" data-in="2.5" data-a="fade">Good fit, but no timeline given</div></div><span class="tag chk" data-in="2.3" data-a="stamp">Check</span></div>
+      <div class="row" data-in="1.0"><div class="av" style="background:#4A4A52">LK</div><div style="flex:1"><div class="nm">Lina K.</div><div class="sm">Looking for free tips</div><div class="why" data-in="3.0" data-a="fade">Outside your criteria</div></div><span class="tag no" data-in="2.8" data-a="stamp">Not a fit</span></div>
+      <div class="row" data-in="1.15"><div class="av" style="background:#B8573C">MR</div><div style="flex:1"><div class="nm">Maya R.</div><div class="sm">Service business, team of three</div><div class="why" data-in="3.3" data-a="fade">Strong match for your top package</div></div><span class="tag fit" data-in="3.1" data-a="stamp">Good fit</span></div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">with reasons</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 04 · SALES CALL BRIEF ============ -->
+<section class="slide cream s4" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Behind the scenes · 02</div>
+    <h2>Walk into your sales calls <em>prepared</em>.</h2>
+    <p>AI can research the prospect, review their enquiry and pull together a brief.</p>
+    <p class="lead">You get their business background and useful questions to ask in one place.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Call brief · Thu 2:00 pm</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.6"><b class="dot" data-loop="pulse" data-period="1"></b>Researching</span><span class="done" data-in="3.6" data-a="pop">Brief ready</span></div></div>
+    <div class="wbody demo brief">
+      <div class="who" data-in="0.2"><div class="av" style="background:#8F3A49">SK</div><div><div class="nm">Sarah K. · Bloom Coaching</div><div class="sm">Discovery call · 30 min</div></div></div>
+      <div class="sec"><div class="lbl" data-in="0.6" data-a="fade">Business background</div>
+        <div class="li" data-in="0.8" data-a="type">Leadership coach, four years in business</div>
+        <div class="li" data-in="1.2" data-a="type">Runs a 12-week group programme</div></div>
+      <div class="sec"><div class="lbl" data-in="1.7" data-a="fade">From their enquiry</div>
+        <div class="quote" data-in="1.9" data-a="fade" data-d="600">“Admin has taken over since we launched the group.”</div></div>
+      <div class="sec"><div class="lbl" data-in="2.4" data-a="fade">Questions to ask</div>
+        <div class="qs"><div data-in="2.6" data-a="left"><b>1</b>What takes up most of your week?</div>
+          <div data-in="2.85" data-a="left"><b>2</b>What happens after someone books a call?</div>
+          <div data-in="3.1" data-a="left"><b>3</b>What would you hand over first?</div></div></div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.8" data-a="pop" data-out="5.62">all in one place</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 05 · CUSTOMER WORDS ============ -->
+<section class="slide cream s5" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Behind the scenes · 03</div>
+    <h2>Find what your customers keep <em>telling you</em>.</h2>
+    <p>Have AI go through your sales transcripts, reviews and feedback.</p>
+    <p class="lead">It can pull out recurring questions, objections and the exact words people use to describe what they need.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Customer insights</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.5"><b class="dot" data-loop="pulse" data-period="1"></b>Reading</span><span class="done" data-in="3.5" data-a="pop">Patterns found</span></div></div>
+    <div class="wbody demo ins">
+      <div class="src">
+        <div class="chip" data-in="0.2" data-a="left"><div class="scanbar" data-loop="scan" data-amp="120" data-period="1.5"></div><div class="nm">Sales calls</div><div class="sm">Transcripts</div></div>
+        <div class="chip" data-in="0.4" data-a="left"><div class="scanbar" data-loop="scan" data-amp="120" data-period="1.5"></div><div class="nm">Reviews</div><div class="sm">Google, Trustpilot</div></div>
+        <div class="chip" data-in="0.6" data-a="left"><div class="scanbar" data-loop="scan" data-amp="120" data-period="1.5"></div><div class="nm">Feedback</div><div class="sm">Forms, DMs, emails</div></div>
+      </div>
+      <div class="out">
+        <div class="card" data-in="1.3" data-a="right"><div class="k"><div class="lbl">Recurring question</div><q>“Will it still sound like me?”</q></div><div class="x" data-count="12" data-pre="×" data-cin="1.4">×12</div></div>
+        <div class="card" data-in="2.0" data-a="right"><div class="k"><div class="lbl">Objection</div><q>“I don’t have time to set it up.”</q></div><div class="x" data-count="9" data-pre="×" data-cin="2.1">×9</div></div>
+        <div class="card" data-in="2.7" data-a="right"><div class="k"><div class="lbl">Their exact words</div><q>“I’m buried in admin.”</q></div><div class="x" data-count="17" data-pre="×" data-cin="2.8">×17</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.7" data-a="pop" data-out="5.62">their exact words</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 06 · MARKET ============ -->
+<section class="slide cream s6" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Behind the scenes · 04</div>
+    <h2>Keep up with what’s happening in your <em>market</em>.</h2>
+    <p>AI can research competitors’ offers and analyse content performance.</p>
+    <p class="lead">Ask it to bring back specific examples and sources, so you have something useful to work from.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Market scan · this week</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.5"><b class="dot" data-loop="pulse" data-period="1"></b>Researching</span><span class="done" data-in="3.5" data-a="pop">With sources</span></div></div>
+    <div class="wbody demo">
+      <div class="lbl" style="margin-bottom:12px" data-in="0.2" data-a="fade">Competitor offers</div>
+      <div class="offers">
+        <div class="offer" data-in="0.4"><div class="lbl">Competitor A</div><div class="nm">New group programme</div><span class="src-chip" data-in="1.5" data-a="fade">Source ↗</span></div>
+        <div class="offer" data-in="0.6"><div class="lbl">Competitor B</div><div class="nm">$97 mini course</div><span class="src-chip" data-in="1.7" data-a="fade">Source ↗</span></div>
+        <div class="offer" data-in="0.8"><div class="lbl">Competitor C</div><div class="nm">Free 5-day challenge</div><span class="src-chip" data-in="1.9" data-a="fade">Source ↗</span></div>
+      </div>
+      <div class="lbl" style="margin-top:22px" data-in="1.9" data-a="fade">Content performance · saves per post</div>
+      <div class="chart">
+        <div class="c"><div class="b" style="height:44%" data-in="2.1" data-a="growy" data-d="700"></div></div>
+        <div class="c"><div class="b top" style="height:96%" data-in="2.2" data-a="growy" data-d="700"></div></div>
+        <div class="c"><div class="b" style="height:58%" data-in="2.3" data-a="growy" data-d="700"></div></div>
+        <div class="c"><div class="b" style="height:30%" data-in="2.4" data-a="growy" data-d="700"></div></div>
+        <div class="c"><div class="b" style="height:52%" data-in="2.5" data-a="growy" data-d="700"></div></div>
+      </div>
+      <div class="chart-l" data-in="2.6" data-a="fade"><span>Reels</span><span class="top">Carousels</span><span>Stories</span><span>Lives</span><span>Posts</span></div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.7" data-a="pop" data-out="5.62">real examples</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 07 · NUMBERS ============ -->
+<section class="slide cream s7" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Behind the scenes · 05</div>
+    <h2>Get help making sense of your <em>numbers</em>.</h2>
+    <p>With access to your data, AI can prepare a report showing what changed and what needs a closer look.</p>
+    <p class="lead">You can spend more time deciding what to do about it.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Monthly report · September</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.4"><b class="dot" data-loop="pulse" data-period="1"></b>Preparing</span><span class="done" data-in="3.4" data-a="pop">Report ready</span></div></div>
+    <div class="wbody demo">
+      <div class="kpis">
+        <div class="kpi" data-in="0.2"><div class="lbl">Revenue</div><div class="v up" data-count="18" data-pre="+" data-suf="%" data-cin="0.4">+18%</div></div>
+        <div class="kpi flag" data-in="0.4"><div class="lbl">New leads</div><div class="v down" data-count="6" data-pre="−" data-suf="%" data-cin="0.6">−6%</div></div>
+        <div class="kpi" data-in="0.6"><div class="lbl">Calls booked</div><div class="v" data-count="24" data-cin="0.8">24</div></div>
+      </div>
+      <div class="line"><svg viewBox="0 0 900 150" preserveAspectRatio="none">
+        <path d="M0 140 H900" stroke="rgba(255,255,255,.1)" stroke-width="2" fill="none"/>
+        <path d="M0 118 C 90 112, 150 96, 225 100 S 380 70, 450 78 S 600 40, 675 52 S 820 18, 900 14" stroke="#D36B48" stroke-width="5" fill="none" stroke-linecap="round" data-in="1.0" data-a="draw" data-d="1100"/>
+        <path d="M0 96 C 100 90, 170 104, 225 92 S 380 110, 450 104 S 600 122, 675 126 S 820 118, 900 124" stroke="rgba(255,178,133,.55)" stroke-width="4" fill="none" stroke-linecap="round" data-in="1.3" data-a="draw" data-d="1100"/>
+      </svg></div>
+      <div class="changed">
+        <div data-in="2.3" data-a="left"><span style="color:var(--peach)">↑</span>Two new clients came from referrals</div>
+        <div data-in="2.7" data-a="left"><span style="color:#ff9b86">↓</span>Fewer Instagram leads in week three<span class="tag chk" data-in="3.0" data-a="stamp">Closer look</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">what changed</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 08 · IN MY BUSINESS ============ -->
+<section class="slide dark s8" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">In my business</div>
+    <h2>This already goes <em>beyond writing</em> in my business.</h2>
+    <p>Claude helps edit my videos. ChatGPT helps build my ManyChat flows.</p>
+    <p class="lead">I still bring the ideas and record the content. I get help with the work around it.</p>
+  </div>
+  <div class="me photo"><img src="assets/photos/IMG_0773__1_.jpg" alt="Umaima" /><div class="wash"></div></div>
+  <div class="tool" style="top:690px">
+    <div class="hd"><div class="lg" style="background:#D97757"><img src="assets/logos/claude.svg" alt="" /></div><div><div class="nm">Claude</div><div class="job">Helps edit my videos</div></div></div>
+    <div class="tl demo">
+      <div class="trk" style="top:4px"><i style="width:26%;background:#7A1F2B" data-in="0.8" data-a="grow"></i><i style="width:18%;background:#8F3A49" data-in="1.0" data-a="grow"></i><i style="width:34%;background:#7A1F2B" data-in="1.2" data-a="grow"></i><i style="width:16%;background:#8F3A49" data-in="1.4" data-a="grow"></i></div>
+      <div class="trk" style="top:42px"><i style="width:100%;background:rgba(255,178,133,.3)" data-in="1.1" data-a="grow" data-d="900"></i></div>
+      <div class="ph" style="left:0" data-loop="nudge" data-amp="420" data-period="3"></div>
+    </div>
+  </div>
+  <div class="tool" style="top:960px">
+    <div class="hd"><div class="lg" style="background:#fff"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="9" fill="none" stroke="#1C1412" stroke-width="2.4"/><path d="M8 12h8M12 8v8" stroke="#1C1412" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><div class="nm">ChatGPT</div><div class="job">Helps build my ManyChat flows</div></div></div>
+    <div class="flow demo">
+      <svg viewBox="0 0 466 92" preserveAspectRatio="none"><path d="M118 46 H168" stroke="#FFB285" stroke-width="3" fill="none" data-in="1.6" data-a="draw"/><path d="M290 46 H330" stroke="#FFB285" stroke-width="3" fill="none" data-in="2.1" data-a="draw"/></svg>
+      <div class="n" style="left:0" data-in="1.3" data-a="pop">Comment</div>
+      <div class="n" style="left:172px" data-in="1.8" data-a="pop">Send DM</div>
+      <div class="n hot" style="left:334px" data-in="2.3" data-a="pop">Link</div>
+    </div>
+  </div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 09 · THE HONEST PART ============ -->
+<section class="slide cream s9" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Before you start</div>
+    <h2>You do have to show it how your <em>business works</em>.</h2>
+    <p>It needs the right information, access to the relevant tools and clear instructions.</p>
+    <p class="lead">Start with one recurring job. Check its work and refine the setup as you go.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Agent setup</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="2.2"><b class="dot" data-loop="pulse" data-period="1"></b>Setting up</span><span class="done" data-in="2.2" data-a="pop">Ready to test</span></div></div>
+    <div class="wbody demo setup">
+      <div class="row" data-in="0.2"><div class="ck" data-in="0.6" data-a="stamp"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div><div class="k">Information</div><div class="v">Your offer, clients and process</div></div>
+      <div class="row" data-in="0.5"><div class="ck" data-in="1.1" data-a="stamp"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div><div class="k">Tool access</div><div class="v"><img src="assets/logos/gmail.svg" alt="" /><img src="assets/logos/googlecalendar.svg" alt="" /><img src="assets/logos/asana.svg" alt="" /><img src="assets/logos/slack-256.png" alt="" style="filter:grayscale(1) brightness(3)" /></div></div>
+      <div class="row" data-in="0.8"><div class="ck" data-in="1.6" data-a="stamp"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div><div class="k">Instructions</div><div class="v">A clear brief, step by step</div></div>
+      <div class="cycle" data-in="2.0" data-a="fade">
+        <svg viewBox="0 0 900 150" preserveAspectRatio="none"><path d="M 150 30 C 400 -14 520 -14 770 30 C 860 60 860 110 770 126 C 520 160 400 160 150 126 C 60 110 60 60 150 30 Z" fill="none" stroke="rgba(255,178,133,.35)" stroke-width="2" stroke-dasharray="6 8"/></svg>
+        <div class="st first" style="left:40px" data-in="2.3" data-a="pop">One recurring job</div>
+        <div class="st" style="left:330px" data-in="2.6" data-a="pop">Check its work</div>
+        <div class="st" style="left:590px" data-in="2.9" data-a="pop">Refine the setup</div>
+        <div class="runner" data-in="3.1" data-a="fade" data-loop="orbit" data-period="3"></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.5" data-a="pop" data-out="5.62">start with one</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 10 · CTA ============ -->
+<section class="slide dark s10" data-dur="6">
+  <div class="ground"></div>
+  <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
+  <div class="scrim top" style="height:700px"></div><div class="scrim left" style="width:760px"></div><div class="scrim bot" style="height:520px"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">$47 course</div>
+    <h2>Build your <em>first AI agent</em> with my $47 course.</h2>
+    <p>Get instant access, templates, walkthroughs and four weeks of Slack support.</p>
+  </div>
+  <div class="ask">
+    <div class="big">Comment <span class="kw">AGENT</span> and I’ll send you the link.</div>
+    <div class="composer">
+      <div class="av"></div>
+      <div class="in"><span class="ph" data-in="0" data-a="fade" data-d="1" data-out="0.9">Add a comment…</span><span class="typed" data-in="0.9" data-a="type" data-d="700">AGENT</span><span class="caret" data-loop="pulse" data-period="1"></span></div>
+      <span class="post" data-in="0" data-a="fade" data-d="1" data-out="1.8">Post</span><span class="post go" data-in="1.8" data-a="pop">Post</span>
+    </div>
+  </div>
+  <svg class="heart" viewBox="0 0 24 24" data-in="2.2" data-a="stamp"><path d="M12 21s-7.5-4.6-9.6-9C.7 8.3 3 4.6 6.7 4.6c2.1 0 3.6 1.1 4.3 2.5.7-1.4 2.2-2.5 4.3-2.5 3.7 0 6 3.7 4.3 7.4C19.5 16.4 12 21 12 21z" fill="#D36B48"/></svg>
+  <div class="foot"></div>
+</section>
+
+<script src="system/carousel.js"></script>
+</body></html>

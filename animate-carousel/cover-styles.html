@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<title>Cover styles · AI Savvy carousels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Literata:ital,opsz,wght@1,7..72,400;1,7..72,500&family=Open+Sans:wght@400;600&family=Manrope:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="system/carousel.css" />
+<style>
+  .slide .bar{ display:none; }
+  .foot{ display:none; }
+  .swipe-pill{ position:absolute; z-index:10; right:64px; bottom:84px; background:var(--cream); color:var(--ink); font:800 19px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:17px 24px; border-radius:40px; display:flex; align-items:center; gap:12px; box-shadow:0 18px 40px rgba(0,0,0,.35); }
+  .swipe-pill svg{ width:28px; height:14px; }
+  .swipe-pill.ink{ background:var(--ink); color:#fff; }
+  .stop{ display:inline-block; }
+
+  /* ===== A · LIBRARY SCAN (all caps, cohort style) ===== */
+  .va .photo{ inset:0; } .va .photo img{ left:-5px; top:-2px; width:1250px; } .va .photo .wash{ opacity:.5; }
+  .va .copy{ top:130px; gap:28px; }
+  .va h1{ font-size:112px; font-weight:900; letter-spacing:-4px; line-height:.95; text-transform:uppercase; }
+  .va h1 .r{ color:var(--rust); }
+  .va .tl{ font:400 34px/1.4 'Open Sans'; color:var(--body); max-width:780px; } .va .tl b{ color:#fff; font-weight:600; }
+  .va .scanline{ position:absolute; z-index:3; left:0; right:0; top:560px; height:3px; background:var(--peach); box-shadow:0 0 22px 6px rgba(255,178,133,.45); opacity:.85; }
+  .va .reading{ position:absolute; z-index:6; left:64px; bottom:92px; display:flex; align-items:center; gap:12px; height:52px; padding:0 22px; border-radius:26px; background:rgba(28,20,18,.72); border:1px solid rgba(255,178,133,.3); font:700 16px 'Manrope'; letter-spacing:2px; text-transform:uppercase; color:var(--peach); backdrop-filter:blur(6px); }
+  .va .reading .dot{ width:9px; height:9px; border-radius:50%; background:var(--peach); display:block; }
+
+  /* ===== B · CHAT THREAD ===== */
+  .vb .me-card{ position:absolute; z-index:4; right:64px; top:700px; width:460px; height:620px; border-radius:30px; overflow:hidden; border:1px solid rgba(255,178,133,.2); box-shadow:0 40px 80px rgba(0,0,0,.45); }
+  .vb .me-card img{ position:absolute; left:-191px; top:-207px; width:820px; }
+  .vb .me-card{ height:560px; } .vb .me-card .wash{ opacity:.25; }
+  .vb .thread{ position:absolute; z-index:6; left:64px; right:64px; top:150px; display:flex; flex-direction:column; gap:22px; }
+  .vb .msg{ display:flex; align-items:flex-end; gap:16px; }
+  .vb .msg .av{ width:64px; height:64px; font-size:24px; }
+  .vb .bub{ text-wrap:balance; max-width:860px; padding:30px 36px; border-radius:38px; font:800 64px/1.06 'Inter'; letter-spacing:-2px; }
+  .vb .in .bub{ background:rgba(253,246,238,.1); color:#fff; border:1px solid rgba(255,255,255,.1); border-bottom-left-radius:10px; }
+  .vb .out{ justify-content:flex-end; }
+  .vb .out .bub{ background:var(--rust); color:#fff; border-bottom-right-radius:10px; font-size:46px; font-weight:700; letter-spacing:-1.2px; max-width:760px; }
+  .vb .out .bub i{ font-family:'Literata',serif; font-style:italic; font-weight:500; letter-spacing:0; }
+  .vb .typing{ display:flex; gap:10px; padding:26px 30px; border-radius:30px; background:var(--rust); border-bottom-right-radius:10px; }
+  .vb .typing b{ width:14px; height:14px; border-radius:50%; background:#fff; display:block; }
+  .vb .seen{ text-align:right; font:600 16px 'Manrope'; letter-spacing:1.6px; text-transform:uppercase; color:var(--mute); margin-top:-8px; }
+  .vb .who{ font:700 16px 'Manrope'; letter-spacing:2px; text-transform:uppercase; color:var(--mute); margin:0 0 -8px 80px; }
+
+  /* ===== C · CREAM ARCH (flat cream, no gradient) ===== */
+  .vc .arch{ position:absolute; z-index:4; right:64px; top:380px; width:440px; height:640px; border-radius:220px 220px 26px 26px; overflow:hidden; box-shadow:0 34px 70px rgba(60,20,20,.22); }
+  .vc .arch img{ position:absolute; left:-230px; top:-140px; width:900px; } .vc .arch .wash{ opacity:.14; }
+  .vc .copy{ top:170px; right:auto; width:980px; gap:30px; }
+  .vc h1{ font-size:118px; line-height:.96; letter-spacing:-4.4px; color:var(--ink); }
+  .vc h1 em{ color:var(--rust); position:relative; }
+  .vc .ring{ position:absolute; z-index:6; left:30px; top:372px; width:300px; height:176px; overflow:visible; }
+  .vc .ring path{ fill:none; stroke:var(--rust); stroke-width:4.5; stroke-linecap:round; }
+  .vc .tl{ position:absolute; z-index:6; left:64px; top:760px; width:480px; font:400 34px/1.42 'Open Sans'; color:var(--text); } .vc .tl b{ color:var(--ink); font-weight:600; }
+  .vc .sticker{ left:560px; top:980px; transform:rotate(-6deg); font-size:18px; }
+
+  /* ===== D · CARD DECK ===== */
+  .vd .photo{ inset:0; } .vd .photo img{ left:0; top:-331px; width:1500px; } .vd .photo .wash{ opacity:.42; }
+  .vd .copy{ top:140px; width:600px; right:auto; gap:26px; }
+  .vd h1{ font-size:98px; letter-spacing:-3.6px; }
+  .vd .tl{ font:400 30px/1.45 'Open Sans'; color:var(--body); } .vd .tl b{ color:#fff; font-weight:600; }
+  .vd .deck{ position:absolute; z-index:6; left:64px; top:830px; width:420px; height:300px; }
+  .vd .card{ position:absolute; left:0; top:0; width:420px; height:250px; border-radius:22px; background:var(--cream); color:var(--ink); padding:26px 28px; box-shadow:0 26px 50px rgba(10,3,4,.5); }
+  .vd .card .lbl{ color:var(--rust); }
+  .vd .card .h{ font:800 34px 'Inter'; letter-spacing:-1px; margin-top:10px; }
+  .vd .card .ln{ height:10px; border-radius:5px; background:#E6D4CB; margin-top:14px; }
+  .vd .card .ok{ position:absolute; right:24px; top:22px; width:40px; height:40px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+  .vd .card .ok svg{ width:20px; } .vd .card .ok path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ===== E · CLAUDE WINDOW ===== */
+  .ve{ background:var(--deep); }
+  .ve .cwin{ position:absolute; z-index:5; left:64px; right:64px; top:250px; height:760px; border-radius:30px; background:#1A0E10; border:1px solid rgba(255,178,133,.14); box-shadow:0 40px 90px rgba(0,0,0,.55); overflow:hidden; }
+  .ve .cwin .wbar{ height:66px; display:flex; align-items:center; gap:10px; padding:0 26px; background:#120709; border-bottom:1px solid rgba(255,178,133,.1); }
+  .ve .cwin .wbar i{ width:13px; height:13px; border-radius:50%; background:#3b2326; display:block; }
+  .ve .cwin .wbar span{ margin-left:14px; font:600 17px 'Manrope'; letter-spacing:2px; text-transform:uppercase; color:var(--mute); }
+  .ve .you{ display:flex; gap:22px; align-items:flex-start; padding:52px 52px 0; }
+  .ve .you .pic{ flex:none; width:88px; height:88px; border-radius:50%; overflow:hidden; position:relative; border:2px solid rgba(255,178,133,.4); }
+  .ve .you .pic img{ position:absolute; left:-59px; top:-77px; width:300px; }
+  .ve .you .q{ font:800 86px/1.0 'Inter'; letter-spacing:-2.8px; color:#fff; }
+  .ve .you .q em{ font-family:'Literata',serif; font-style:italic; font-weight:500; color:var(--peach); letter-spacing:-1px; }
+  .ve .ans{ display:flex; gap:22px; padding:56px 52px 0; }
+  .ve .ans .mark{ flex:none; width:88px; height:88px; border-radius:22px; background:var(--btn); display:flex; align-items:center; justify-content:center; }
+  .ve .ans .mark img{ width:48px; }
+  .ve .ans .t{ font:400 46px/1.38 'Open Sans'; color:var(--body); }
+  .ve .ans .t b{ color:#fff; font-weight:600; }
+  .ve .caret{ display:inline-block; width:4px; height:44px; background:var(--peach); vertical-align:-8px; margin-left:4px; }
+  .ve .input{ position:absolute; left:40px; right:40px; bottom:36px; height:88px; border-radius:22px; background:rgba(255,255,255,.05); border:1px solid rgba(255,178,133,.16); display:flex; align-items:center; padding:0 28px; font:400 26px 'Open Sans'; color:#7d6b65; }
+  .ve .input .send{ margin-left:auto; width:52px; height:52px; border-radius:14px; background:var(--btn); display:flex; align-items:center; justify-content:center; }
+  .ve .kick{ position:absolute; z-index:6; left:64px; top:190px; font:700 18px 'Manrope'; letter-spacing:3px; text-transform:uppercase; color:var(--peach); }
+</style>
+</head>
+<body>
+
+<!-- A · LIBRARY SCAN — all-caps cohort type, a reading line scans the shelves -->
+<section class="slide dark va" data-dur="6">
+  <div class="ground"></div>
+  <div class="photo"><img src="assets/photos/IMG_0436.jpg" alt="" /><div class="wash"></div></div>
+  <div class="scanline" data-loop="scan" data-amp="700" data-period="6"></div>
+  <div class="scrim top" style="height:640px"></div><div class="scrim bot" style="height:240px"></div>
+  <div class="copy">
+    <h1>“AI doesn’t sound like <span class="r" data-loop="tint" data-colors="#D36B48,#FFB285,#FFFFFF" data-period="6">me</span><span class="stop" data-loop="fall" data-amp="120" data-period="6">.</span>”</h1>
+    <p class="tl">There’s a <b>whole side of AI</b> you might be overlooking.</p>
+  </div>
+  <div class="reading"><b class="dot" data-loop="pulse" data-period="1"></b>Reading your business</div>
+  <div class="swipe-pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="6" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+<!-- B · CHAT THREAD — the objection arrives as a message, her reply types back -->
+<section class="slide dark vb" data-dur="6">
+  <div class="ground"></div>
+  <div class="me-card photo"><img src="assets/photos/IMG_0773__1_.jpg" alt="" /><div class="wash"></div></div>
+  <div class="thread">
+    <div class="who">A client</div>
+    <div class="msg in"><div class="av" style="background:#5B3A6B">C</div><div class="bub">“AI doesn’t sound like me.”</div></div>
+    <div class="demo" style="display:flex; flex-direction:column; gap:18px">
+      <div class="msg out" style="position:relative; height:0"><div class="typing" style="position:absolute; right:0; top:0" data-in="0.5" data-a="pop" data-out="1.7"><b data-loop="float" data-amp="6" data-period="0.6"></b><b data-loop="float" data-amp="6" data-period="0.6" style="animation-delay:.1s"></b><b data-loop="float" data-amp="6" data-period="0.6"></b></div></div>
+      <div class="msg out" data-in="1.7" data-a="pop"><div class="bub">There’s a whole side of AI you might be <i>overlooking.</i></div></div>
+      <div class="seen" data-in="2.6" data-a="fade">Seen</div>
+    </div>
+  </div>
+  <div class="swipe-pill" style="left:64px; right:auto">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="6" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+<!-- C · CREAM ARCH — flat cream grid, huge type, arch-framed portrait, a hand-drawn ring around "me" -->
+<section class="slide cream vc" data-dur="6">
+  <div class="ground"></div>
+  <div class="arch photo"><img src="assets/photos/IMG_0734.jpg" alt="" /><div class="wash"></div></div>
+  <div class="copy">
+    <h1>“AI doesn’t<br/>sound like<br/><em>me</em><span class="stop" data-loop="fall" data-amp="120" data-period="6">.</span>”</h1>
+  </div>
+  <svg class="ring" viewBox="0 0 330 190"><path d="M200 22 C 110 4, 22 40, 20 98 C 18 158, 120 182, 208 168 C 290 154, 322 104, 300 60 C 282 26, 230 14, 170 20" data-in="0.6" data-a="draw" data-d="900"/></svg>
+  <p class="tl">There’s a <b>whole side of AI</b> you might be overlooking.</p>
+  <div class="sticker" data-in="1.6" data-a="pop">Behind the scenes</div>
+  <div class="swipe-pill ink">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="6" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+<!-- D · CARD DECK — the work AI handles, shuffling like a deck -->
+<section class="slide dark vd" data-dur="6">
+  <div class="ground"></div>
+  <div class="photo"><img src="assets/photos/IMG_0028__1_.jpg" alt="" /><div class="wash"></div></div>
+  <div class="scrim left" style="width:760px"></div><div class="scrim top" style="height:520px"></div>
+  <div class="copy">
+    <h1>“AI doesn’t sound like <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">me</em><span class="stop" data-loop="fall" data-amp="120" data-period="6">.</span>”</h1>
+    <p class="tl">There’s a <b>whole side of AI</b> you might be overlooking.</p>
+  </div>
+  <div class="deck">
+    <div class="card" id="c3"><div class="lbl">Customer insights</div><div class="h">Patterns found</div><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div><div class="ok"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div></div>
+    <div class="card" id="c2"><div class="lbl">Sales call</div><div class="h">Brief ready</div><div class="ln" style="width:70%"></div><div class="ln" style="width:85%"></div><div class="ok"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div></div>
+    <div class="card" id="c1"><div class="lbl">Enquiries</div><div class="h">3 good-fit leads</div><div class="ln" style="width:75%"></div><div class="ln" style="width:50%"></div><div class="ok"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></div></div>
+  </div>
+  <div class="swipe-pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="6" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+<!-- E · CLAUDE WINDOW — the objection as a prompt, the answer streams in -->
+<section class="slide dark ve" data-dur="6">
+  <div class="ground" style="opacity:.55"></div>
+  <div class="kick">Behind the scenes</div>
+  <div class="cwin">
+    <div class="wbar"><i></i><i></i><i></i><span>New chat</span></div>
+    <div class="you"><div class="pic"><img src="assets/photos/IMG_0186__1_.jpg" alt="" /></div><div class="q">“AI doesn’t sound like <em>me</em>.”</div></div>
+    <div class="ans demo"><div class="mark"><img src="assets/logos/claude.svg" alt="" /></div>
+      <div class="t"><span data-in="0.7" data-a="chars" data-d="1700">There’s a <b>whole side of AI</b> you might be overlooking.</span><span class="caret" data-loop="pulse" data-period="1"></span></div></div>
+    <div class="input">Reply…<span class="send"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#1C1412" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  </div>
+  <div class="swipe-pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="6" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+<script src="system/carousel.js"></script>
+<script>
+  // D · deck shuffle: every 2 s the top card slides out right and tucks to the back (seamless over 6 s)
+  (function(){
+    const ids = ['c1','c2','c3'], E = 'cubic-bezier(.22,1,.36,1)';
+    const pos = k => ({ transform:`translate(${k*18}px, ${k*-22}px) rotate(${k*-3}deg) scale(${1 - k*.04})` });
+    ids.forEach((id, i) => {
+      const el = document.getElementById(id), frames = [];
+      for (let step = 0; step <= 3; step++) {
+        const k = (i + step) % 3, t = step / 3;          // depth after `step` shuffles (0 = front)
+        frames.push({ offset: t, ...pos(k), zIndex: 3 - k });
+      }
+      // when a card leaves the front, it swings out to the right first
+      const out = [];
+      frames.forEach((f, j) => { out.push(f); const kNow = (i + j) % 3, nxt = frames[j + 1];
+        if (nxt && kNow === 0) { out.push({ offset: f.offset + .21, transform:'translate(0,0) rotate(0) scale(1)', zIndex:3 });
+                                 out.push({ offset: f.offset + .28, transform:'translate(330px, 20px) rotate(10deg) scale(.97)', zIndex:0 }); } });
+      const a = el.animate(out.map(f => ({...f, easing:E})), { duration: 6000, iterations: Infinity });
+      a.pause(); (window._extra = window._extra || []).push(a);
+    });
+    const seek = CAROUSEL.seek; CAROUSEL.seek = t => { (window._extra || []).forEach(a => a.currentTime = t * 1000); return seek(t); };
+  })();
+</script>
+</body></html>
