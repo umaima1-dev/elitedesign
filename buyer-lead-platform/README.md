@@ -95,3 +95,10 @@ Facebook, Instagram, LinkedIn, X, Reddit, Craigslist and Kijiji are on the never
 
 Real leads from these platforms need an opt-in route: an API, a data partnership, or buyers arriving through `/buy`.
 The signals show which areas and budgets to target with those campaigns.
+
+### Other platforms reviewed (14 Dec 2026): none allow it
+
+Dubizzle (UAE, KSA, Egypt), Gumtree (UK, AU), Aqarcity (Saudi), Property Tribes and Expatriates.com all have terms that
+prohibit automated collection, so they are on the never-automate list. Aqarcity's "Property requests" board shows buyer
+emails and WhatsApp numbers publicly, but its terms 5-2 and 5-4 ban scraping and using those contacts for unsolicited marketing.
+Where a site says it will allow it with written permission (Gumtree, Dubizzle licences), get the permission first.
