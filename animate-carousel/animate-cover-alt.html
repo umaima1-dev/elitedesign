@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<title>4 free GitHub tools · animated carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Literata:ital,opsz,wght@1,7..72,500&family=Open+Sans:wght@400;600&family=Manrope:wght@600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="system/carousel.css" />
+<style>
+  /* ---- slide-specific layout only; everything reusable lives in system/carousel.css ---- */
+  /* 01 cover */
+  .s1 .photo{ inset:0; }
+  .s1 .photo img{ left:0; top:-45px; width:1080px; transform-origin:59% 60%; }
+  .s1 .glint{ position:absolute; z-index:1; top:-10%; bottom:-10%; left:0; width:38%; background:linear-gradient(90deg, rgba(255,190,140,0) 0%, rgba(255,190,140,.16) 50%, rgba(255,190,140,0) 100%); mix-blend-mode:screen; }
+  .s1 .copy{ top:170px; gap:30px; }
+  .s1 h1{ font-size:108px; }
+  .s1 .photo .wash{ opacity:.3; }
+  .s1 h1 .stop{ display:inline-block; }
+  .s1 h1 .q{ font-family:'Literata',serif; font-style:italic; font-weight:500; color:var(--rust); }
+  .s1 .tagline{ font:400 36px/1.4 'Open Sans'; color:var(--body); max-width:760px; }
+  .s1 .tagline b{ color:#fff; font-weight:600; }
+  .s1 .tagline .u{ position:relative; white-space:nowrap; }
+  .s1 .tagline .u svg{ position:absolute; left:-4px; right:-4px; bottom:-14px; width:calc(100% + 8px); height:20px; overflow:visible; }
+  .s1 .tagline .u path{ fill:none; stroke:var(--rust); stroke-width:4; stroke-linecap:round; }
+  .s1 .pill{ position:absolute; z-index:10; right:64px; bottom:110px; background:var(--cream); color:var(--ink); font:800 20px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:18px 26px; border-radius:40px; display:flex; align-items:center; gap:12px; box-shadow:0 18px 40px rgba(0,0,0,.4); }
+  .s1 .pill svg{ width:30px; height:14px; }
+  .s1 .foot .swipe{ display:none; }
+
+  /* 02 to-do */
+  .s2 .win{ top:600px; height:630px; }
+  .todo .row{ padding:15px 0; }
+  .box{ flex:none; width:30px; height:30px; border-radius:8px; border:2px solid rgba(255,178,133,.45); }
+  .todo .tx{ flex:1; font:600 23px 'Inter'; letter-spacing:-.2px; color:#fff; }
+  .todo .strike{ position:relative; color:#7d6a64; }
+  .todo .strike i{ position:absolute; left:0; right:0; top:52%; height:3px; background:var(--rust); transform-origin:0 50%; }
+
+  /* 03 leads */
+  .s3 .win{ top:640px; height:590px; }
+  .using{ display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+  .using .tag{ height:32px; font-size:13px; }
+  .s3 .row{ padding:14px 0; }
+
+  /* 04 brief */
+  .s4 .win{ top:640px; height:590px; }
+  .brief .who{ display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .brief .sec{ margin-top:18px; }
+  .brief .sec .lbl{ margin-bottom:10px; }
+  .brief .li{ display:table; font:400 19px/1.5 'Open Sans'; color:#E7DAD3; }
+  .brief .quote{ font:italic 500 22px/1.4 'Literata',serif; color:var(--peach); }
+  .brief .qs{ display:flex; flex-direction:column; gap:10px; }
+  .brief .qs div{ display:flex; gap:14px; align-items:center; font:600 20px 'Inter'; color:#fff; letter-spacing:-.2px; }
+  .brief .qs b{ flex:none; width:30px; height:30px; border-radius:7px; background:var(--rust); color:#fff; font:800 15px 'Inter'; display:flex; align-items:center; justify-content:center; }
+
+  /* 05 insights */
+  .s5 .win{ top:680px; height:550px; }
+  .ins{ display:flex; gap:26px; }
+  .ins .src{ width:260px; flex:none; display:flex; flex-direction:column; gap:16px; }
+  .ins .chip{ position:relative; overflow:hidden; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:24px 20px; }
+  .ins .chip .nm{ font-size:19px; }
+  .ins .chip .sm{ font-size:15px; }
+  .ins .chip .scanbar{ position:absolute; left:0; right:0; top:0; height:40%; background:linear-gradient(180deg, rgba(255,178,133,0), rgba(255,178,133,.16), rgba(255,178,133,0)); }
+  .ins .out{ flex:1; display:flex; flex-direction:column; gap:16px; }
+  .ins .card{ background:var(--cream); color:var(--ink); border-radius:14px; padding:22px 22px 24px; display:flex; align-items:center; gap:14px; }
+  .ins .card .k{ flex:1; }
+  .ins .card .lbl{ color:var(--rust); margin-bottom:6px; }
+  .ins .card q{ font:italic 500 27px/1.3 'Literata',serif; color:var(--ink); quotes:none; }
+  .ins .card .x{ flex:none; font:800 38px 'Inter'; color:var(--maroon); letter-spacing:-1px; }
+
+  /* 06 market */
+  .s6 .win{ top:640px; height:590px; }
+  .offers{ display:flex; gap:14px; }
+  .offer{ flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; }
+  .offer .nm{ font-size:20px; margin:8px 0 12px; }
+  .src-chip{ display:inline-flex; align-items:center; gap:6px; font:700 13px 'Manrope'; letter-spacing:1.6px; text-transform:uppercase; color:var(--peach); border-bottom:1px solid rgba(255,178,133,.5); padding-bottom:2px; }
+  .chart{ margin-top:22px; display:flex; align-items:flex-end; gap:16px; height:190px; padding:0 4px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .chart .c{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; }
+  .chart .b{ width:100%; border-radius:8px 8px 2px 2px; background:rgba(255,178,133,.28); transform-origin:50% 100%; }
+  .chart .b.top{ background:var(--rust); }
+  .chart .cl{ display:flex; gap:16px; padding:10px 4px 0; }
+  .chart-l{ display:flex; gap:16px; padding:10px 4px 0; }
+  .chart-l span{ flex:1; text-align:center; font:700 13px 'Manrope'; letter-spacing:1.4px; text-transform:uppercase; color:var(--mute); }
+  .chart-l span.top{ color:var(--peach); }
+
+  /* 07 report */
+  .s7 .win{ top:680px; height:550px; }
+  .kpis{ display:flex; gap:14px; }
+  .kpi{ flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px 18px; }
+  .kpi .v{ font:800 44px 'Inter'; letter-spacing:-1.6px; color:#fff; margin-top:6px; }
+  .kpi .v.up{ color:var(--peach); } .kpi .v.down{ color:#ff9b86; }
+  .kpi.flag{ border:2px solid var(--peach); }
+  .line{ margin-top:18px; height:150px; position:relative; }
+  .line svg{ width:100%; height:100%; overflow:visible; }
+  .changed{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .changed div{ display:flex; align-items:center; gap:12px; font:600 19px 'Inter'; color:#EADFD8; }
+  .changed div .tag{ margin-left:auto; height:30px; font-size:12px; }
+
+  /* 08 personal */
+  .s8 .me{ position:absolute; z-index:6; left:64px; top:690px; width:420px; height:540px; border-radius:26px; overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,.45); border:1px solid rgba(255,178,133,.18); }
+  .s8 .me img{ position:absolute; left:-190px; top:-150px; width:760px; }
+  .s8 .me .wash{ opacity:.28; }
+  .tool{ position:absolute; z-index:6; left:510px; right:64px; background:var(--win); border:1px solid rgba(255,178,133,.14); border-radius:22px; padding:22px 24px; box-shadow:0 30px 60px rgba(0,0,0,.4); }
+  .tool .hd{ display:flex; align-items:center; gap:14px; }
+  .tool .lg{ width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .tool .lg img{ width:28px; height:28px; }
+  .tool .job{ font:400 17px 'Open Sans'; color:#B9A8A0; }
+  .tl{ position:relative; margin-top:18px; height:76px; }
+  .tl .trk{ position:absolute; left:0; right:0; height:30px; display:flex; gap:6px; }
+  .tl .trk i{ display:block; height:100%; border-radius:6px; }
+  .tl .ph{ position:absolute; top:-6px; bottom:-6px; width:3px; background:var(--peach); border-radius:2px; }
+  .flow{ position:relative; margin-top:16px; height:92px; }
+  .flow svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .flow .n{ position:absolute; top:24px; height:44px; padding:0 14px; border-radius:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,178,133,.25); display:flex; align-items:center; font:700 14px 'Manrope'; letter-spacing:1.4px; text-transform:uppercase; color:#EADFD8; }
+  .flow .n.hot{ background:var(--rust); border-color:var(--rust); color:#fff; }
+
+  /* 09 setup */
+  .s9 .win{ top:680px; height:550px; }
+  .setup .row{ padding:14px 0; }
+  .ck{ flex:none; width:40px; height:40px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+  .ck svg{ width:20px; height:20px; }
+  .ck path{ fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+  .setup .k{ width:190px; font:800 21px 'Inter'; color:#fff; letter-spacing:-.3px; }
+  .setup .v{ flex:1; font:400 18px 'Open Sans'; color:#B9A8A0; display:flex; align-items:center; gap:12px; }
+  .setup .v img{ width:26px; height:26px; opacity:.9; }
+  .cycle{ position:relative; margin-top:18px; height:150px; border-radius:16px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,178,133,.3); }
+  .cycle .st{ position:absolute; top:44px; height:58px; padding:0 20px; border-radius:12px; display:flex; align-items:center; font:700 18px 'Inter'; color:#fff; background:rgba(255,255,255,.08); }
+  .cycle .st.first{ background:var(--rust); }
+  .cycle svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .cycle .runner{ position:absolute; left:0; top:0; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--peach); box-shadow:0 0 18px rgba(255,178,133,.8);
+    offset-path:path('M 150 30 C 400 -14 520 -14 770 30 C 860 60 860 110 770 126 C 520 160 400 160 150 126 C 60 110 60 60 150 30 Z'); offset-rotate:0deg; }
+
+  /* 10 CTA */
+  .s10 .photo{ inset:0; }
+  .s10 .photo img{ left:-89px; top:-456px; width:1500px; transform-origin:60% 55%; }
+  .s10 .copy{ right:auto; width:620px; }
+  .s10 .copy p{ font-size:27px; }
+  .s10 .ask{ position:absolute; z-index:6; left:64px; bottom:120px; width:600px; }
+  .s10 .ask .big{ font:800 44px/1.12 'Inter'; letter-spacing:-1.4px; color:#fff; }
+  .s10 .ask .kw{ display:inline-block; background:var(--peach); color:var(--ink); padding:0 .22em; border-radius:10px; }
+  .composer{ margin-top:26px; height:78px; border-radius:40px; background:rgba(253,246,238,.96); display:flex; align-items:center; gap:16px; padding:0 14px 0 14px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+  .composer .av{ width:50px; height:50px; background:url(assets/photos/IMG_0773__1_.jpg) 50% 28%/cover; }
+  .composer .in{ flex:1; position:relative; font:700 26px 'Inter'; color:var(--ink); letter-spacing:.5px; }
+  .composer .in .ph{ position:absolute; left:0; top:0; color:#b3a39b; font-weight:400; font-family:'Open Sans'; font-size:22px; letter-spacing:0; line-height:34px; }
+  .composer .in .typed{ position:relative; display:inline-block; }
+  .composer .in .caret{ display:inline-block; width:3px; height:30px; background:var(--rust); vertical-align:-5px; margin-left:3px; }
+  .composer .post{ font:800 20px 'Inter'; color:#c9b9b1; padding:0 18px; }
+  .composer .post.go{ color:var(--rust); position:absolute; right:18px; }
+  .heart{ position:absolute; z-index:7; left:604px; bottom:214px; width:54px; height:54px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.4)); }
+
+  /* ---- animate carousel ---- */
+  .c1 .photo{ inset:0; }
+  .c1 .photo img{ left:0px; top:-45px; width:1080px; transform-origin:59% 60%; }
+  .c1 .photo .wash{ opacity:.3; }
+  .c1 .copy{ top:160px; gap:28px; }
+  .c1 h1{ font-size:92px; letter-spacing:-3px; }
+  .c1 .tagline{ font:400 34px/1.4 'Open Sans'; color:var(--body); max-width:800px; }
+  .c1 .tagline b{ color:#fff; font-weight:600; }
+  .c1 .pill{ position:absolute; z-index:10; right:64px; bottom:110px; background:var(--cream); color:var(--ink); font:800 20px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:18px 26px; border-radius:40px; display:flex; align-items:center; gap:12px; }
+  .c1 .pill svg{ width:30px; height:14px; }
+  .c1 .foot .swipe{ display:none; }
+  .rcard{ position:absolute; width:300px; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 26px 54px rgba(10,3,4,.55); border:1px solid rgba(255,255,255,.1); }
+  .rcard img{ display:block; width:100%; height:auto; }
+  .rcard .cap{ padding:9px 14px; background:var(--ink); font:700 15px 'Manrope'; letter-spacing:2px; text-transform:uppercase; color:var(--peach); }
+  .gh .win{ top:600px; height:630px; }
+  .gh .wbody{ padding:0; height:572px; overflow:hidden; background:#fff; }
+  .gh .wbody img{ position:absolute; left:0; top:0; width:952px; display:block; }
+  .gh .copy h2{ font-size:64px; }
+  .p1 .win{ top:640px; height:590px; }
+  .links .lk{ display:flex; align-items:center; gap:14px; padding:9px 0; font:500 20px 'Manrope'; letter-spacing:.2px; color:#E7DAD3; }
+  .links .lk b{ flex:none; width:30px; height:30px; border-radius:8px; background:var(--rust); color:#fff; font:800 15px 'Inter'; display:flex; align-items:center; justify-content:center; }
+  .links .lk span{ color:var(--mute); }
+  .prompt{ margin-top:18px; padding-top:20px; border-top:1px solid rgba(255,255,255,.08); }
+  .prompt .lbl{ margin-bottom:12px; }
+  .prompt .ln{ font:600 27px/1.45 'Inter'; letter-spacing:-.4px; color:#fff; width:max-content; }
+  .prompt .ln em{ font-family:'Literata',serif; font-style:italic; font-weight:500; color:var(--peach); letter-spacing:-.3px; }
+
+  /* cover v2 */
+  .c1 .copy{ top:130px; }
+  .c1 h1{ font-size:104px; letter-spacing:-3.6px; line-height:1.0; }
+  .tiles{ position:absolute; z-index:6; left:64px; right:64px; top:540px; display:grid; grid-template-columns:1fr 1fr; gap:34px 32px; }
+  .tile{ position:relative; height:290px; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 26px 54px rgba(8,2,3,.55); border:2px solid rgba(255,178,133,.35); }
+  .tile img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .tile .lab{ position:absolute; left:0; right:0; bottom:0; height:62px; display:flex; align-items:center; gap:14px; padding:0 18px; background:var(--cream); color:var(--ink); font:800 32px 'Inter'; letter-spacing:-.8px; }
+  .tile .lab b{ flex:none; width:36px; height:36px; border-radius:9px; background:var(--rust); color:#fff; font:800 20px 'Inter'; letter-spacing:0; display:flex; align-items:center; justify-content:center; }
+  /* cta v2: no image */
+  .cta .copy{ top:150px; }
+  .cta h2{ font-size:92px; letter-spacing:-3px; line-height:1.0; }
+  .cta .ask{ position:absolute; z-index:6; left:64px; right:64px; top:610px; }
+  .cta .ask .big{ font:800 78px/1.05 'Inter'; letter-spacing:-2.6px; color:#fff; }
+  .cta .ask .kw{ display:inline-block; background:var(--peach); color:var(--ink); padding:0 .2em; border-radius:12px; }
+  .cta .ask .sub{ margin-top:14px; font:400 34px/1.35 'Open Sans'; color:var(--body); max-width:840px; }
+  .cta .composer{ margin-top:34px; height:92px; }
+  .cta .composer .in{ font-size:32px; }
+  .cta .composer .av{ width:62px; height:62px; }
+  .cta .heart{ left:850px; bottom:auto; top:880px; width:64px; height:64px; }
+  .gets{ position:absolute; z-index:6; left:64px; right:64px; top:930px; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .get{ background:var(--cream); color:var(--ink); border-radius:18px; padding:26px 28px; display:flex; flex-direction:column; gap:6px; box-shadow:0 26px 54px rgba(8,2,3,.45); }
+  .get b{ font:800 18px 'Manrope'; letter-spacing:2.4px; color:var(--rust); }
+  .get .gt{ font:800 34px/1.1 'Inter'; letter-spacing:-1px; }
+  .get .gs{ font:400 22px/1.35 'Open Sans'; color:var(--text); }
+
+  /* cover v3 (photo, reference layout) */
+  .c1 .logo, .cta .logo{ position:absolute; z-index:8; left:84px; top:92px; width:250px; }
+  .c1 .copy{ top:200px; left:84px; right:64px; }
+  .c1 h1{ font:900 124px/.92 'Inter Tight','Inter'; letter-spacing:-5px; text-transform:uppercase; color:#fff; margin:0; }
+  .c1 .sub1{ margin-top:22px; font:900 46px/1 'Inter Tight','Inter'; letter-spacing:-1.6px; text-transform:uppercase; color:#fff; }
+  .chips{ position:absolute; z-index:7; right:70px; top:560px; display:flex; flex-direction:column; align-items:flex-end; gap:16px; }
+  .ch{ display:flex; align-items:center; gap:16px; padding:16px 26px 16px 16px; border-radius:16px; background:rgba(42,14,18,.88); border:1px solid rgba(255,178,133,.25); box-shadow:0 14px 30px rgba(0,0,0,.4); font:700 34px 'JetBrains Mono','DejaVu Sans Mono',monospace; color:#fff; }
+  .ch i{ width:40px; height:40px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+  .ch i svg{ width:24px; height:24px; }
+  .botcopy{ position:absolute; z-index:7; left:84px; right:64px; top:930px; }
+  .botcopy h2{ font:900 112px/.94 'Inter Tight','Inter'; letter-spacing:-4.5px; text-transform:uppercase; color:#fff; margin:0; }
+  .botcopy h2 em{ font:italic 400 124px 'Instrument Serif',serif; text-transform:none; letter-spacing:-2px; color:var(--peach); }
+  .botcopy p{ margin:22px 0 0; font:700 32px 'Inter'; letter-spacing:-.8px; color:#fff; }
+  .c1 .scrim.bot{ bottom:0; }
+  .cta .logo{ left:50%; top:150px; width:560px; transform:translateX(-50%); }
+  .cta .copy{ top:430px; text-align:center; }
+
+  .cta .ground{ background:#5a1520 !important; }
+  .cta .logo{ position:absolute; z-index:8; left:50%; top:420px; width:580px; transform:translateX(-50%); }
+  .cbig{ position:absolute; z-index:8; left:60px; right:60px; top:640px; text-align:center; font:900 78px/1.1 'Inter Tight','Inter'; letter-spacing:-3px; color:#fff; }
+  .cbig .kw{ display:inline-block; background:var(--peach); color:var(--ink); padding:0 .2em; border-radius:12px; }
+  .cbox{ position:absolute; z-index:8; left:150px; right:150px; top:940px; height:92px; border-radius:46px; background:var(--cream); display:flex; align-items:center; gap:20px; padding:0 34px 0 18px; box-shadow:0 20px 44px rgba(0,0,0,.35); }
+  .cav{ flex:none; width:58px; height:58px; border-radius:50%; background:var(--maroon); color:#fff; font:800 30px 'Inter'; display:flex; align-items:center; justify-content:center; }
+  .cin{ flex:1; font:600 34px 'Inter'; color:var(--ink); letter-spacing:.5px; position:relative; }
+  .cin .ph{ position:absolute; left:0; color:#9a8a82; font-weight:500; }
+  .cin .caret{ display:inline-block; width:3px; height:34px; background:var(--rust); vertical-align:middle; margin-left:3px; }
+  .cpost{ font:800 28px 'Inter'; color:var(--rust); }
+  .cta .heart{ left:860px; top:965px; bottom:auto; width:64px; height:64px; }
+
+  .c1 .photo .wash{ opacity:.12; }
+  .c1 .chips{ right:auto; left:70px; top:600px; align-items:flex-start; }
+  .c1 .botcopy{ top:560px; left:84px; }
+  .c1 .botcopy p{ font:600 34px/1.25 'Inter'; margin:0; max-width:520px; }
+  .c1 .chips{ top:760px; }
+
+  .c1 .tiles{ top:640px; gap:26px 28px; left:64px; right:64px; }
+  .c1 .tile{ height:250px; }
+  .c1 .botcopy{ display:none; }
+  .c1 .sub1{ font-size:44px; }
+  .c1 .scrim.top{ height:700px !important; }
+  .c1 .tile:nth-child(4) img{ object-position:50% 0; }
+  .c0 .photo{ inset:0; }
+  .c0 .photo img{ left:0; top:-45px; width:1080px; transform-origin:59% 60%; }
+  .c0 .photo .wash{ opacity:.3; }
+  .c0 .copy{ top:160px; gap:28px; }
+  .c0 h1{ font-size:92px; letter-spacing:-3px; }
+  .c0 .tagline{ font:400 34px/1.4 'Open Sans'; color:var(--body); max-width:800px; }
+  .c0 .tagline b{ color:#fff; font-weight:600; }
+  .c0 .pill{ position:absolute; z-index:10; right:64px; bottom:110px; background:var(--cream); color:var(--ink); font:800 20px 'Inter'; letter-spacing:1.6px; text-transform:uppercase; padding:18px 26px; border-radius:40px; display:flex; align-items:center; gap:12px; }
+  .c0 .pill svg{ width:30px; height:14px; }
+  .c0 .foot .swipe{ display:none; }
+  .rcard{ width:310px; }
+  .rcard .cap{ font-size:17px; padding:10px 14px; }
+  .cta2 .copy{ top:170px; }
+  .cta2 h2{ font-size:84px; letter-spacing:-2.6px; line-height:1.02; }
+  .cbig2{ position:absolute; z-index:8; left:64px; right:64px; top:620px; font:800 70px/1.1 'Inter'; letter-spacing:-2.4px; color:var(--ink); }
+  .kw2{ display:inline-block; background:var(--peach); padding:0 .2em; border-radius:12px; }
+  .cbox2{ position:absolute; z-index:8; left:64px; right:64px; top:960px; height:96px; border-radius:48px; background:var(--ink); display:flex; align-items:center; gap:20px; padding:0 34px 0 18px; box-shadow:0 20px 44px rgba(28,20,18,.25); }
+  .cbox2 .cav{ flex:none; width:60px; height:60px; border-radius:50%; background:var(--rust); color:#fff; font:800 30px 'Inter'; display:flex; align-items:center; justify-content:center; }
+  .cbox2 .cin{ flex:1; font:600 34px 'Inter'; color:#fff; position:relative; }
+  .cbox2 .cin .ph{ position:absolute; left:0; color:#9a8a82; font-weight:500; }
+  .cbox2 .cin .caret{ display:inline-block; width:3px; height:34px; background:var(--peach); vertical-align:middle; margin-left:3px; }
+  .cbox2 .cpost{ font:800 28px 'Inter'; color:var(--peach); }
+  .cta2 .heart{ left:860px; top:1070px; bottom:auto; width:64px; height:64px; }
+
+  .c3 .photo{ inset:0; -webkit-mask-image:linear-gradient(180deg,transparent 20%,#000 42%); mask-image:linear-gradient(180deg,transparent 20%,#000 42%); } .c3 .photo img{ left:0px; top:300px; width:1080px; }
+  .c3 .photo .wash{ opacity:.35; }
+  .c3 .logo{ position:absolute; z-index:8; left:84px; top:92px; width:250px; }
+  .c3 .copy{ top:200px; left:84px; right:64px; }
+  .c3 h1{ font:900 124px/.92 'Inter Tight','Inter'; letter-spacing:-5px; text-transform:uppercase; color:#fff; margin:0; }
+  .c3 .sub1{ margin-top:22px; font:900 46px/1 'Inter Tight','Inter'; letter-spacing:-1.6px; text-transform:uppercase; color:#fff; }
+  .c3 .chips{ position:absolute; z-index:7; right:64px; top:600px; display:flex; flex-direction:column; align-items:flex-end; gap:16px; }
+  .c3 .ch{ display:flex; align-items:center; gap:16px; padding:16px 26px 16px 16px; border-radius:16px; background:rgba(42,14,18,.88); border:1px solid rgba(255,178,133,.25); box-shadow:0 14px 30px rgba(0,0,0,.4); font:700 34px 'JetBrains Mono','DejaVu Sans Mono',monospace; color:#fff; }
+  .c3 .ch i{ width:40px; height:40px; border-radius:50%; background:var(--rust); display:flex; align-items:center; justify-content:center; }
+  .c3 .ch i svg{ width:24px; height:24px; }
+  .c3 .botcopy{ position:absolute; z-index:7; left:84px; right:64px; top:930px; }
+  .c3 .botcopy h2{ font:900 112px/.94 'Inter Tight','Inter'; letter-spacing:-4.5px; text-transform:uppercase; color:#fff; margin:0; }
+  .c3 .botcopy h2 em{ font:italic 400 124px 'Instrument Serif',serif; text-transform:none; letter-spacing:-2px; color:var(--peach); }
+  .c3 .botcopy p{ margin:22px 0 0; font:700 32px 'Inter'; letter-spacing:-.8px; color:#fff; }
+</style>
+</head>
+<body>
+
+
+<!-- ============ 01 · COVER ALT ============ -->
+<section class="slide dark c3" data-dur="6">
+  <div class="ground"></div>
+  <div class="photo"><img src="assets/photos/IMG_0734.jpg" alt="" /><div class="wash"></div></div>
+  <div class="scrim top" style="height:820px"></div><div class="scrim bot" style="height:560px"></div>
+  <img class="logo" src="assets/logo.png" alt="" />
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy"><h1>4 free<br>GitHub tools</h1><div class="sub1">for insane website animations</div></div>
+  <div class="chips"><div class="ch" data-in="0.5" data-a="rise" data-d="0.5" style="margin-right:0px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>GSAP</div><div class="ch" data-in="0.6799999999999999" data-a="rise" data-d="0.5" style="margin-right:14px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Lenis</div><div class="ch" data-in="0.86" data-a="rise" data-d="0.5" style="margin-right:-8px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Vanta</div><div class="ch" data-in="1.04" data-a="rise" data-d="0.5" style="margin-right:22px"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>React Bits</div></div>
+  <div class="botcopy"><h2>Let them <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">move</em><br>your site<span class="stop" data-loop="fall" data-amp="120" data-period="6" style="display:inline-block">.</span></h2><p>Paste them into Claude. Rebuild your landing page.</p></div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ TOOL 1 ============ -->
+<section class="slide cream gh t1" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Free tool · 01</div>
+    <h2>GSAP animates <em>anything</em> JavaScript can touch.</h2>
+    <p>High-performance JavaScript animation. 100% free, including every plugin.</p>
+    <p class="lead">Scroll effects included, through its ScrollTrigger plugin.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">github.com/greensock/GSAP</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.3"><b class="dot" data-loop="pulse" data-period="1"></b>Loading</span><span class="done" data-in="3.3" data-a="pop">Free tool</span></div></div>
+    <div class="wbody demo"><img src="assets/gh/gsap-pan.jpg" alt="" data-loop="scan" data-amp="-520" data-period="6" /></div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">100% free</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ TOOL 2 ============ -->
+<section class="slide cream gh t2" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Free tool · 02</div>
+    <h2>Lenis makes your scroll feel <em>smooth</em>.</h2>
+    <p>Smooth scroll as it should be.</p>
+    <p class="lead">One small library that changes how the whole page moves.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">github.com/darkroomengineering/lenis</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.3"><b class="dot" data-loop="pulse" data-period="1"></b>Loading</span><span class="done" data-in="3.3" data-a="pop">Free tool</span></div></div>
+    <div class="wbody demo"><img src="assets/gh/lenis-pan.jpg" alt="" data-loop="scan" data-amp="-520" data-period="6" /></div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">smooth scroll</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ TOOL 3 ============ -->
+<section class="slide cream gh t3" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Free tool · 03</div>
+    <h2>Vanta adds animated 3D <em>backgrounds</em>.</h2>
+    <p>Animated 3D backgrounds for your website.</p>
+    <p class="lead">Set up in a few lines of code.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">github.com/tengbao/vanta</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.3"><b class="dot" data-loop="pulse" data-period="1"></b>Loading</span><span class="done" data-in="3.3" data-a="pop">Free tool</span></div></div>
+    <div class="wbody demo"><img src="assets/gh/vanta-pan.jpg" alt="" data-loop="scan" data-amp="-520" data-period="6" /></div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">3D backgrounds</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ TOOL 4 ============ -->
+<section class="slide cream gh t4" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Free tool · 04</div>
+    <h2>React Bits is a library of animated <em>components</em>.</h2>
+    <p>Open-source, interactive and customizable React and Next.js components.</p>
+    <p class="lead">Built for standout web products and experiences.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">github.com/DavidHDev/react-bits</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="3.3"><b class="dot" data-loop="pulse" data-period="1"></b>Loading</span><span class="done" data-in="3.3" data-a="pop">Free tool</span></div></div>
+    <div class="wbody demo"><img src="assets/gh/reactbits-pan.jpg" alt="" data-loop="scan" data-amp="-520" data-period="6" /></div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="3.6" data-a="pop" data-out="5.62">animated components</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 06 · THE PROMPT ============ -->
+<section class="slide cream p1" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">The exact prompt</div>
+    <h2>Paste all four links into <em>Claude Code</em>.</h2>
+    <p>Then say this.</p>
+    <p class="lead">One prompt, and it rebuilds your landing page with all four.</p>
+  </div>
+  <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="t">Claude Code</span>
+      <div class="status"><span class="work" data-in="0" data-a="fade" data-d="1" data-out="4.1"><b class="dot" data-loop="pulse" data-period="1"></b>Typing</span><span class="done" data-in="4.1" data-a="pop">Ready to send</span></div></div>
+    <div class="wbody demo">
+      <div class="links">
+        <div class="lk" data-in="0.2" data-a="left"><b>1</b>github.com/greensock/GSAP</div>
+        <div class="lk" data-in="0.4" data-a="left"><b>2</b>github.com/darkroomengineering/lenis</div>
+        <div class="lk" data-in="0.6" data-a="left"><b>3</b>github.com/tengbao/vanta</div>
+        <div class="lk" data-in="0.8" data-a="left"><b>4</b>github.com/DavidHDev/react-bits</div>
+      </div>
+      <div class="prompt">
+        <div class="lbl" data-in="1.1" data-a="fade">Then say</div>
+        <div class="ln" data-in="1.3" data-a="type" data-d="900">“Rebuild my landing page using GSAP, Lenis,</div>
+        <div class="ln" data-in="2.2" data-a="type" data-d="900">Vanta and React Bits. Make it feel like an</div>
+        <div class="ln" data-in="3.1" data-a="type" data-d="800"><em>award-winning website.</em>”</div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="right:52px; top:1196px" data-in="4.3" data-a="pop" data-out="5.62">copy this</div>
+  <div class="foot"></div>
+</section>
+
+<!-- ============ 07 · CTA ============ -->
+<section class="slide cream cta2" data-dur="6">
+  <div class="ground"></div>
+  <div class="bar"><span class="num"></span></div>
+  <div class="copy">
+    <div class="kicker">Free links + prompt</div>
+    <h2>Rebuild your landing page in <em>one prompt</em>.</h2>
+  </div>
+  <div class="cbig2">Comment <span class="kw2">ANIMATE</span> and I'll send you all four links and the exact prompt.</div>
+  <div class="cbox2">
+    <div class="cav">U</div>
+    <div class="cin"><span class="ph" data-in="0" data-a="fade" data-d="1" data-out="0.9">Add a comment…</span><span class="typed" data-in="0.9" data-a="type" data-d="800">ANIMATE</span><span class="caret" data-loop="pulse" data-period="1"></span></div>
+    <span class="cpost">Post</span>
+  </div>
+  <svg class="heart" viewBox="0 0 24 24" data-in="2.4" data-a="stamp"><path d="M12 21s-7.5-4.6-9.6-9C.7 8.3 3 4.6 6.7 4.6c2.1 0 3.6 1.1 4.3 2.5.7-1.4 2.2-2.5 4.3-2.5 3.7 0 6 3.7 4.3 7.4C19.5 16.4 12 21 12 21z" fill="#D36B48"/></svg>
+  <div class="foot"></div>
+</section>
+
+<script src="system/carousel.js"></script>
+</body></html>
