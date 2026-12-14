@@ -170,6 +170,31 @@
   .prompt .lbl{ margin-bottom:12px; }
   .prompt .ln{ font:600 27px/1.45 'Inter'; letter-spacing:-.4px; color:#fff; width:max-content; }
   .prompt .ln em{ font-family:'Literata',serif; font-style:italic; font-weight:500; color:var(--peach); letter-spacing:-.3px; }
+
+  /* cover v2 */
+  .c1 .copy{ top:130px; }
+  .c1 h1{ font-size:104px; letter-spacing:-3.6px; line-height:1.0; }
+  .tiles{ position:absolute; z-index:6; left:64px; right:64px; top:660px; display:grid; grid-template-columns:1fr 1fr; gap:34px 32px; }
+  .tile{ position:relative; height:262px; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 26px 54px rgba(8,2,3,.55); border:2px solid rgba(255,178,133,.35); }
+  .tile img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .tile .lab{ position:absolute; left:0; right:0; bottom:0; height:62px; display:flex; align-items:center; gap:14px; padding:0 18px; background:var(--cream); color:var(--ink); font:800 32px 'Inter'; letter-spacing:-.8px; }
+  .tile .lab b{ flex:none; width:36px; height:36px; border-radius:9px; background:var(--rust); color:#fff; font:800 20px 'Inter'; letter-spacing:0; display:flex; align-items:center; justify-content:center; }
+  /* cta v2: no image */
+  .cta .copy{ top:150px; }
+  .cta h2{ font-size:92px; letter-spacing:-3px; line-height:1.0; }
+  .cta .ask{ position:absolute; z-index:6; left:64px; right:64px; top:610px; }
+  .cta .ask .big{ font:800 78px/1.05 'Inter'; letter-spacing:-2.6px; color:#fff; }
+  .cta .ask .kw{ display:inline-block; background:var(--peach); color:var(--ink); padding:0 .2em; border-radius:12px; }
+  .cta .ask .sub{ margin-top:14px; font:400 34px/1.35 'Open Sans'; color:var(--body); max-width:840px; }
+  .cta .composer{ margin-top:34px; height:92px; }
+  .cta .composer .in{ font-size:32px; }
+  .cta .composer .av{ width:62px; height:62px; }
+  .cta .heart{ left:850px; bottom:auto; top:880px; width:64px; height:64px; }
+  .gets{ position:absolute; z-index:6; left:64px; right:64px; top:930px; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .get{ background:var(--cream); color:var(--ink); border-radius:18px; padding:26px 28px; display:flex; flex-direction:column; gap:6px; box-shadow:0 26px 54px rgba(8,2,3,.45); }
+  .get b{ font:800 18px 'Manrope'; letter-spacing:2.4px; color:var(--rust); }
+  .get .gt{ font:800 34px/1.1 'Inter'; letter-spacing:-1px; }
+  .get .gs{ font:400 22px/1.35 'Open Sans'; color:var(--text); }
 </style>
 </head>
 <body>
@@ -178,18 +203,15 @@
 <!-- ============ 01 · COVER ============ -->
 <section class="slide dark c1" data-dur="6">
   <div class="ground"></div>
-  <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
-  <div class="scrim top" style="height:760px"></div><div class="scrim bot" style="height:300px"></div>
-  <div class="objects">
-    <div class="rcard float-obj" style="left:28px; top:650px; transform:rotate(-4deg)" data-loop="bob" data-amp="12" data-rot="-4" data-period="6" data-phase="0"><img src="assets/gh/gsap-card.jpg" alt="" /><div class="cap">GSAP</div></div>
-    <div class="rcard float-obj" style="left:28px; top:880px; transform:rotate(4deg)" data-loop="bob" data-amp="12" data-rot="4" data-period="6" data-phase="1.5"><img src="assets/gh/lenis-card.jpg" alt="" /><div class="cap">Lenis</div></div>
-    <div class="rcard float-obj" style="left:752px; top:650px; transform:rotate(4deg)" data-loop="bob" data-amp="12" data-rot="4" data-period="6" data-phase="3"><img src="assets/gh/vanta-card.jpg" alt="" /><div class="cap">Vanta</div></div>
-    <div class="rcard float-obj" style="left:752px; top:880px; transform:rotate(-4deg)" data-loop="bob" data-amp="12" data-rot="-4" data-period="6" data-phase="4.5"><img src="assets/gh/reactbits-card.jpg" alt="" /><div class="cap">React Bits</div></div>
-  </div>
   <div class="bar"><span class="num"></span></div>
   <div class="copy">
     <h1>4 free GitHub tools for <em data-loop="tint" data-colors="#FFB285,#D36B48,#FFFFFF" data-period="6">insane</em> website animations<span class="stop" data-loop="fall" data-amp="120" data-period="6" style="display:inline-block">.</span></h1>
-    <p class="tagline">Paste them into Claude. <b>Rebuild your landing page.</b></p>
+  </div>
+  <div class="tiles">
+    <div class="tile" data-loop="bob" data-amp="8" data-rot="0" data-period="6" data-phase="0"><img src="assets/gh/gsap-tile.jpg" alt="" /><div class="lab"><b>1</b>GSAP</div></div>
+    <div class="tile" data-loop="bob" data-amp="8" data-rot="0" data-period="6" data-phase="1.5"><img src="assets/gh/lenis-tile.jpg" alt="" /><div class="lab"><b>2</b>Lenis</div></div>
+    <div class="tile" data-loop="bob" data-amp="8" data-rot="0" data-period="6" data-phase="3"><img src="assets/gh/vanta-tile.jpg" alt="" /><div class="lab"><b>3</b>Vanta</div></div>
+    <div class="tile" data-loop="bob" data-amp="8" data-rot="0" data-period="6" data-phase="4.5"><img src="assets/gh/reactbits-tile.jpg" alt="" /><div class="lab"><b>4</b>React Bits</div></div>
   </div>
   <div class="pill">Swipe <svg viewBox="0 0 30 14" data-loop="nudge" data-amp="7" data-period="1.5"><path d="M1 7h26M21 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="foot"></div>
@@ -304,18 +326,16 @@
 </section>
 
 <!-- ============ 07 · CTA ============ -->
-<section class="slide dark s10" data-dur="6">
+<section class="slide dark cta" data-dur="6">
   <div class="ground"></div>
-  <div class="photo"><img src="assets/photos/my_fave.jpg" alt="" /><div class="wash"></div></div>
-  <div class="scrim top" style="height:700px"></div><div class="scrim left" style="width:760px"></div><div class="scrim bot" style="height:520px"></div>
   <div class="bar"><span class="num"></span></div>
   <div class="copy">
     <div class="kicker">Free links + prompt</div>
     <h2>Rebuild your landing page in <em>one prompt</em>.</h2>
-    <p>Four free GitHub tools and one prompt for Claude Code.</p>
   </div>
   <div class="ask">
-    <div class="big">Comment <span class="kw">ANIMATE</span> and I’ll send you all four links and the exact prompt.</div>
+    <div class="big">Comment <span class="kw">ANIMATE</span></div>
+    <div class="sub">and I’ll send you all four links and the exact prompt.</div>
     <div class="composer">
       <div class="av"></div>
       <div class="in"><span class="ph" data-in="0" data-a="fade" data-d="1" data-out="0.9">Add a comment…</span><span class="typed" data-in="0.9" data-a="type" data-d="800">ANIMATE</span><span class="caret" data-loop="pulse" data-period="1"></span></div>
@@ -323,6 +343,10 @@
     </div>
   </div>
   <svg class="heart" viewBox="0 0 24 24" data-in="2.4" data-a="stamp"><path d="M12 21s-7.5-4.6-9.6-9C.7 8.3 3 4.6 6.7 4.6c2.1 0 3.6 1.1 4.3 2.5.7-1.4 2.2-2.5 4.3-2.5 3.7 0 6 3.7 4.3 7.4C19.5 16.4 12 21 12 21z" fill="#D36B48"/></svg>
+  <div class="gets demo">
+    <div class="get" data-in="2.6" data-a="rise"><b>01</b><span class="gt">All four GitHub links</span><span class="gs">Ready to paste into Claude</span></div>
+    <div class="get" data-in="2.9" data-a="rise"><b>02</b><span class="gt">The exact prompt</span><span class="gs">For Claude Code</span></div>
+  </div>
   <div class="foot"></div>
 </section>
 
