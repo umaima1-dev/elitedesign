@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/client";
 
-const LINKS = [["/", "Leads"], ["/sources", "Sources"], ["/signals", "Demand"], ["/targets", "Targets"], ["/import", "Import"], ["/export", "Export"], ["/removal", "Removal"]];
+const LINKS = [["/", "Leads"], ["/sources", "Sources"], ["/signals", "Demand"], ["/listings", "Listings"], ["/targets", "Targets"], ["/import", "Import"], ["/export", "Export"], ["/removal", "Removal"]];
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();

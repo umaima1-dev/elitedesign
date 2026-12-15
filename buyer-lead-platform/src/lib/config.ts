@@ -37,6 +37,12 @@ export function getConfig(env: Env = process.env) {
     signalDelayMs: num(env.SIGNAL_DELAY_MS, 2000),
     signalMaxRequests: num(env.SIGNAL_MAX_REQUESTS, 30),
     botContact: env.BOT_CONTACT_URL || "",
+    scraperDelayMs: num(env.SCRAPER_DELAY_MS, 2000),
+    scraperTimeoutMs: num(env.SCRAPER_TIMEOUT_MS, 12000),
+    scraperRetries: num(env.SCRAPER_RETRIES, 2),
+    scraperMaxRequests: num(env.SCRAPER_MAX_REQUESTS, 120),
+    scraperMaxListings: num(env.SCRAPER_MAX_LISTINGS, 20),
+    scraperContactUrl: env.SCRAPER_CONTACT_URL || "",
     freshDays: num(env.COLLECT_DAYS, 30),
   };
 }

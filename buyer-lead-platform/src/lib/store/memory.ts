@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Listing, ListingFilter, ListingRow, ScrapeRun } from "../scrapers/types";
 import type { Signal, NewSignal, Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
 import type { LeadQuery, Store } from "./types";
 
@@ -19,6 +20,33 @@ export class MemoryStore implements Store {
     if (t) t.last_collected_at = iso;
   }
   signals: Signal[] = [];
+  listings: ListingRow[] = [];
+  scrapeRuns: ScrapeRun[] = [];
+  async upsertListings(rows: Listing[]) {
+    let inserted = 0, updated = 0;
+    for (const r of rows) {
+      const cur = this.listings.find((l) => l.id === r.id);
+      if (cur) { Object.assign(cur, r, { last_seen: r.scrapedAt, active: true }); updated++; }
+      else { this.listings.push({ ...r, first_seen: r.scrapedAt, last_seen: r.scrapedAt, active: true }); inserted++; }
+    }
+    return { inserted, updated };
+  }
+  async deactivateStaleListings(beforeIso: string) {
+    const stale = this.listings.filter((l) => l.active && l.last_seen < beforeIso);
+    stale.forEach((l) => { l.active = false; });
+    return stale.length;
+  }
+  async listListings(f: ListingFilter) {
+    let r = this.listings.filter((l) => (f.active === undefined ? true : l.active === f.active));
+    if (f.source) r = r.filter((l) => l.source === f.source);
+    if (f.country) r = r.filter((l) => l.country === f.country);
+    if (f.minPrice !== undefined) r = r.filter((l) => l.price !== null && l.price >= f.minPrice!);
+    if (f.maxPrice !== undefined) r = r.filter((l) => l.price !== null && l.price <= f.maxPrice!);
+    if (f.minBeds !== undefined) r = r.filter((l) => l.beds !== null && l.beds >= f.minBeds!);
+    r = r.sort((a, b) => b.last_seen.localeCompare(a.last_seen));
+    return { rows: r.slice(f.offset, f.offset + f.limit), total: r.length };
+  }
+  async recordScrapeRun(run: ScrapeRun) { this.scrapeRuns.push(run); }
   async knownSignalUrls(urls: string[]) { return new Set(this.signals.filter((s) => urls.includes(s.url)).map((s) => s.url)); }
   async touchSignals(urls: string[], iso: string) { this.signals.forEach((s) => { if (urls.includes(s.url)) s.last_seen_at = iso; }); }
   async insertSignals(rows: NewSignal[]) {

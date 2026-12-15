@@ -1,0 +1,23 @@
+# Runs the listing scrapers on a schedule (daily). Needs repository secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+# and the variable SCRAPER_CONTACT_URL. If this folder is part of a larger repo, copy the file to the root .github/workflows/.
+name: scrape
+on:
+  schedule: [{ cron: "23 4 * * *" }]
+  workflow_dispatch:
+concurrency: { group: scrape, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run scrape:all
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SCRAPER_CONTACT_URL: ${{ vars.SCRAPER_CONTACT_URL }}
+          SCRAPER_MAX_LISTINGS: "40"

@@ -102,3 +102,9 @@ Dubizzle (UAE, KSA, Egypt), Gumtree (UK, AU), Aqarcity (Saudi), Property Tribes 
 prohibit automated collection, so they are on the never-automate list. Aqarcity's "Property requests" board shows buyer
 emails and WhatsApp numbers publicly, but its terms 5-2 and 5-4 ban scraping and using those contacts for unsolicited marketing.
 Where a site says it will allow it with written permission (Gumtree, Dubizzle licences), get the permission first.
+
+## Listing scrapers
+
+14 site adapters (10 on, 4 off) that read public property listings into a `listings` table, with a Listings page,
+`GET /api/listings`, `POST /api/scrape`, `npm run scrape:all` and a daily GitHub Action. Run migration `003_listings.sql`.
+See `docs/scrapers.md`.

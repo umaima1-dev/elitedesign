@@ -1,3 +1,4 @@
+import type { Listing, ListingFilter, ListingRow, ScrapeRun } from "../scrapers/types";
 import type { Signal, NewSignal, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target, Decision } from "../types";
 
 export interface LeadQuery {
@@ -33,5 +34,9 @@ export interface Store {
   touchSignals(urls: string[], iso: string): Promise<void>;
   insertSignals(rows: NewSignal[]): Promise<number>;
   listSignals(limit: number): Promise<Signal[]>;
+  upsertListings(rows: Listing[]): Promise<{ inserted: number; updated: number }>;
+  deactivateStaleListings(beforeIso: string): Promise<number>;
+  listListings(f: ListingFilter): Promise<{ rows: ListingRow[]; total: number }>;
+  recordScrapeRun(run: ScrapeRun): Promise<void>;
   audit(actor: string, action: string, entity: string, entityId: string | null, meta?: unknown): Promise<void>;
 }

@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Config } from "../config";
+import type { Listing, ListingFilter, ListingRow, ScrapeRun } from "../scrapers/types";
 import type { Signal, NewSignal, Decision, Lead, LeadLite, NewLead, NewRawPost, RawPost, Source, Target } from "../types";
 import type { LeadQuery, Store } from "./types";
 
@@ -40,6 +41,38 @@ export class SupabaseStore implements Store {
   async listSignals(limit: number) {
     return ok(await this.db.from("demand_signals").select("*").order("last_seen_at", { ascending: false }).limit(limit), "signals") as Signal[];
   }
+  async upsertListings(rows: Listing[]) {
+    if (!rows.length) return { inserted: 0, updated: 0 };
+    const ids = rows.map((r) => r.id);
+    const have = new Set((ok(await this.db.from("listings").select("id").in("id", ids), "existing listings") as Array<{ id: string }>).map((x) => x.id));
+    // first_seen is left out of the payload: the column default sets it on insert and an update never touches it
+    const payload = rows.map((r) => ({
+      id: r.id, source: r.source, url: r.url, title: r.title, price: r.price, currency: r.currency, beds: r.beds, baths: r.baths,
+      area_sqft: r.area_sqft, location: r.location, images: r.images, description: r.description, country: r.country,
+      last_seen: r.scrapedAt, active: true,
+    }));
+    ok(await this.db.from("listings").upsert(payload, { onConflict: "id" }), "upsert listings");
+    const updated = rows.filter((r) => have.has(r.id)).length;
+    return { inserted: rows.length - updated, updated };
+  }
+  async deactivateStaleListings(beforeIso: string) {
+    const r = await this.db.from("listings").update({ active: false }).eq("active", true).lt("last_seen", beforeIso).select("id");
+    return (ok(r, "deactivate listings") as unknown[]).length;
+  }
+  async listListings(f: ListingFilter) {
+    let q = this.db.from("listings").select("*", { count: "exact" });
+    if (f.active !== undefined) q = q.eq("active", f.active);
+    if (f.source) q = q.eq("source", f.source);
+    if (f.country) q = q.eq("country", f.country);
+    if (f.minPrice !== undefined) q = q.gte("price", f.minPrice);
+    if (f.maxPrice !== undefined) q = q.lte("price", f.maxPrice);
+    if (f.minBeds !== undefined) q = q.gte("beds", f.minBeds);
+    const r = await q.order("last_seen", { ascending: false }).range(f.offset, f.offset + f.limit - 1);
+    if (r.error) throw new Error(`listings: ${r.error.message}`);
+    const rows = (r.data ?? []).map((x: Record<string, unknown>) => ({ ...x, scrapedAt: x.last_seen })) as unknown as ListingRow[];
+    return { rows, total: r.count ?? rows.length };
+  }
+  async recordScrapeRun(run: ScrapeRun) { ok(await this.db.from("scrape_runs").insert(run), "scrape run"); }
   async insertRawPosts(posts: NewRawPost[]) {
     if (!posts.length) return 0;
     const r = await this.db.from("raw_posts").upsert(posts, { onConflict: "url", ignoreDuplicates: true }).select("id");
