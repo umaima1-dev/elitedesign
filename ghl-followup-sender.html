@@ -104,7 +104,7 @@ function warn(t){const b=$("banner");b.style.display="block";b.textContent+=(b.t
 function parse(txt){
   return txt.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
     const p=l.split(/\t|\||,/).map(s=>s.trim());
-    return {name:p[0]||"",email:(p[1]||"").toLowerCase(),website:p[2]||"",niche:p[3]||"",resource:p[4]||"",subject:"",body:"",status:"new",err:""};
+    return {name:p[0]||"",email:(p[1]||"").toLowerCase(),website:p[2]||"",niche:p[3]||"",resource:p[4]||"",notes:"",facts:"",subject:"",body:"",status:"new",err:""};
   }).filter(x=>/^\S+@\S+\.\S+$/.test(x.email));
 }
 $("leads").addEventListener("input",()=>{$("count").textContent=parse($("leads").value).length+" valid leads"});
@@ -121,6 +121,10 @@ function render(){
     const p=document.createElement("span");p.className="pill "+(x.status==="drafted"?"drafted":x.status==="sent"?"sent":x.status==="failed"?"failed":x.status==="new"?"":"busy");
     p.textContent={new:"Not drafted",drafting:"Drafting…",drafted:"Ready",sending:"Sending…",sent:"Sent",failed:"Failed"}[x.status];
     top.append(w,p);d.append(top);
+    if(x.status!=="sent"){
+      const nt=document.createElement("input");nt.placeholder="Your own note about this lead (optional): something you noticed, a recent post, a problem they mentioned";nt.value=x.notes;nt.oninput=()=>x.notes=nt.value;nt.style.marginTop="6px";d.append(nt);
+    }
+    if(x.facts){const f=document.createElement("div");f.className="hint";f.style.margin="8px 0";f.textContent="Research used: "+x.facts;d.append(f)}
     if(x.status!=="new"&&x.status!=="drafting"){
       const s=document.createElement("input");s.value=x.subject;s.disabled=x.status==="sent";s.oninput=()=>x.subject=s.value;
       const b=document.createElement("textarea");b.style.minHeight="170px";b.style.marginTop="8px";b.value=x.body;b.disabled=x.status==="sent";b.oninput=()=>x.body=b.value;
@@ -142,16 +146,32 @@ function render(){
 async function draft(x){
   if(!sample)return;
   x.status="drafting";x.err="";render();
-  const prompt=`Write a follow-up email as ${$("sender").value} from the brand "${$("brand").value}".
-Approach and tone:
+  try{
+    let sources=[];
+    if(x.website||x.name){
+      try{
+        const rr=await sample(`Research this small business using public web information only. Business site: ${x.website||"unknown"}. Niche: ${x.niche}. Contact first name: ${x.name.split(" ")[0]}.
+Find 2 or 3 concrete, verifiable details about what they actually do, who they serve, recent content, offers or how they take on clients, plus one likely manual or repetitive process in their operations. Only include what you actually found. If you find nothing reliable, say "nothing reliable found". Reply in 3 short bullet lines.`,{webSearch:true,cache:false});
+        x.facts=rr.text.replace(/\s+/g," ").trim().slice(0,600);
+      }catch(e){x.facts=""}
+    }
+    const prompt=`Write a follow-up email as ${$("sender").value} from "${$("brand").value}".
+Approach to cover:
 ${$("brief").value}
 
-Rules: plain text, 90 to 140 words, greet by first name, mention one specific, believable observation tied to their niche and website (do not invent facts, numbers or claims about them; keep it general if unsure), no em dashes, no hype, never use the phrase "most people". Sign off with the sender first name only.${x.resource?` The free resource we sent was "${x.resource}".`:" Refer to it simply as the free resource we sent."}
+What we know about this lead (use only what is true here, never invent):
+- Name: ${x.name}; website: ${x.website}; niche: ${x.niche}
+- Research: ${x.facts||"none found"}
+- The sender's own note: ${x.notes||"none"}
+${x.resource?`- Free resource sent: "${x.resource}"`:"- Free resource: refer to it simply as the free resource we sent"}
 
-Lead: name ${x.name}; website ${x.website}; niche ${x.niche}.
+Make it feel written by a person for this one person, not a template:
+- Build the email around one specific detail from the research or note, and one idea that fits their exact business. If nothing specific is available, stay honest and general rather than faking it.
+- Vary the opening. Do not start with "I hope this finds you well". Do not use bullet lists, bold, or marketing phrases.
+- Short sentences, 80 to 130 words, contractions, one soft question at the end.
+- No em dashes. Never use the phrase "most people". Sign off with the sender first name only.
 Return ONLY JSON: {"subject":"...","body":"..."}`;
-  try{
-    const r=await sample(prompt);
+    const r=await sample(prompt,{cache:false});
     const t=r.text.replace(/^```json|```$/gm,"").trim();
     const j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
     x.subject=j.subject;x.body=j.body;x.status="drafted";
