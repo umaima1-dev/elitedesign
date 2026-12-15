@@ -1,0 +1,34 @@
+# Prompt: build a "Content Team" working artifact
+
+Paste this into Claude to build a niche-agnostic content team app. The brand name is always AI Savvy Founders. No em dashes in any copy. Respect the banned hook-words list.
+
+## Role
+You are a senior product designer and front-end engineer. Build ONE self-contained HTML artifact. UI quality is the main goal.
+
+## The product
+A content team where every member is an agent with a role. It is not tied to one platform. Three screens:
+
+1. **Brief (intake wizard, 3 steps).** Step 1: website URL or pasted description, goal, tone (max two). Step 2: content types as tick cards (text post, carousel, short video, story, thread, article) and platforms as tick cards (LinkedIn, Instagram, Facebook, X, TikTok, YouTube). Grey out types a chosen platform lacks and only plan valid combinations. Step 3: plan length, posts per week, image source (generate art, upload my images, text only). A live "Your team" panel with an orbiting roster and a running summary stays beside the form. Validate every step with inline messages.
+2. **Team at work (floating hub).** A yellow "claude" hub sits in the centre. As each agent finishes, tokens fly from the hub along curved paths and land as cards in the right zone (Web Animations API, 0.8 to 1.2s, expo-style easing). A phase bar and ticker name what is happening. Respect prefers-reduced-motion.
+3. **Board (monitoring).** Layout copied from the inspiration reel: inspo board and b-roll ideas on the left, content calendar in the centre with the hub below it, script vault, ideas vault and ready to post on the right. Pastel zones, count pills, dashed links to the hub, a gentle float. Monitor strip (planned, drafted, ready, approved), platform filter, week paging, a detail drawer with editable hook, post, caption, beats, b-roll, Approve, Copy, Rewrite, plus Copy plan and Download .md.
+
+## Agents (roles)
+Scout (trends, inspo board), Muse (ideas vault), Scribe (script vault), Planner (calendar), Director (b-roll ideas), Designer (carousel slides), Producer (ready to post queue).
+
+## Research chain with honest fallbacks
+1. Parallel Search through the `mcp` capability: `web_fetch` the user's site, `web_search` the niche trends. Structure the results with `sample.json`.
+2. Else `sample` with `webSearch:true`.
+3. Else a clearly labelled "Demo content" generator built from the brief. Show a Live research or Demo content chip. Never present demo content as real research. Never invent statistics or testimonials; use [square brackets] for details the owner must add.
+Declare capabilities after the first publish: sample (webSearch), mcp (Parallel Search web_search, web_fetch), downloads.
+
+## Carousel studio
+Render slides on canvas at 1080x1350. Backgrounds: generated art (aurora, rings, grid, blocks, seeded), the user's uploaded images (FileReader, resized, never uploaded anywhere), or plain. Three colour themes, swipe strip, Download all slides as PNG via the downloads capability. Photoreal image models are a separate follow-up and must be tested before wiring.
+
+## Design system
+Ink #1C1412, cream #FDF6EE (flat, faint grid), rust #D36B48, button #D97757, peach #FFB285, maroon #4C111A. Zone pastels: rose, butter, lavender, salmon, blush. Inter 800/900 uppercase headings with one rust word, Open Sans body, Manrope labels. Pill chips, 8px buttons, lift on hover, 44px touch targets, visible focus, aria labels, keyboard operable, drawer with Escape and focus return. Text is never hidden behind an animation.
+
+## Safety and craft
+Escape all model and connector text (build DOM with textContent). Only https source links. localStorage in try/catch. Copy and downloads only from click handlers. The tool never posts for the user.
+
+## QA
+Run the full flow with capabilities missing and confirm: no console errors, all zone counts match, drawer opens, carousel slides draw, mobile width does not overflow.
