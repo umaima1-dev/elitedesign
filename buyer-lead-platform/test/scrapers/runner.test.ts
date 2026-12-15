@@ -13,7 +13,7 @@ const fakeSite = (routes: Record<string, string | number>, log: string[] = []) =
   return v === undefined ? res("", 404) : typeof v === "number" ? res("", v) : res(v);
 }) as never;
 const nosleep = async () => {};
-const base = (store: MemoryStore, fetchFn: never) => ({ store, cfg: c, fetchFn, sleep: nosleep });
+const base = (store: MemoryStore, fetchFn: never, robots = true) => ({ store, cfg: { ...c, scraperRespectRobots: robots }, fetchFn, sleep: nosleep });
 
 describe("registry", () => {
   it("has 10 enabled sites and 4 disabled behind a reason", () => {
@@ -79,7 +79,15 @@ describe("findyway end to end", () => {
     expect(log.some((u) => u.endsWith("studio-jvc-1003"))).toBe(false);
     expect(store.scrapeRuns[0].ok).toBe(false);
   });
-  it("does not fetch pages robots.txt disallows", async () => {
+  it("ignores robots.txt by default (flag off) but still scrapes politely", async () => {
+    const store = new MemoryStore();
+    const log: string[] = [];
+    await runSite("findyway", base(store, fakeSite({ ...routes, "https://findyway.com/robots.txt": "User-agent: *\nDisallow: /properties" }, log), false));
+    expect(log.some((u) => u.endsWith("robots.txt"))).toBe(false);
+    expect(store.listings.length).toBeGreaterThan(0);
+  });
+
+  it("does not fetch pages robots.txt disallows when respectRobots is on", async () => {
     const store = new MemoryStore();
     const log: string[] = [];
     await runSite("findyway", base(store, fakeSite({ ...routes, "https://findyway.com/robots.txt": "User-agent: *\nDisallow: /properties" }, log)));

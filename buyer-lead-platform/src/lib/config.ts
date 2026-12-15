@@ -42,6 +42,8 @@ export function getConfig(env: Env = process.env) {
     scraperRetries: num(env.SCRAPER_RETRIES, 2),
     scraperMaxRequests: num(env.SCRAPER_MAX_REQUESTS, 120),
     scraperMaxListings: num(env.SCRAPER_MAX_LISTINGS, 20),
+    // robots.txt checking is off by default (owner's decision); set SCRAPER_RESPECT_ROBOTS=true to turn it on
+    scraperRespectRobots: /^(1|true|yes)$/i.test(env.SCRAPER_RESPECT_ROBOTS || ""),
     scraperContactUrl: env.SCRAPER_CONTACT_URL || "",
     freshDays: num(env.COLLECT_DAYS, 30),
   };

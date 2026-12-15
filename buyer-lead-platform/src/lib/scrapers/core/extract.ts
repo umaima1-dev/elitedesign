@@ -190,18 +190,23 @@ export function extract(html: string, pageUrl: string, opts: { currency?: string
   };
 }
 
-const DEFAULT_LINK = /(propert|listing|for-sale|\/ad\/|\/ads\/|\/p\/|detail|\/\d{4,}|buy\/)/i;
+/** Ported from the prototype scraper.mjs */
+export const LISTING_HINT = /(propert|listing|for-sale|for-rent|to-rent|buy\/|rent\/|detail|\/ad\/|\/deal|homes?\/|\/p\/|\/lot|\/opportunit)/i;
+export const SKIP = /\.(jpe?g|png|gif|svg|webp|css|js|pdf|ico)(\?|$)|login|signin|signup|register|cart|privacy|terms|mailto:|tel:|javascript:/i;
 
-/** Same-site links on a page that look like listing detail pages. */
-export function listingLinks(html: string, baseUrl: string, pattern: RegExp = DEFAULT_LINK, max = 60): string[] {
+/** Same-site links on a page that look like listing detail pages (at least one path segment below the section). */
+export function listingLinks(html: string, baseUrl: string, pattern: RegExp = LISTING_HINT, max = 60): string[] {
   const out = new Set<string>();
+  const here = baseUrl.replace(/\/$/, "");
   for (const m of html.matchAll(/<a\s+[^>]*href\s*=\s*["']([^"'#]+)["']/gi)) {
-    let abs: string;
-    try { abs = new URL(decodeEntities(m[1]), baseUrl).toString(); } catch { continue; }
-    if (!/^https?:/.test(abs) || !sameSite(abs, baseUrl)) continue;
-    const path = new URL(abs).pathname;
-    if (path.length < 6 || /\.(jpg|jpeg|png|gif|webp|svg|pdf|css|js|xml)$/i.test(path)) continue;
-    if (!pattern.test(abs)) continue;
+    let u: URL;
+    try { u = new URL(decodeEntities(m[1]), baseUrl); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || !sameSite(u.toString(), baseUrl)) continue;
+    const abs = u.toString();
+    if (SKIP.test(abs) || abs.replace(/\/$/, "") === here) continue;
+    const depth = (u.pathname.replace(/^\/|\/$/g, "").match(/\//g) || []).length;
+    // detail pages are normally nested (/property/for-sale/villa-1); flat ones need a numeric id (/property/32067)
+    if (!pattern.test(u.pathname) || !(depth >= 1 || /\d{3,}/.test(u.pathname))) continue;
     out.add(abs);
     if (out.size >= max) break;
   }

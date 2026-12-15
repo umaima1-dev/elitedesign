@@ -2,11 +2,20 @@ import { describe, expect, it } from "vitest";
 import { ScrapeFetcher } from "../../src/lib/scrapers/core/fetcher";
 
 const res = (body: string, status = 200, headers: Record<string, string> = {}) => new Response(body, { status, headers });
-const opts = { delayMs: 0, timeoutMs: 1000, retries: 2, maxRequests: 50, sleep: async () => {} };
+const opts = { respectRobots: true, delayMs: 0, timeoutMs: 1000, retries: 2, maxRequests: 50, sleep: async () => {} };
 const mk = (routes: Record<string, () => Response>, log: string[] = [], o = {}) =>
   new ScrapeFetcher((async (u: string) => { log.push(u); const r = routes[u]; return r ? r() : res("", 404); }) as never, { ...opts, ...o });
 
 describe("ScrapeFetcher", () => {
+  it("makes no robots.txt request when respectRobots is off (default)", async () => {
+    const log: string[] = [];
+    const f = mk({ "https://a.com/private": () => res("ok") }, log, { respectRobots: false });
+    expect((await f.get("https://a.com/private")).ok).toBe(true);
+    expect(log).toEqual(["https://a.com/private"]);
+    const g = new ScrapeFetcher((async (u: string) => { log.push(u); return res("ok"); }) as never, { delayMs: 0, timeoutMs: 1000, retries: 0, maxRequests: 5, sleep: async () => {} });
+    await g.get("https://b.com/x");
+    expect(log.some((u) => u.endsWith("robots.txt"))).toBe(false);
+  });
   it("does not fetch pages robots.txt disallows", async () => {
     const log: string[] = [];
     const f = mk({ "https://a.com/robots.txt": () => res("User-agent: *\nDisallow: /private") }, log);

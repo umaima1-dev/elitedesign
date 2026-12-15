@@ -6,6 +6,8 @@ export interface FetchOpts {
   timeoutMs: number;
   retries: number;
   maxRequests: number;
+  /** Check robots.txt before each page. Default false; opt in with SCRAPER_RESPECT_ROBOTS. */
+  respectRobots?: boolean;
   contactUrl?: string;
   maxBytes?: number;
   sleep?: (ms: number) => Promise<void>;
@@ -22,7 +24,7 @@ export interface Page {
 const UA_NAME = "BuyerLeadScraper/1.0";
 
 /**
- * One fetcher per site run. Checks robots.txt, waits `delayMs` between requests, retries 429/503 with backoff,
+ * One fetcher per site run. Checks robots.txt only when `respectRobots` is on, waits `delayMs` between requests, retries 429/503 with backoff,
  * and stops the whole site for good on 401/403. No proxies, no spoofing, no captcha handling.
  */
 export class ScrapeFetcher {
@@ -50,7 +52,7 @@ export class ScrapeFetcher {
     this.requests++;
     await this.pause();
     return this.f(url, {
-      headers: { "user-agent": this.ua(), accept: "text/html,application/xhtml+xml,application/xml;q=0.9" },
+      headers: { "user-agent": this.ua(), accept: "text/html,application/xhtml+xml,application/xml;q=0.9", "accept-language": "en" },
       redirect: "manual",
       signal: AbortSignal.timeout(this.o.timeoutMs),
     });
@@ -115,10 +117,12 @@ export class ScrapeFetcher {
     let u: URL;
     try { u = new URL(url); } catch { return { ok: false, status: 0, text: "", url, reason: "bad url" }; }
     if (u.protocol !== "https:") return { ok: false, status: 0, text: "", url, reason: "https only" };
-    const rules = await this.rulesFor(u.origin);
-    if (this.stopped) return { ok: false, status: 0, text: "", url, reason: this.stopped };
-    if (!rules) return { ok: false, status: 0, text: "", url, reason: "robots.txt unreadable: skipped" };
-    if (!robotsAllows(rules, u.pathname + u.search)) return { ok: false, status: 0, text: "", url, reason: "disallowed by robots.txt" };
+    if (this.o.respectRobots) {
+      const rules = await this.rulesFor(u.origin);
+      if (this.stopped) return { ok: false, status: 0, text: "", url, reason: this.stopped };
+      if (!rules) return { ok: false, status: 0, text: "", url, reason: "robots.txt unreadable: skipped" };
+      if (!robotsAllows(rules, u.pathname + u.search)) return { ok: false, status: 0, text: "", url, reason: "disallowed by robots.txt" };
+    }
     return this.request(url);
   }
 }

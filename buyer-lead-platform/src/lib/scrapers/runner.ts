@@ -2,7 +2,7 @@ import type { Config } from "../config";
 import type { Fetcher } from "../connectors/polite";
 import { maskPII } from "../pipeline/mask";
 import type { Store } from "../store/types";
-import { listingLinks } from "./core/extract";
+import { LISTING_HINT, listingLinks } from "./core/extract";
 import { ScrapeFetcher } from "./core/fetcher";
 import { sitemapListingLinks } from "./core/sitemap";
 import { canonicalUrl, listingId } from "./core/url";
@@ -49,6 +49,7 @@ export async function runSite(slug: string, d: RunDeps): Promise<SiteResult> {
     timeoutMs: d.cfg.scraperTimeoutMs,
     retries: d.cfg.scraperRetries,
     maxRequests: d.cfg.scraperMaxRequests,
+    respectRobots: d.cfg.scraperRespectRobots,
     contactUrl: d.cfg.scraperContactUrl || undefined,
     sleep: d.sleep,
   });
@@ -59,7 +60,7 @@ export async function runSite(slug: string, d: RunDeps): Promise<SiteResult> {
     if (!landing.ok) throw new Error(landing.reason ?? `status ${landing.status}`);
     let links = listingLinks(landing.text, adapter.url, adapter.linkPattern, max * 2);
     if (links.length < 3 && !f.stopped) {
-      const more = await sitemapListingLinks(f, adapter.url, adapter.linkPattern ?? /./, max * 2);
+      const more = await sitemapListingLinks(f, adapter.url, adapter.linkPattern ?? LISTING_HINT, max * 2);
       links = [...new Set([...links, ...more])];
     }
     res.candidates = links.length;
