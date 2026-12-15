@@ -12,6 +12,9 @@ A content team where every member is an agent with a role. It is not tied to one
 2. **Team at work (floating hub).** A yellow "claude" hub sits in the centre. As each agent finishes, tokens fly from the hub along curved paths and land as cards in the right zone (Web Animations API, 0.8 to 1.2s, expo-style easing). A phase bar and ticker name what is happening. Respect prefers-reduced-motion.
 3. **Board (monitoring).** Layout copied from the inspiration reel: inspo board and b-roll ideas on the left, content calendar in the centre with the hub below it, script vault, ideas vault and ready to post on the right. Pastel zones, count pills, dashed links to the hub, a gentle float. Monitor strip (planned, drafted, ready, approved), platform filter, week paging, a detail drawer with editable hook, post, caption, beats, b-roll, Approve, Copy, Rewrite, plus Copy plan and Download .md.
 
+## Demo mode
+A "Watch the demo" button on the intake screen runs a slower, theatrical sample for a made-up business with no capability calls and nothing to enter. Hub ripples on every launch, tokens fly on curved paths, zones flash on arrival, count pills bounce, and each phase pauses so the ticker is readable. Offer Skip ahead during the run, and Replay demo and Build mine at the end. Label it "Sample demo" and never save it.
+
 ## Agents (roles)
 Scout (trends, inspo board), Muse (ideas vault), Scribe (script vault), Planner (calendar), Director (b-roll ideas), Designer (carousel slides), Producer (ready to post queue).
 
