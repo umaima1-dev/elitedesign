@@ -61,8 +61,8 @@ def extract(html: str, url: str) -> dict:
 
 
 class Fetcher:
-    def __init__(self, delay: float, use_browser: bool):
-        self.delay, self.last, self.robots = delay, {}, {}
+    def __init__(self, delay: float, use_browser: bool, respect_robots: bool = False):
+        self.delay, self.last, self.robots, self.respect_robots = delay, {}, {}, respect_robots
         self.sess = requests.Session()
         self.sess.headers.update({"User-Agent": UA, "Accept-Language": "en"})
         self.pw = self.browser = None
@@ -75,6 +75,8 @@ class Fetcher:
                 print(f"[warn] playwright unavailable ({e}); using HTTP only", file=sys.stderr)
 
     def allowed(self, url):
+        if not self.respect_robots:
+            return True
         p = urlparse(url); base = f"{p.scheme}://{p.netloc}"
         if base not in self.robots:
             rp = RobotFileParser()
@@ -139,10 +141,12 @@ def sitemap_links(f, base, limit=50):
 
 def run(args):
     sites = json.loads(SITES.read_text())
-    if args.sites != "all":
+    if args.sites == "shortlist":
+        sites = [s for s in sites if s.get("tier") == "A"]
+    elif args.sites != "all":
         want = {s.strip() for s in args.sites.split(",")}
         sites = [s for s in sites if str(s["id"]) in want or s["slug"] in want]
-    f = Fetcher(args.delay, any(s["mode"] == "browser" for s in sites))
+    f = Fetcher(args.delay, any(s["mode"] == "browser" for s in sites), args.respect_robots)
     out = open(args.out, "a", encoding="utf-8")
     try:
         for s in sites:
@@ -172,8 +176,9 @@ def run(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sites", default="all", help="'all', or comma list of ids/slugs")
+    ap.add_argument("--sites", default="all", help="'all', 'shortlist' (tier A), or comma list of ids/slugs")
     ap.add_argument("--max-listings", type=int, default=3)
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests per host")
+    ap.add_argument("--respect-robots", action="store_true", help="check robots.txt (off by default)")
     ap.add_argument("--out", default="results_python.jsonl")
     run(ap.parse_args())

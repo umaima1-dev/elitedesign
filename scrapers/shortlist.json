@@ -1,0 +1,142 @@
+[
+  {
+    "id": 3,
+    "slug": "findyway",
+    "name": "FindyWay",
+    "url": "https://findyway.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 6,
+    "slug": "distress-ae",
+    "name": "Distress.ae",
+    "url": "https://distress.ae/",
+    "country": "AE",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 9,
+    "slug": "property-finder-uae",
+    "name": "Property Finder UAE",
+    "url": "https://www.propertyfinder.ae/",
+    "country": "AE",
+    "mode": "browser",
+    "notes": "Heavily protected; robots.txt is enforced by scraper",
+    "tier": "B"
+  },
+  {
+    "id": 10,
+    "slug": "aqarcity",
+    "name": "Aqarcity",
+    "url": "https://www.aqarcity.com/",
+    "country": "AE",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 11,
+    "slug": "thibrh",
+    "name": "Thibrh",
+    "url": "https://thibrh.com/",
+    "country": "SA",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 13,
+    "slug": "deal-app-saudi",
+    "name": "Deal App Saudi",
+    "url": "https://dealapp.sa/",
+    "country": "SA",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 18,
+    "slug": "qatar-living",
+    "name": "Qatar Living",
+    "url": "https://www.qatarliving.com/",
+    "country": "QA",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 19,
+    "slug": "property-finder-qatar",
+    "name": "Property Finder Qatar",
+    "url": "https://www.propertyfinder.qa/",
+    "country": "QA",
+    "mode": "browser",
+    "notes": "",
+    "tier": "B"
+  },
+  {
+    "id": 23,
+    "slug": "cunningham-country",
+    "name": "Cunningham & Country",
+    "url": "https://www.cunninghamandcountry.co.uk/",
+    "country": "UK",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 25,
+    "slug": "gumtree-uk",
+    "name": "Gumtree UK",
+    "url": "https://www.gumtree.com/",
+    "country": "UK",
+    "mode": "browser",
+    "notes": "",
+    "tier": "B"
+  },
+  {
+    "id": 26,
+    "slug": "preloved",
+    "name": "Preloved",
+    "url": "https://www.preloved.co.uk/",
+    "country": "UK",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 28,
+    "slug": "rightmove",
+    "name": "Rightmove",
+    "url": "https://www.rightmove.co.uk/",
+    "country": "UK",
+    "mode": "browser",
+    "notes": "ToS prohibits scraping; use licensed feeds",
+    "tier": "B"
+  },
+  {
+    "id": 30,
+    "slug": "hommits",
+    "name": "Hommits",
+    "url": "https://hommits.com/",
+    "country": "US",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  },
+  {
+    "id": 40,
+    "slug": "title-sales",
+    "name": "Title Sales",
+    "url": "https://titlesales.com.au/",
+    "country": "AU",
+    "mode": "http",
+    "notes": "",
+    "tier": "A"
+  }
+]

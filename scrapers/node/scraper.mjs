@@ -47,13 +47,14 @@ export function extract(html, url) {
 }
 
 class Fetcher {
-  constructor(delay, useBrowser) { this.delay = delay * 1000; this.last = {}; this.robots = {}; this.useBrowser = useBrowser; this.browser = null; }
+  constructor(delay, useBrowser, respectRobots = false) { this.respectRobots = respectRobots; this.delay = delay * 1000; this.last = {}; this.robots = {}; this.useBrowser = useBrowser; this.browser = null; }
   async init() {
     if (!this.useBrowser) return;
     try { const { chromium } = await import('playwright'); this.browser = await chromium.launch(); }
     catch (e) { console.error(`[warn] playwright unavailable (${e.message.split('\n')[0]}); using HTTP only`); }
   }
   async allowed(url) {
+    if (!this.respectRobots) return true;
     const { origin } = new URL(url);
     if (!this.robots[origin]) {
       let body = '';
@@ -106,8 +107,9 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   let sites = JSON.parse(readFileSync(SITES, 'utf8'));
-  if (args.sites !== 'all') { const want = new Set(args.sites.split(',').map((s) => s.trim())); sites = sites.filter((s) => want.has(String(s.id)) || want.has(s.slug)); }
-  const f = new Fetcher(Number(args.delay), sites.some((s) => s.mode === 'browser')); await f.init();
+  if (args.sites === 'shortlist') sites = sites.filter((s) => s.tier === 'A');
+  else if (args.sites !== 'all') { const want = new Set(args.sites.split(',').map((s) => s.trim())); sites = sites.filter((s) => want.has(String(s.id)) || want.has(s.slug)); }
+  const f = new Fetcher(Number(args.delay), sites.some((s) => s.mode === 'browser'), args['respect-robots'] === 'true'); await f.init();
   try {
     for (const s of sites) {
       const [html, err] = await f.get(s.url, s.mode);

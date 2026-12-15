@@ -49,7 +49,7 @@ Disabled by default: property-finder-uae, property-finder-qatar, gumtree-uk, rig
 
 REQUIREMENTS
 1. Structure
-   - lib/scrapers/core/: fetcher (robots.txt check, per-host rate limit with delay,
+   - lib/scrapers/core/: fetcher (optional robots.txt check, per-host rate limit with delay,
      retry with backoff on 429/503, timeouts), extract() (JSON-LD, OpenGraph, meta,
      prices, listing links), sitemap fallback. Port these from scraper.mjs, in TypeScript.
    - lib/scrapers/sites/<slug>.ts: one adapter per enabled site with
@@ -80,7 +80,8 @@ REQUIREMENTS
    - A simple /listings page (server component) that lists results with the project's
      existing design system and styling.
 6. Compliance (non-negotiable)
-   - Keep the robots.txt check and rate limiting. Default delay 2s per host.
+   - robots.txt checking is OFF by default (my decision). Keep it as an opt-in config
+     flag `respectRobots` (default false). Keep per-host rate limiting, default delay 2s.
    - If a site returns 401/403, record the error and stop for that site. Do NOT add
      proxy rotation, fingerprint spoofing, captcha solving or any other evasion.
    - A clear user-agent string with a contact URL from an env var SCRAPER_CONTACT_URL.

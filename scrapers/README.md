@@ -5,7 +5,7 @@ Same behaviour in both languages, driven by `sites.json` (45 sites: id, slug, co
 ```bash
 # Python
 pip install -r python/requirements.txt
-python python/scraper.py --sites all --max-listings 3 --delay 2 --out results.jsonl
+python python/scraper.py --sites shortlist --max-listings 3 --delay 2 --out results.jsonl   # or: all | 3,6,10
 
 # Node 20+
 cd node && npm install
@@ -16,7 +16,7 @@ For each site: fetch the landing page, extract title / description / canonical /
 find listing-looking links, fetch the first N, write one JSON line per site.
 
 - `mode: http` — plain request. `mode: browser` — Playwright render (JS-heavy sites). Install with `pip install playwright && playwright install chromium` (or `npm i playwright`).
-- Obeys robots.txt (`blocked_by_robots`), rate-limits per host, retries 429/503 with backoff.
+- robots.txt is NOT checked by default; add `--respect-robots` (Python) or `--respect-robots true` (Node) to enable. Rate-limits per host, retries 429/503 with backoff.
 - 401/403 responses are recorded as errors. There is no proxy rotation or fingerprint spoofing.
 - Many of these sites (Zillow, Rightmove, Zoopla, Realtor.com, realestate.com.au, Craigslist, Bayut, Property Finder) forbid scraping in their ToS.
   Use their official APIs or licensed feeds there (see `notes` in `sites.json`). Reddit: use the official API.
