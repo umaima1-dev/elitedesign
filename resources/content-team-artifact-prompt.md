@@ -19,7 +19,7 @@ The hub is a chunky machine, not an orbit or a globe. A black body with a screen
 A "Watch the demo" button on the intake screen runs a slower, theatrical sample for a made-up business with no capability calls and nothing to enter. Keep the whole run near 15 seconds. Hub ripples on every launch, tokens fly on curved paths, zones flash on arrival, count pills bounce, and each phase pauses so the ticker is readable. Offer Skip ahead during the run, and Replay demo and Build mine at the end. Label it "Sample demo" and never save it.
 
 ## Agents (roles)
-Scout (trends, inspo board), Muse (ideas vault), Scribe (script vault), Planner (calendar), Director (b-roll ideas), Designer (carousel slides), Producer (ready to post queue).
+Scout (trends, inspo board), Ember (ideas vault), Scribe (script vault), Planner (calendar), Director (b-roll ideas), Designer (carousel slides), Producer (ready to post queue).
 
 ## Research chain with honest fallbacks
 1. Parallel Search through the `mcp` capability: `web_fetch` the user's site, `web_search` the niche trends. Structure the results with `sample.json`.
