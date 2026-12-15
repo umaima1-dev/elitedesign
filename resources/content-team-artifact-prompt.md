@@ -24,8 +24,8 @@ Declare capabilities after the first publish: sample (webSearch), mcp (Parallel 
 ## Carousel studio
 Render slides on canvas at 1080x1350. Backgrounds: generated art (aurora, rings, grid, blocks, seeded), the user's uploaded images (FileReader, resized, never uploaded anywhere), or plain. Three colour themes, swipe strip, Download all slides as PNG via the downloads capability. Photoreal image models are a separate follow-up and must be tested before wiring.
 
-## Design system
-Ink #1C1412, cream #FDF6EE (flat, faint grid), rust #D36B48, button #D97757, peach #FFB285, maroon #4C111A. Zone pastels: rose, butter, lavender, salmon, blush. Inter 800/900 uppercase headings with one rust word, Open Sans body, Manrope labels. Pill chips, 8px buttons, lift on hover, 44px touch targets, visible focus, aria labels, keyboard operable, drawer with Escape and focus return. Text is never hidden behind an animation.
+## Design system: neo brutalist in brand colours
+Cream #FDF6EE flat ground, ink #1C1412 3px outlines on everything, hard offset shadows (6px, no blur), square corners (circles only for avatars, hub and sticker). Flat colours from the brand: rust #D36B48 and #D97757, peach #FFB285, maroon #4C111A, plus sand #F3D9B8, rose #E9B8A6, blush #F8D3C4 for zones. One font: Space Grotesk bold, uppercase tight-tracked headlines with a rust highlight behind one word. A black marquee strip across the top repeating the agent roles. A round rust sticker rotated 12 degrees on the intake screen. Buttons, chips and cards press down by moving their shadow. 44px touch targets, visible focus, aria labels, keyboard operable, drawer with Escape and focus return. Text is never hidden behind an animation.
 
 ## Safety and craft
 Escape all model and connector text (build DOM with textContent). Only https source links. localStorage in try/catch. Copy and downloads only from click handlers. The tool never posts for the user.
