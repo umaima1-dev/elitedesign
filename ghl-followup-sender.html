@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-up Email Sender (GHL)</title>
+<meta name="claude:search" content="A tool for pasting a list of leads (name, email, website, niche), having Claude draft a personalised follow-up email for each one, reviewing and editing the drafts, then sending them one by one through GoHighLevel. Looks like a clean two-step outreach composer with editable email cards and send status. Also called a cold email drafter or GHL bulk emailer.">
+<style>
+:root{--ink:#1c1416;--maroon:#5a1626;--rust:#c2562b;--peach:#f6d9c6;--cream:#fbf5ee;--line:#e4d6c8;--ok:#2f7d4f;--bad:#b3261e;--mut:#7a6a66}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+h1 span{color:var(--rust)}
+.sub{color:var(--mut);margin:0 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--maroon);margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--rust);color:#fff}
+button.sec{background:var(--peach);color:var(--maroon)}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.hint{font-size:12px;color:var(--mut)}
+.lead{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.lead .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.lead .who{font-weight:700}
+.lead .meta{font-size:12px;color:var(--mut)}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eee;color:#555;height:fit-content}
+.pill.drafted{background:var(--peach);color:var(--maroon)}
+.pill.sent{background:#d9f0e1;color:var(--ok)}
+.pill.failed{background:#fbdcd9;color:var(--bad)}
+.pill.busy{background:#fff1c9;color:#8a6200}
+.err{color:var(--bad);font-size:12px;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(28,20,22,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;padding:20px;max-width:420px}
+.banner{background:#fbdcd9;color:var(--bad);padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Follow-up <span>Email Sender</span></h1>
+<p class="sub">Paste leads, let Claude draft each email, review, then send through GoHighLevel one by one.</p>
+<div id="banner" class="banner"></div>
+
+<div class="card">
+<h2>1 · Your approach</h2>
+<div class="grid">
+<div><label>Sender first name</label><input id="sender" value="Umaima"></div>
+<div><label>Brand name</label><input id="brand" value="AI Savvy Founders"></div>
+<div><label>From email in GHL (optional)</label><input id="from" placeholder="leave blank to use GHL default"></div>
+<div><label>Gap between sends (seconds)</label><input id="gap" type="number" value="20" min="5"></div>
+</div>
+<label>What we do and how the email should sound</label>
+<textarea id="brief">First email already went out with a free resource. This is the follow-up. Open by hoping the free resource reached their inbox and helped. Say we did a bit of research on their business. Say we help businesses like theirs get more efficient and grow revenue by cutting manual work: AI systems, integrated systems, agents, workflows, schedules, CRMs, anything that helps. Say we have a few ideas for them, and invite them to share any problem they are dealing with. Short, warm, plain language, one clear ask (reply to this email). No hype.</textarea>
+</div>
+
+<div class="card">
+<h2>2 · Paste leads</h2>
+<textarea id="leads" placeholder="One lead per line, separated by commas, tabs or |&#10;Name, email, website, niche, free resource (optional)&#10;Sarah Lee, sarah@leeco.com, leeco.com, bookkeeping, Cash Flow Checklist"></textarea>
+<div class="row">
+<button id="draftBtn">Draft emails</button>
+<span class="hint" id="count"></span>
+</div>
+</div>
+
+<div id="list"></div>
+<div class="row" id="bulk" style="display:none">
+<button id="sendAll">Send all drafted, one by one</button>
+<button class="ghost" id="stop" style="display:none">Stop</button>
+<span class="hint" id="prog"></span>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+<h2 style="margin-top:0">Send for real?</h2>
+<p id="mtext"></p>
+<div class="row"><button id="mgo">Yes, send</button><button class="ghost" id="mno">Cancel</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let leads=[],sample=null,mcp=null,stopFlag=false;
+const SERVER="ghl";
+
+// persist settings
+const keys=["sender","brand","from","gap","brief"];
+try{keys.forEach(k=>{const v=localStorage.getItem("fs_"+k);if(v!==null)$(k).value=v});}catch(e){}
+keys.forEach(k=>$(k).addEventListener("input",()=>{try{localStorage.setItem("fs_"+k,$(k).value)}catch(e){}}));
+
+(async()=>{
+  try{sample=await claude.use("sample")}catch(e){}
+  try{mcp=await claude.use("mcp")}catch(e){}
+  if(!sample)warn("Drafting is not available in this view. Open the page in claude.ai.");
+  if(!mcp)warn("Sending needs the GHL connector. Open the page in claude.ai with the ghl connector connected.");
+})();
+function warn(t){const b=$("banner");b.style.display="block";b.textContent+=(b.textContent?" ":"")+t}
+
+function parse(txt){
+  return txt.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split(/\t|\||,/).map(s=>s.trim());
+    return {name:p[0]||"",email:(p[1]||"").toLowerCase(),website:p[2]||"",niche:p[3]||"",resource:p[4]||"",subject:"",body:"",status:"new",err:""};
+  }).filter(x=>/^\S+@\S+\.\S+$/.test(x.email));
+}
+$("leads").addEventListener("input",()=>{$("count").textContent=parse($("leads").value).length+" valid leads"});
+
+function render(){
+  const L=$("list");L.textContent="";
+  leads.forEach((x,i)=>{
+    const d=document.createElement("div");d.className="lead";
+    const top=document.createElement("div");top.className="top";
+    const w=document.createElement("div");
+    const n=document.createElement("div");n.className="who";n.textContent=x.name||x.email;
+    const m=document.createElement("div");m.className="meta";m.textContent=[x.email,x.website,x.niche].filter(Boolean).join(" · ");
+    w.append(n,m);
+    const p=document.createElement("span");p.className="pill "+(x.status==="drafted"?"drafted":x.status==="sent"?"sent":x.status==="failed"?"failed":x.status==="new"?"":"busy");
+    p.textContent={new:"Not drafted",drafting:"Drafting…",drafted:"Ready",sending:"Sending…",sent:"Sent",failed:"Failed"}[x.status];
+    top.append(w,p);d.append(top);
+    if(x.status!=="new"&&x.status!=="drafting"){
+      const s=document.createElement("input");s.value=x.subject;s.disabled=x.status==="sent";s.oninput=()=>x.subject=s.value;
+      const b=document.createElement("textarea");b.style.minHeight="170px";b.style.marginTop="8px";b.value=x.body;b.disabled=x.status==="sent";b.oninput=()=>x.body=b.value;
+      d.append(s,b);
+      if(x.err){const e=document.createElement("div");e.className="err";e.textContent=x.err;d.append(e)}
+      if(x.status!=="sent"){
+        const r=document.createElement("div");r.className="row";
+        const sb=document.createElement("button");sb.textContent="Send this one";sb.disabled=x.status==="sending";
+        sb.onclick=()=>confirmSend(`Send this email to ${x.email}?`,()=>sendOne(x));
+        const rb=document.createElement("button");rb.className="sec";rb.textContent="Redraft";rb.onclick=()=>draft(x);
+        r.append(sb,rb);d.append(r);
+      }
+    }
+    L.append(d);
+  });
+  $("bulk").style.display=leads.length?"flex":"none";
+}
+
+async function draft(x){
+  if(!sample)return;
+  x.status="drafting";x.err="";render();
+  const prompt=`Write a follow-up email as ${$("sender").value} from the brand "${$("brand").value}".
+Approach and tone:
+${$("brief").value}
+
+Rules: plain text, 90 to 140 words, greet by first name, mention one specific, believable observation tied to their niche and website (do not invent facts, numbers or claims about them; keep it general if unsure), no em dashes, no hype, never use the phrase "most people". Sign off with the sender first name only.${x.resource?` The free resource we sent was "${x.resource}".`:" Refer to it simply as the free resource we sent."}
+
+Lead: name ${x.name}; website ${x.website}; niche ${x.niche}.
+Return ONLY JSON: {"subject":"...","body":"..."}`;
+  try{
+    const r=await sample(prompt);
+    const t=r.text.replace(/^```json|```$/gm,"").trim();
+    const j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+    x.subject=j.subject;x.body=j.body;x.status="drafted";
+  }catch(e){x.status="new";x.err="Draft failed: "+(e.message||e.code||"error")}
+  render();
+}
+$("draftBtn").onclick=async()=>{
+  leads=parse($("leads").value);render();
+  $("draftBtn").disabled=true;
+  for(const x of leads){await draft(x)}
+  $("draftBtn").disabled=false;
+};
+
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toHtml=t=>t.trim().split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+function payload(r){let p=r&&r.payload;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){}}return p||{}}
+
+async function sendOne(x){
+  if(!mcp){x.err="GHL connector unavailable";x.status="failed";render();return false}
+  x.status="sending";x.err="";render();
+  try{
+    const lk=await mcp.callTool(SERVER,"execute_operation",{operationId:"lookup-contact",params:{query:{email:x.email,limit:1}}});
+    const lp=payload(lk);const arr=lp.contacts||(lp.data&&lp.data.contacts)||[];
+    if(!arr.length)throw {message:"Contact not found in GHL for "+x.email};
+    const body={type:"Email",contactId:arr[0].id,subject:x.subject,html:toHtml(x.body),message:x.body};
+    if($("from").value.trim())body.emailFrom=$("from").value.trim();
+    await mcp.callTool(SERVER,"execute_operation",{operationId:"send-a-new-message",params:{body},idempotencyKey:"fs-"+x.email+"-"+Date.now(),reason:"Follow-up outreach email"});
+    x.status="sent";render();return true;
+  }catch(e){
+    const c=e.code;
+    x.err=c==="needs_reauth"||c==="server_not_connected"?"GHL connector needs reconnecting in claude.ai Settings → Connectors.":c==="approval_required"?"Approval needed. Press Send again and allow it.":c==="not_in_manifest"?"GHL access was not allowed for this page.":(e.message||"Send failed");
+    x.status="failed";render();return false;
+  }
+}
+
+function confirmSend(text,fn){$("mtext").textContent=text;$("modal").classList.add("on");$("mgo").onclick=()=>{$("modal").classList.remove("on");fn()};$("mno").onclick=()=>$("modal").classList.remove("on")}
+
+$("sendAll").onclick=()=>{
+  const q=leads.filter(x=>x.status==="drafted"||x.status==="failed");
+  if(!q.length)return;
+  confirmSend(`Send ${q.length} email${q.length>1?"s":""} through GHL, one every ${$("gap").value||20} seconds? Keep this tab open while it runs.`,async()=>{
+    stopFlag=false;$("stop").style.display="";$("sendAll").disabled=true;
+    let n=0;
+    for(const x of q){
+      if(stopFlag)break;
+      $("prog").textContent=`Sending ${++n} of ${q.length}`;
+      const ok=await sendOne(x);
+      if(!ok&&x.err.includes("reconnecting"))break;
+      if(n<q.length&&!stopFlag)await new Promise(r=>setTimeout(r,Math.max(5,+$("gap").value||20)*1000));
+    }
+    $("prog").textContent=stopFlag?"Stopped":"Done";$("stop").style.display="none";$("sendAll").disabled=false;
+  });
+};
+$("stop").onclick=()=>{stopFlag=true};
+</script>
+</body>
+</html>
