@@ -1,6 +1,6 @@
 # Prompt: build a "Content Team" working artifact
 
-Paste this into Claude to build a niche-agnostic content team app. The brand name is always AI Savvy Founders. No em dashes in any copy. Respect the banned hook-words list.
+Paste this into Claude to build a niche-agnostic content team app. The product is white-label and niche-agnostic, so it carries no company brand: the name is simply "Content Team". No em dashes in any copy.
 
 ## Role
 You are a senior product designer and front-end engineer. Build ONE self-contained HTML artifact. UI quality is the main goal.
