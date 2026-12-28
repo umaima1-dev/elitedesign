@@ -11,4 +11,4 @@ To publish: replace `public/portfolio/index.html` in the Lovable project with th
 
 ## GoHighLevel version
 
-`python3 build_ghl.py` splits the page into seven standalone Custom Code blocks in `ghl/`. Open `ghl/copy-sections.html` for a copy button per block. Rebuild after any edit.
+`python3 build_ghl.py` splits the page into four standalone Custom Code blocks in `ghl/`. Open `ghl/copy-sections.html` for a copy button per block. Rebuild after any edit.

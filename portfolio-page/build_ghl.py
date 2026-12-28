@@ -90,14 +90,15 @@ def paper(inner, pad, attrs=""):
     return f'<section class="paper"{attrs} style="{pad}"><div class="wrap">{inner}</div></section>'
 
 
+hero = top
+content_os = paper(head + flags[0], "padding-bottom:18px", ' id="work"')
+crm = paper(flags[1], "padding-block:18px")
+clip_it = paper(flags[2], "padding-top:18px")
 BLOCKS = [
-    ("1-hero", "Menu and hero", top),
-    ("2-content-os", "Content OS", paper(head + flags[0], "padding-bottom:18px", ' id="work"')),
-    ("3-crm-intelligence", "CRM Intelligence Layer", paper(flags[1], "padding-block:18px")),
-    ("4-clip-it", "Clip It", paper(flags[2], "padding-top:18px")),
-    ("5-more-systems", "More systems", sections[1]),
-    ("6-stack-and-process", "What we build with, and process", sections[2]),
-    ("7-book-a-call", "Book a call and footer", sections[3] + "\n" + footer),
+    ("1-hero-and-content-os", "Menu, hero and Content OS", hero + "\n" + content_os),
+    ("2-crm-and-clip-it", "CRM Intelligence Layer and Clip It", crm + "\n" + clip_it),
+    ("3-more-systems-and-process", "More systems, stack and process", sections[1] + "\n" + sections[2]),
+    ("4-book-a-call", "Book a call and footer", sections[3] + "\n" + footer),
 ]
 
 OUT.mkdir(exist_ok=True)
