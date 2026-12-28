@@ -3,7 +3,7 @@
 Replacement for the page at `/portfolio`. The live site loads `public/portfolio/index.html` in an iframe, so this is a one-file swap.
 
 - `index.html`: the finished page. Images and icons are built in; only the fonts load from Google.
-- `content.py`: all case studies, workflows, systems and FAQ text. Add a testimonial by filling in `quote` and `quote_by`.
+- `content.py`: all system, stack and process text. Add a testimonial by filling in `quote` and `quote_by`.
 - `template.html`: layout and styling.
 - `build.py`: run `python3 build.py` after any edit to rebuild `index.html`.
 

@@ -1,141 +1,121 @@
-"""All the words on the portfolio page. Edit here, then run build.py.
+"""All the case study words on the portfolio page. Edit here, then run build.py.
 
-To add a client's name or testimonial to a case, set "client", "quote" and "quote_by".
-The quote block only appears when "quote" is filled in.
+FLAGSHIPS get a full-width architecture diagram. SYSTEMS get a card with a step flow.
+Fill in "quote" and "quote_by" on any entry to show a client testimonial.
 """
 
 
-def bar(title):
-    return f'<div class="win-bar"><i></i><i></i><i></i><span>{title}</span><em>Sample data</em></div>'
+def node(label, note="", kind="", icon=""):
+    ic = f'<span class="tool t-{icon}"></span>' if icon else ""
+    nt = f"<small>{note}</small>" if note else ""
+    return f'<div class="node {kind}">{ic}<p><b>{label}</b>{nt}</p></div>'
 
 
-CASES = [
+DEPTS = [
+    ("Research", ["Content researcher", "Content intel"]),
+    ("Strategy", ["Content planner", "Idea catcher"]),
+    ("Writing", ["Hook writer", "Scriptwriter", "Copywriter"]),
+    ("Design", ["Carousel designer", "Graphic designer"]),
+    ("Video", ["Video editor", "Motion designer"]),
+    ("Distribution", ["Repurposer", "DM assistant", "Email strategist"]),
+    ("Analytics", ["Performance tracker", "Weekly report"]),
+]
+
+CONTENT_OS = (
+    '<div class="org"><div class="org-top">' + node("Creative director", "Human. Records and approves", "human")
+    + '<i class="v"></i>' + node("Chief of Staff agent", "Plans the week and briefs every department", "agent", "claude")
+    + '</div><div class="org-cols">'
+    + "".join(f'<div><h4>{d}</h4><ul>{"".join(f"<li>{r}</li>" for r in rs)}</ul></div>' for d, rs in DEPTS)
+    + '</div><div class="org-base"><b>Shared memory</b><span>Content Brain: voice, brand, audience, offers</span>'
+      '<span>Ideas Inbox</span><span>Task Desk</span></div></div>')
+
+CRM = (
+    '<div class="lanes"><div class="lane"><p class="ev">When a lead enters the CRM</p><div class="flow">'
+    + '<div class="stack">' + node("Intake form", "Answers and context") + node("Live web research", "Company and person") + "</div>"
+    + node("Claude", "Reads both and writes the brief", "agent", "claude")
+    + node("Pre-call brief", "Waiting in the pipeline", "out", "ghl") + "</div></div>"
+    + '<div class="lane"><p class="ev">When a sales call ends</p><div class="flow">'
+    + '<div class="stack">' + node("Call transcript", "Pulled automatically") + node("Intake form", "Cross-referenced") + "</div>"
+    + node("Claude", "Matches needs to scope", "agent", "claude")
+    + '<div class="stack">' + node("Proposal draft", "Ready to review", "out", "notion")
+    + node("Project build", "Set up in your delivery tool", "out", "clickup") + "</div></div></div></div>")
+
+CLIP = (
+    '<div class="pipe"><div class="zone"><p class="ev">On the local machine</p><div class="stages">'
+    + "".join(f'<div class="stage"><b>{t}</b><small>{d}</small></div>' for t, d in [
+        ("1. Ingest", "A long episode from a link or file"),
+        ("2. Transcribe", "Whisper, timed to every word"),
+        ("4. Track", "Face tracking and active speaker detection"),
+        ("5. Reframe", "Cropped to 9:16 on whoever is talking"),
+        ("6. Render", "Captions, zooms, stat cards and name tags"),
+    ])
+    + '</div></div><div class="zone ai"><p class="ev">Claude, called once per video</p>'
+    + node("3. Edit planner", "Reads the full transcript, picks the clips and plans every edit", "agent", "claude")
+    + '</div><div class="zone outz"><p class="ev">For each clip</p><ul><li>Finished vertical reel</li><li>On-screen hook</li>'
+      '<li>Post caption and hashtags</li><li>Cover image</li></ul></div></div>')
+
+FLAGSHIPS = [
     {
-        "client": "Agency owner",
-        "before": "4 hours", "after": "18 min", "unit": "to send a proposal",
-        "problem": "Proposals took four hours each. Clients went cold while they waited.",
-        "built": "A proposal builder that reads the new brief, pulls from past proposals, pricing and wins, and writes the first draft.",
-        "results": ["2 deals closed in week one", "No extra staff"],
-        "tools": ["claude", "notion", "gmail"],
-        "quote": "", "quote_by": "",
-        "screen": bar("Proposal builder") + '''<div class="win-body prop">
-<ul class="brief"><li><small>Client</small>NovaCo, SaaS startup</li><li><small>Need</small>Email automation and lead scoring</li><li><small>Timeline</small>3 weeks</li></ul>
-<div class="paper"><h4>Proposal for NovaCo</h4><p class="ln">Hi Ravi, based on your current setup, two systems will pay back first.</p><p class="ln"><b>1. Inbox sorting.</b> Every lead gets read and routed before you open your email.</p><p class="ln"><b>2. Lead scoring.</b> Your team sees the warmest enquiries at the top of the list.</p><p class="ln"><b>Timeline.</b> Live in 3 weeks, with 30 days of support.</p></div>
-<p class="done">Draft ready for review</p></div>''',
+        "name": "Content OS",
+        "kind": "Multi-agent system", "status": "Runs our own content",
+        "text": "A full content department run by AI employees. A Chief of Staff agent plans the week from what is working, then briefs seven departments that all read from the same memory.",
+        "facts": [("16", "AI employees"), ("7", "departments"), ("1.2M", "views in one month")],
+        "tools": ["claude"], "link": "https://content-os.aisavvyfounders.com/", "diagram": CONTENT_OS,
+        "caption": "One human approves. Every agent shares one memory, so the voice stays the same from research to report.",
     },
     {
-        "client": "Founder building on LinkedIn",
-        "before": "4 hours", "after": "12 min", "unit": "to plan a week of content",
-        "problem": "Posting three times a week, running out of ideas, and the posts felt far from what the audience cared about.",
-        "built": "A Monday workflow that finds the questions people are asking on Reddit and turns each one into ready-to-write ideas.",
-        "results": ["3x engagement", "Every idea starts from a real question"],
-        "tools": ["reddit", "claude", "linkedin", "notion"],
-        "quote": "", "quote_by": "",
-        "screen": bar("Content calendar") + '''<div class="win-body">
-<div class="ask"><small>r/freelance, 847 upvotes</small>How do you get your first 3 clients without a portfolio?</div>
-<ul class="week"><li class="ln"><small>Mon</small><span>How I got my first 3 clients with no portfolio</span><em>LinkedIn</em></li><li class="ln"><small>Tue</small><span>The cold DM mistakes that cost me a year</span><em>YouTube</em></li><li class="ln"><small>Wed</small><span>7 reasons cold DMs get ignored, with fixes</span><em>X thread</em></li><li class="ln"><small>Thu</small><span>Landing clients before you have work to show</span><em>LinkedIn</em></li></ul>
-<p class="done">Week planned in Notion</p></div>''',
+        "name": "CRM Intelligence Layer",
+        "kind": "Event-driven automation", "status": "Client system",
+        "text": "Sits on top of the CRM and does the work around every sales call. Research, briefing, proposal and project setup all happen without anyone opening a tab.",
+        "facts": [("3 hrs", "of admin per call before"), ("10 min", "after")],
+        "tools": ["ghl", "claude", "n8n", "notion", "clickup"], "link": "", "diagram": CRM,
+        "caption": "Two events start the whole chain. The team reviews the output and never fills in the gaps by hand.",
     },
     {
-        "client": "Sales team",
-        "after": "+40%", "unit": "reply rate on follow-ups",
-        "problem": "Second follow-ups were never sent. Leads went cold because nobody remembered.",
-        "built": "A follow-up system that watches every thread, writes the next message on time, and tells the team in Slack.",
-        "results": ["No leads falling through", "Runs without reminders"],
-        "tools": ["gmail", "claude", "make", "slack"],
-        "quote": "", "quote_by": "",
-        "screen": bar("Follow-up tracker") + '''<div class="win-body"><ul class="track">
-<li class="ln"><b>James M.</b><span class="dots"><i class="on"></i><i class="on"></i><i></i></span><em>Touch 2 sent</em></li>
-<li class="ln"><b>Leila N.</b><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></span><em class="hot">Replied</em></li>
-<li class="ln"><b>Ravi S.</b><span class="dots"><i class="on"></i><i class="on"></i><i></i></span><em>Touch 2 sent</em></li>
-<li class="ln"><b>Aisha O.</b><span class="dots"><i class="on"></i><i></i><i></i></span><em>Due tomorrow</em></li></ul>
-<div class="ping ln"><span class="tool t-slack"></span><p><b>#sales</b>Leila replied to touch 3. Draft response is in your inbox.</p></div></div>''',
-    },
-    {
-        "client": "Team with six meetings a week",
-        "before": "30 min", "after": "0 min", "unit": "of note-taking per meeting",
-        "problem": "Decisions were made out loud, then forgotten. The same things got argued again every sprint.",
-        "built": "A meeting system that reads the transcript, pulls out decisions, owners and dates, then posts them to the right channel.",
-        "results": ["Every decision captured", "Every task has an owner"],
-        "tools": ["slack", "claude", "notion", "calendar"],
-        "quote": "", "quote_by": "",
-        "screen": bar("Meeting recap") + '''<div class="win-body"><div class="ask"><small>From the call, 47 minutes</small>"Let's move the launch to Nov 14, agreed? Sara, can you update the roadmap?"</div>
-<div class="post"><h4><span class="tool t-slack"></span>#team-updates</h4><p class="ln"><em>Decided</em>Launch moves to Nov 14</p><p class="ln"><em>Decided</em>Feature X is out of version one</p><p class="ln"><em>Sara</em>Update the roadmap by Friday</p><p class="ln"><em>James</em>Send the revised quote by Monday</p><p class="ln"><em class="hot">Open</em>Legal review</p></div>
-<p class="done">Posted 2 minutes after the call</p></div>''',
+        "name": "Clip It",
+        "kind": "AI media pipeline", "status": "Live product",
+        "text": "Turns one long podcast episode into a folder of finished vertical reels. Speech recognition, computer vision and rendering run locally, with a language model directing the edit.",
+        "facts": [("9:16", "reels, captioned and branded"), ("1", "model call per video"), ("0", "videos uploaded to a cloud")],
+        "tools": ["claude"], "link": "https://peaceful-daifuku-5a40ba.netlify.app/", "diagram": CLIP,
+        "caption": "Heavy processing stays on the machine. The model is used once, where judgement matters.",
     },
 ]
 
 SYSTEMS = [
-    {"name": "Lead generation agent",
-     "text": "Finds and contacts the right prospects every day, so your pipeline fills while you work.",
-     "steps": ["Watches target accounts", "Checks fit against your ideal client", "Finds verified contact details", "Sends personal outreach"],
-     "for": "agencies, consultants and B2B service providers"},
-    {"name": "CRM intelligence layer",
-     "text": "Three hours of admin around every sales call, done in ten minutes without you.",
-     "steps": ["New lead arrives", "Pre-call brief is written", "Call ends, proposal is drafted", "Project is set up"],
-     "for": "service business owners buried in post-call admin"},
-    {"name": "Sales call analyser",
-     "text": "Every discovery call scored and turned into a coaching report your team can use.",
-     "steps": ["Call ends", "Rep and buyer signals are scored", "Missed objections are flagged", "Report lands in Slack"],
-     "for": "founders with a sales team"},
-    {"name": "Content intelligence engine",
-     "text": "Your team opens Monday with the week already mapped, in your brand voice.",
-     "steps": ["Pulls top posts in your niche", "Finds the hooks that worked", "Writes the brief"],
-     "for": "personal brand businesses"},
-    {"name": "Client delivery automation",
-     "text": "From signed contract to case study, the whole client journey runs on a system.",
-     "steps": ["Client signs, project is built", "Onboarding call becomes tasks", "Testimonial call becomes a case study"],
-     "for": "service businesses with a delivery team"},
+    {"name": "Autonomous Lead Generation Agent", "kind": "Sales",
+     "text": "Runs every day and builds pipeline without a sales team.",
+     "steps": [("Scan", "Social signals from target accounts"), ("Qualify", "Scored against the ideal client profile"),
+               ("Enrich", "Verified contact details found"), ("Reach out", "Personalised LinkedIn and email")],
+     "tools": ["linkedin", "claude", "n8n", "ghl", "gmail"], "link": ""},
+    {"name": "Sales Call Analyser", "kind": "Sales",
+     "text": "Scores every discovery call and coaches the rep before the follow-up is written.",
+     "steps": [("Capture", "Transcript pulled when the call ends"), ("Score", "Rep performance and buying motivation"),
+               ("Detect", "Objections that went unaddressed"), ("Coach", "Report delivered to Slack")],
+     "tools": ["claude", "slack"], "link": ""},
+    {"name": "Client Delivery Automation", "kind": "Operations",
+     "text": "Runs the client lifecycle from signature to case study.",
+     "steps": [("Sign", "Intake form triggers the project build"), ("Onboard", "Call transcript becomes assigned tasks"),
+               ("Deliver", "Work tracked in the delivery tool"), ("Prove", "Testimonial call becomes a case study and posts")],
+     "tools": ["claude", "asana", "clickup", "notion", "stripe"], "link": ""},
+    {"name": "Carousel Studio", "kind": "Live product",
+     "text": "A design app that runs inside Claude and turns a topic into a finished, branded carousel.",
+     "steps": [("Learn", "Voice picked up from past captions"), ("Write", "Slides drafted from one line"),
+               ("Design", "17 templates with a saved brand kit"), ("Export", "PNG and animated MP4 for every slide")],
+     "tools": ["claude"], "link": "https://aisavvy-carousel-studio.netlify.app/"},
 ]
 
-
-def wf(name, dept, tools, before, after, *steps):
-    return dict(name=name, dept=dept, tools=tools, before=before, after=after,
-                steps=list(zip(("Starts when", "What it does", "What you get"), steps)))
-
-
-WORKFLOWS = [
-    wf("Inbox sorter", "Operations", ["gmail", "claude", "make", "slack"], "90 min a day", "0 min",
-       "An email arrives.", "Reads it and decides: lead, invoice, support, follow-up or low priority.",
-       "A labelled inbox before you open it, and a Slack ping for anything urgent."),
-    wf("Proposal builder", "Sales", ["claude", "notion", "gmail"], "4 hours", "18 min",
-       "You paste a new client brief.", "Pulls from your past proposals, pricing, case studies and objections.",
-       "A priced, formatted first draft written for that client."),
-    wf("Pre-call brief", "Sales", ["gmail", "claude", "notion"], "20 min a call", "10 sec",
-       "A call is 30 minutes away, or you ask for it.", "Reads the full email history with that person.",
-       "Where things stand, what to say and what to avoid."),
-    wf("Content calendar from Reddit", "Marketing", ["reddit", "claude", "notion", "linkedin", "youtube"], "4 hours a week", "12 min",
-       "Monday morning.", "Pulls the top questions from the communities your buyers use.",
-       "A full week of blog, LinkedIn, YouTube and short video ideas in Notion."),
-    wf("Weekly pain point digest", "Marketing", ["reddit", "claude", "notion"], "6 hours a week", "0 min",
-       "Every Monday at 6am.", "Scans five communities, groups complaints by theme and ranks them.",
-       "A Notion report with real posts in your customers' own words."),
-    wf("Customer persona builder", "Marketing", ["reddit", "claude", "notion"], "3 weeks", "4 hours",
-       "You run it on demand or weekly.", "Reads thousands of posts for fears, goals, objections and exact phrases.",
-       "A persona document you can write copy from, without paying for surveys."),
-    wf("Podcast to content pack", "Marketing", ["claude", "linkedin", "x", "youtube", "notion"], "5 hours an episode", "1 upload",
-       "You upload an episode or transcript.", "Rewrites it for each platform.",
-       "A LinkedIn post, X thread, Instagram caption, newsletter snippet and blog intro."),
-    wf("Product newsletter writer", "Marketing", ["claude", "gmail", "notion"], "3 hours", "25 min",
-       "You paste the product, the audience and three benefits.", "Writes the subject line, hook, features and call to action.",
-       "A finished newsletter ready for your email tool."),
-    wf("Expert comment drafter", "Marketing", ["reddit", "claude", "notion"], "45 min each", "5 min",
-       "A daily scan finds questions you can answer.", "Drafts a helpful reply in your tone, with no pitch.",
-       "A review queue in Notion. Nothing posts until you approve it."),
-    wf("Competitor content report", "Marketing", ["youtube", "linkedin", "claude", "notion"], "Done by hand", "Weekly report",
-       "Every week.", "Tracks competitor videos, posts, newsletters and ads.",
-       "What is growing, why it works and the gaps you can own."),
-    wf("Meeting prep", "Operations", ["slack", "gmail", "claude", "notion", "calendar"], "10 min a meeting", "Sent for you",
-       "30 minutes before a calendar event.", "Gathers the last 14 days of messages, emails and documents on the topic.",
-       "An agenda with context, sent to everyone attending."),
-    wf("Meeting recap", "Operations", ["slack", "claude", "notion", "calendar"], "30 min a meeting", "0 min",
-       "A meeting ends.", "Pulls out decisions, tasks, owners, deadlines and open questions.",
-       "A Slack post with everyone tagged, and a Notion record."),
+STACK = [
+    ("Reasoning", "Claude, with other models where they fit better"),
+    ("Orchestration", "n8n, Make and custom agents"),
+    ("CRM and sales", "GoHighLevel, LinkedIn, Gmail"),
+    ("Knowledge", "Notion and shared brand memory"),
+    ("Delivery", "Asana, ClickUp, Slack, Google Calendar"),
+    ("Media", "Whisper, face tracking, automated rendering"),
 ]
 
-FAQ = [
-    ("Who owns the system once it is built?", "You do. We design it, build it, deploy it and hand it over."),
-    ("What do you build with?", "Claude is our main model because it reasons well and works reliably with other tools. We connect it to what you already use, including Notion, Gmail, Slack, GoHighLevel, n8n and Make."),
-    ("How is this different from buying an automation tool?", "A tool gives you templates. We build around how your business already works, then connect it to your existing tools."),
-    ("What happens on the audit call?", "In 45 minutes we map your current workflows, find the three builds that would help you the fastest, and give you a clear plan. You keep the plan whether you work with us or not."),
+PROCESS = [
+    ("Audit", "A 45-minute call to map how work moves today and find the three builds with the most impact."),
+    ("Architect", "Triggers, data, agents and approval points, designed around the tools you already use."),
+    ("Build and deploy", "Built for your business, connected to your stack and put live."),
+    ("Hand over", "You own the system fully."),
 ]
